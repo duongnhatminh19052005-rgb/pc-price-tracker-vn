@@ -42,7 +42,8 @@ export default function HomePage() {
                 </h1>
                 <p className="max-w-2xl text-sm text-[#9BA3B0]">
                   So sánh giá bán lẻ từ MemoryZone, GearVN, Tin Học Ngôi Sao, An
-                  Phát PC cùng 15 tin phần cứng mới nhất trong 24h.
+                  Phát PC, TITEK, Hoàng Hà PC và KCCShop cùng 15 tin phần cứng
+                  mới nhất trong 24h.
                 </p>
               </div>
 

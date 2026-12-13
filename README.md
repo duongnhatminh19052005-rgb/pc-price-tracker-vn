@@ -6,7 +6,7 @@ Hệ thống tự động thu thập tin tức phần cứng PC (24h qua) và so
 
 - **Backend Scraper (`scripts/update_pc_data.py`)**:
   - Đọc RSS từ **VideoCardz** và **TechPowerUp**, lấy tối đa 15 tin tức phần cứng mới nhất trong 24h.
-  - Quét giá thực tế (HTTP + BeautifulSoup / JSON search endpoint công khai) từ 4 hệ thống bán lẻ PC lớn tại Việt Nam: **MemoryZone**, **GearVN**, **Tin Học Ngôi Sao**, **An Phát PC**.
+  - Quét giá thực tế (HTTP + BeautifulSoup / JSON search endpoint công khai) từ 7 hệ thống bán lẻ PC lớn tại Việt Nam: **MemoryZone**, **GearVN**, **Tin Học Ngôi Sao**, **An Phát PC**, **TITEK**, **Hoàng Hà PC**, **KCCShop**.
   - Xử lý lỗi (`try/except`) độc lập từng shop và từng nguồn RSS để đảm bảo hệ thống không gãy khi một nguồn thay đổi HTML hoặc tạm gián đoạn.
   - Tự động tính biến động giá (`price_diff`) so với phiên trước đó và lưu ra `data/latest.json` cùng `data/history/YYYY-MM-DD.json`.
 - **Frontend (`src/` — Next.js App Router + Tailwind CSS + Lucide Icons)**:

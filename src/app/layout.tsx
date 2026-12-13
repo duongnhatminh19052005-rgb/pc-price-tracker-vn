@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "PCGiá.vn — Giá Linh Kiện PC & Tin Phần Cứng Hằng Ngày",
     description:
-      "So sánh giá linh kiện PC hằng ngày tại Việt Nam (MemoryZone, GearVN, Tin Học Ngôi Sao, An Phát PC) kèm tin phần cứng từ VideoCardz & TechPowerUp.",
+      "So sánh giá linh kiện PC hằng ngày tại Việt Nam (MemoryZone, GearVN, Tin Học Ngôi Sao, An Phát PC, TITEK, Hoàng Hà PC, KCCShop) kèm tin phần cứng từ VideoCardz & TechPowerUp.",
     type: "website",
     locale: "vi_VN",
   },

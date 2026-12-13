@@ -4,7 +4,8 @@
 Fetches:
 - Latest 15 hardware news articles (prioritizing last 24h) from VideoCardz & TechPowerUp RSS.
 - Live component prices across major Vietnamese PC retailers (MemoryZone, GearVN,
-  Tin Học Ngôi Sao, An Phát PC) for items configured in scripts/watchlist.json.
+  Tin Học Ngôi Sao, An Phát PC, TITEK, Hoàng Hà PC, KCCShop) for items configured
+  in scripts/watchlist.json.
 
 Outputs:
 - data/latest.json
@@ -67,6 +68,9 @@ NEWS_SOURCES = [
 GLOBAL_EXCLUDE_PHRASES = [
     "pc gaming",
     "pc gvn",
+    "hhpc ",
+    "ttk ",
+    "ttk-",
     "bộ pc",
     "bộ máy",
     "máy tính bộ",
@@ -394,11 +398,125 @@ def scrape_anphat(query: str) -> list[dict[str, Any]]:
     return results
 
 
+def scrape_titek(query: str) -> list[dict[str, Any]]:
+    base = "https://titekvn.com"
+    url = f"{base}/search?type=product&q={urllib.parse.quote(query)}"
+    resp = get_session().get(url, timeout=REQUEST_TIMEOUT)
+    resp.raise_for_status()
+    soup = BeautifulSoup(resp.text, "lxml")
+    results = []
+    for box in soup.select(".pro_content"):
+        link_el = box.select_one("h3.productName a")
+        price_el = box.select_one(".p-price-group .p-price") or box.select_one(
+            ".p-price"
+        )
+        if not link_el or not price_el:
+            continue
+        price_text = price_el.get_text(" ", strip=True)
+        price_lower = price_text.lower()
+        if "hết hàng" in price_lower or "liên hệ" in price_lower:
+            continue
+        title = link_el.get_text(" ", strip=True)
+        price = parse_vnd_price(price_text)
+        href = link_el.get("href") or ""
+        if title and price > 0 and href:
+            results.append(
+                {
+                    "shop": "TITEK",
+                    "product_name": title,
+                    "price": price,
+                    "url": normalize_url(base, str(href)),
+                }
+            )
+    return results
+
+
+def scrape_hoanghapc(query: str) -> list[dict[str, Any]]:
+    base = "https://hoanghapc.vn"
+    url = f"{base}/ajax/get_json.php"
+    params = {
+        "action": "product",
+        "action_type": "product-list",
+        "show": 50,
+        "page": 1,
+        "sort": "price-asc",
+        "q": query,
+    }
+    extra_headers = {
+        "Accept": "application/json, text/javascript, */*; q=0.01",
+        "X-Requested-With": "XMLHttpRequest",
+        "Referer": f"{base}/",
+        "Authorization": "Basic ssaaAS76DAs6faFFghs1",
+    }
+    resp = get_session().get(
+        url, params=params, headers=extra_headers, timeout=REQUEST_TIMEOUT
+    )
+    resp.raise_for_status()
+    payload = resp.json()
+    results = []
+    for item in payload.get("list", []):
+        qty = item.get("quantity")
+        if qty == 0 or str(qty) == "0":
+            continue
+        title = html.unescape((item.get("productName") or "").strip())
+        price = parse_vnd_price(item.get("price"))
+        href = item.get("productUrl") or ""
+        if title and price > 0 and href:
+            results.append(
+                {
+                    "shop": "Hoàng Hà PC",
+                    "product_name": title,
+                    "price": price,
+                    "url": normalize_url(base, str(href)),
+                }
+            )
+    return results
+
+
+def scrape_kccshop(query: str) -> list[dict[str, Any]]:
+    base = "https://kccshop.vn"
+    url = f"{base}/tim?q={urllib.parse.quote(query)}"
+    resp = get_session().get(url, timeout=REQUEST_TIMEOUT)
+    resp.raise_for_status()
+    soup = BeautifulSoup(resp.text, "lxml")
+    results = []
+    for card in soup.select("div.product.p-item"):
+        card_text_lower = card.get_text(" ", strip=True).lower()
+        if "hết hàng" in card_text_lower:
+            continue
+        content = card.select_one(".p-content") or card
+        name_el = content.select_one("h3.p-name")
+        price_el = content.select_one("p.p-price") or content.select_one(".p-price")
+        if not name_el or not price_el:
+            continue
+        link_el = (
+            name_el.find_parent("a")
+            or card.select_one("a.p-img")
+            or content.select_one("a[href]")
+        )
+        href = link_el.get("href") if link_el else ""
+        title = name_el.get_text(" ", strip=True)
+        price = parse_vnd_price(price_el.get_text(" ", strip=True))
+        if title and price > 0 and href:
+            results.append(
+                {
+                    "shop": "KCCShop",
+                    "product_name": title,
+                    "price": price,
+                    "url": normalize_url(base, str(href)),
+                }
+            )
+    return results
+
+
 SHOPS: list[tuple[str, Callable[[str], list[dict[str, Any]]]]] = [
     ("MemoryZone", scrape_memoryzone),
     ("GearVN", scrape_gearvn),
     ("Tin Học Ngôi Sao", scrape_tinhocngoisao),
     ("An Phát PC", scrape_anphat),
+    ("TITEK", scrape_titek),
+    ("Hoàng Hà PC", scrape_hoanghapc),
+    ("KCCShop", scrape_kccshop),
 ]
 
 
