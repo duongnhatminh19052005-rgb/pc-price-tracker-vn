@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import {
+  AlertOctagon,
   AlertTriangle,
   ArrowUpRight,
   CheckCircle2,
@@ -10,9 +11,12 @@ import {
   Lock,
   Scale,
   Sparkles,
+  Trash2,
   Unlock,
   Wand2,
+  X,
 } from "lucide-react";
+import { LockPartCombobox } from "@/components/LockPartCombobox";
 import {
   PRIORITY_OPTIONS,
   QUICK_BUDGETS,
@@ -22,7 +26,6 @@ import {
   type AutoBuildPriority,
   type AutoBuildResult,
 } from "@/lib/auto-builder";
-import { LockPartCombobox } from "@/components/LockPartCombobox";
 import { formatVND } from "@/lib/format";
 import { type BuildSelection } from "@/lib/pc-builder";
 import type { TrackedComponent } from "@/lib/types";
@@ -55,9 +58,17 @@ export function SmartAutoBuildPanel({
     );
   }, [components]);
 
+  const componentsById = useMemo(
+    () => new Map(components.map((c) => [c.id, c])),
+    [components]
+  );
+
   const [budgetText, setBudgetText] = useState("25.000.000");
   const [priority, setPriority] = useState<AutoBuildPriority>("balanced");
-  const [lockedPartId, setLockedPartId] = useState(defaultLockId);
+  const [lockedPartIds, setLockedPartIds] = useState<string[]>(() =>
+    defaultLockId ? [defaultLockId] : []
+  );
+  const [replaceNotice, setReplaceNotice] = useState<string | null>(null);
   const [result, setResult] = useState<AutoBuildResult | null>(null);
 
   const parsedBudget = useMemo(
@@ -68,13 +79,13 @@ export function SmartAutoBuildPanel({
   function runAutoBuild(
     nextBudgetVnd: number,
     nextPriority: AutoBuildPriority,
-    nextLockedId: string
+    nextLockedIds: string[]
   ) {
     const res = autoBuildPc(
       {
         budgetVnd: nextBudgetVnd,
         priority: nextPriority,
-        lockedPartId: nextPriority === "lock" ? nextLockedId : undefined,
+        lockedParts: nextPriority === "lock" ? nextLockedIds : undefined,
       },
       components
     );
@@ -86,13 +97,62 @@ export function SmartAutoBuildPanel({
 
   function handleQuickBudget(amount: number) {
     setBudgetText(formatBudgetInput(amount));
-    runAutoBuild(amount, priority, lockedPartId);
+    runAutoBuild(amount, priority, lockedPartIds);
   }
 
   function handlePrioritySelect(nextPriority: AutoBuildPriority) {
     setPriority(nextPriority);
+    setReplaceNotice(null);
     if (parsedBudget > 0) {
-      runAutoBuild(parsedBudget, nextPriority, lockedPartId);
+      runAutoBuild(parsedBudget, nextPriority, lockedPartIds);
+    }
+  }
+
+  function handleAddLockedPart(partId: string) {
+    const newPart = componentsById.get(partId);
+    if (!newPart) return;
+    if (lockedPartIds.includes(partId)) return;
+
+    const existingSameCatId = lockedPartIds.find(
+      (id) => componentsById.get(id)?.category === newPart.category
+    );
+    const existingPart = existingSameCatId
+      ? componentsById.get(existingSameCatId)
+      : undefined;
+
+    let nextIds: string[];
+    if (existingPart) {
+      nextIds = lockedPartIds.map((id) =>
+        id === existingPart.id ? partId : id
+      );
+      setReplaceNotice(
+        `Đã thay thế ${newPart.category} cũ (${existingPart.name}) bằng ${newPart.name}.`
+      );
+    } else {
+      nextIds = [...lockedPartIds, partId];
+      setReplaceNotice(null);
+    }
+
+    setLockedPartIds(nextIds);
+    if (parsedBudget > 0) {
+      runAutoBuild(parsedBudget, "lock", nextIds);
+    }
+  }
+
+  function handleRemoveLockedPart(partId: string) {
+    const nextIds = lockedPartIds.filter((id) => id !== partId);
+    setLockedPartIds(nextIds);
+    setReplaceNotice(null);
+    if (parsedBudget > 0) {
+      runAutoBuild(parsedBudget, "lock", nextIds);
+    }
+  }
+
+  function handleClearAllLockedParts() {
+    setLockedPartIds([]);
+    setReplaceNotice(null);
+    if (parsedBudget > 0) {
+      runAutoBuild(parsedBudget, "lock", []);
     }
   }
 
@@ -102,17 +162,18 @@ export function SmartAutoBuildPanel({
     if (numeric > 0) {
       setBudgetText(formatBudgetInput(numeric));
     }
-    runAutoBuild(numeric, priority, lockedPartId);
+    runAutoBuild(numeric, priority, lockedPartIds);
   }
 
   function handleRaiseToMinimum(minPrice: number) {
     setBudgetText(formatBudgetInput(minPrice));
-    runAutoBuild(minPrice, priority, lockedPartId);
+    runAutoBuild(minPrice, priority, lockedPartIds);
   }
 
   function handleUnlockAndBuild() {
     setPriority("balanced");
-    runAutoBuild(parsedBudget, "balanced", "");
+    setReplaceNotice(null);
+    runAutoBuild(parsedBudget, "balanced", []);
   }
 
   return (
@@ -233,7 +294,9 @@ export function SmartAutoBuildPanel({
                           active ? "text-sky-400" : "text-slate-500"
                         }`}
                       />
-                      <span className="text-xs font-semibold">{opt.label}</span>
+                      <span className="text-xs leading-tight font-semibold">
+                        {opt.label}
+                      </span>
                     </div>
                     <p className="mt-1 text-[10px] leading-snug text-slate-400">
                       {opt.shortLabel}
@@ -244,26 +307,27 @@ export function SmartAutoBuildPanel({
             </div>
 
             {priority === "lock" && (
-              <div className="mt-2.5 flex flex-col gap-2 rounded-lg border border-sky-500/25 bg-sky-500/[0.06] p-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="mt-2.5 flex flex-col gap-2.5 rounded-lg border border-sky-500/25 bg-sky-500/[0.06] p-3">
                 <label
                   htmlFor="auto-lock-part-input"
-                  className="inline-flex shrink-0 items-center gap-1.5 pt-2 text-xs font-medium text-sky-200"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-200"
                 >
-                  <Lock className="h-3.5 w-3.5 text-sky-400" />
-                  Chọn 1 linh kiện bắt buộc (gõ để tìm nhanh):
+                  <Lock className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+                  Khóa cứng linh kiện (chọn 1 hoặc nhiều món — tối đa 1 món mỗi
+                  nhóm):
                 </label>
                 <LockPartCombobox
                   components={components}
-                  selectedId={lockedPartId}
-                  onSelect={(nextId) => {
-                    setLockedPartId(nextId);
-                    if (parsedBudget > 0) {
-                      runAutoBuild(parsedBudget, "lock", nextId);
-                    }
-                  }}
-                  onClear={() => {
-                    setLockedPartId("");
-                  }}
+                  selectedIds={lockedPartIds}
+                  onAddPart={handleAddLockedPart}
+                  onRemovePart={handleRemoveLockedPart}
+                  onClearAll={handleClearAllLockedParts}
+                  replaceNotice={replaceNotice}
+                  conflictingPartIds={
+                    result && !result.ok && result.reason === "conflict"
+                      ? result.conflictingPartIds
+                      : undefined
+                  }
                 />
               </div>
             )}
@@ -294,7 +358,85 @@ export function SmartAutoBuildPanel({
         </div>
       )}
 
-      {result && !result.ok && (
+      {result && !result.ok && result.reason === "conflict" && (
+        <div
+          id="auto-build-conflict"
+          role="alert"
+          className="mt-4 rounded-xl border border-amber-500/40 bg-amber-500/[0.08] p-4"
+        >
+          <div className="flex items-start gap-2.5">
+            <AlertOctagon className="mt-0.5 h-5 w-5 shrink-0 text-amber-400" />
+            <div className="min-w-0 flex-1 space-y-2.5">
+              <div>
+                <h3 className="text-sm font-semibold text-amber-200">
+                  Xung đột tương thích giữa các linh kiện đang khóa
+                </h3>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4 text-xs leading-relaxed text-amber-100/95">
+                  {result.conflicts.map((conflictMsg, idx) => (
+                    <li key={idx}>{conflictMsg}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-lg border border-white/[0.08] bg-[#0D1016]/80 p-3 text-xs text-[#9BA3B0]">
+                <p className="font-semibold text-slate-200">
+                  Gợi ý xử lý nhanh:
+                </p>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4">
+                  {result.suggestions.map((s, idx) => (
+                    <li key={idx}>{s}</li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                {result.conflictingPartIds.map((conflictId) => {
+                  const part = componentsById.get(conflictId);
+                  if (!part) return null;
+                  return (
+                    <button
+                      key={conflictId}
+                      type="button"
+                      onClick={() => handleRemoveLockedPart(conflictId)}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-rose-500/35 bg-rose-500/15 px-3 py-1.5 text-xs font-semibold text-rose-200 transition-colors hover:bg-rose-500/25"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                      Gỡ {part.name}
+                    </button>
+                  );
+                })}
+
+                {lockedPartIds.length > 0 && (
+                  <button
+                    id="auto-conflict-clear-all-btn"
+                    type="button"
+                    onClick={handleClearAllLockedParts}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.15] bg-[#0D1016] px-3 py-1.5 text-xs font-semibold text-slate-200 transition-colors hover:border-white/[0.3] hover:text-white"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Xóa tất cả món khóa
+                  </button>
+                )}
+
+                {result.canUnlockToFit && (
+                  <button
+                    id="auto-conflict-unlock-btn"
+                    type="button"
+                    onClick={handleUnlockAndBuild}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/35 bg-sky-500/15 px-3 py-1.5 text-xs font-semibold text-sky-200 transition-colors hover:bg-sky-500/25"
+                  >
+                    <Unlock className="h-3.5 w-3.5" />
+                    Gỡ khóa &amp; Build Cân bằng với{" "}
+                    {formatVND(result.budgetVnd)}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {result && !result.ok && result.reason !== "conflict" && (
         <div
           id="auto-build-insufficient"
           role="alert"
@@ -313,8 +455,8 @@ export function SmartAutoBuildPanel({
                     {formatVND(result.budgetVnd)}
                   </strong>
                   , nhưng bộ linh kiện tương thích tối thiểu hiện tại{" "}
-                  {result.lockedPartName
-                    ? `(bắt buộc có ${result.lockedPartName}) `
+                  {result.lockedPartNames.length > 0
+                    ? `(bắt buộc có ${result.lockedPartNames.join(" + ")} — tổng món khóa ${formatVND(result.lockedTotalPrice)}) `
                     : ""}
                   cần ít nhất{" "}
                   <strong className="font-mono text-amber-300">
@@ -355,7 +497,7 @@ export function SmartAutoBuildPanel({
                   </button>
                 )}
 
-                {result.canUnlockToFit && result.lockedPartName && (
+                {result.canUnlockToFit && result.lockedPartNames.length > 0 && (
                   <button
                     id="auto-unlock-btn"
                     type="button"

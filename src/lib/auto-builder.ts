@@ -1,5 +1,6 @@
 import { formatVND } from "./format";
 import {
+  BUILDER_CATEGORIES,
   inferCpuProfile,
   inferGpuProfile,
   inferMbProfile,
@@ -65,16 +66,17 @@ export const PRIORITY_OPTIONS: PriorityOption[] = [
   },
   {
     id: "lock",
-    label: "Khóa cứng 1 linh kiện",
-    shortLabel: "Khóa 1 món bắt buộc",
+    label: "Khóa cứng linh kiện (1 hoặc nhiều món)",
+    shortLabel: "Khóa 1 hoặc nhiều món",
     description:
-      "Chọn trước 1 món bắt buộc phải có; hệ thống tự ghép 5 món còn lại tương thích & vừa túi tiền.",
+      "Chọn trước 1 hoặc nhiều linh kiện bắt buộc (tối đa 1 món mỗi nhóm); hệ thống kiểm tra tương thích và tự ghép các nhóm còn lại.",
   },
 ];
 
 export interface AutoBuildRequest {
   budgetVnd: number;
   priority: AutoBuildPriority;
+  lockedParts?: string[];
   lockedPartId?: string;
 }
 
@@ -84,6 +86,9 @@ export interface AutoBuildSuccess {
   totalPrice: number;
   remainingBudget: number;
   priority: AutoBuildPriority;
+  lockedPartNames: string[];
+  lockedTotalPrice: number;
+  autoFilledCount: number;
   lockedPartName?: string;
   allocationSummary: string;
   rationale: string;
@@ -91,6 +96,7 @@ export interface AutoBuildSuccess {
 
 export interface AutoBuildInsufficient {
   ok: false;
+  reason: "insufficient_budget" | "conflict" | "missing_catalog";
   budgetVnd: number;
   minRequiredPrice: number;
   shortfall: number;
@@ -99,7 +105,11 @@ export interface AutoBuildInsufficient {
   globalMinPrice: number;
   globalMinSelection: BuildSelection;
   canUnlockToFit: boolean;
+  lockedPartNames: string[];
+  lockedTotalPrice: number;
   lockedPartName?: string;
+  conflicts: string[];
+  conflictingPartIds: string[];
   suggestions: string[];
 }
 
@@ -295,6 +305,7 @@ export function autoBuildPc(
     };
     return {
       ok: false,
+      reason: "missing_catalog",
       budgetVnd,
       minRequiredPrice: 0,
       shortfall: 0,
@@ -303,6 +314,10 @@ export function autoBuildPc(
       globalMinPrice: 0,
       globalMinSelection: fallbackSel,
       canUnlockToFit: false,
+      lockedPartNames: [],
+      lockedTotalPrice: 0,
+      conflicts: [],
+      conflictingPartIds: [],
       suggestions: [
         `Hiện chưa có linh kiện nào có giá trong nhóm ${emptyCat} tại data/latest.json.`,
       ],
@@ -342,6 +357,12 @@ export function autoBuildPc(
 
       for (const ram of ramEntries) {
         if (mb.prof.ramSupport === "DDR5" && ram.prof.type === "DDR4") {
+          continue;
+        }
+        if (!cpu.prof.supportsDdr4 && ram.prof.type === "DDR4") {
+          continue;
+        }
+        if (!cpu.prof.supportsDdr5 && ram.prof.type === "DDR5") {
           continue;
         }
 
@@ -385,23 +406,221 @@ export function autoBuildPc(
   allCompatible.sort((a, b) => a.totalPrice - b.totalPrice);
   const globalMin = allCompatible[0];
 
-  const lockedPart =
-    request.priority === "lock" && request.lockedPartId
-      ? components.find((c) => c.id === request.lockedPartId)
-      : undefined;
+  if (!globalMin) {
+    const emptySel: BuildSelection = {
+      CPU: "",
+      VGA: "",
+      Mainboard: "",
+      RAM: "",
+      SSD: "",
+      PSU: "",
+    };
+    return {
+      ok: false,
+      reason: "missing_catalog",
+      budgetVnd,
+      minRequiredPrice: 0,
+      shortfall: 0,
+      minBuildSelection: emptySel,
+      minBuildSummary: "Không tìm thấy cấu hình tương thích trong dữ liệu hiện tại.",
+      globalMinPrice: 0,
+      globalMinSelection: emptySel,
+      canUnlockToFit: false,
+      lockedPartNames: [],
+      lockedTotalPrice: 0,
+      conflicts: [],
+      conflictingPartIds: [],
+      suggestions: [
+        "Hiện chưa đủ tổ hợp linh kiện tương thích trong data/latest.json.",
+      ],
+    };
+  }
+
+  const requestedLockIds =
+    request.priority === "lock"
+      ? (request.lockedParts ??
+          (request.lockedPartId ? [request.lockedPartId] : []))
+      : [];
+
+  const lockedByCategory: Partial<Record<ComponentCategory, TrackedComponent>> =
+    {};
+
+  for (const id of requestedLockIds) {
+    const found = components.find(
+      (c) => c.id === id && c.cheapest_price !== null && c.cheapest_price > 0
+    );
+    if (found) {
+      lockedByCategory[found.category] = found;
+    }
+  }
+
+  const lockedResolved: TrackedComponent[] = [];
+  for (const cat of BUILDER_CATEGORIES) {
+    const part = lockedByCategory[cat];
+    if (part) {
+      lockedResolved.push(part);
+    }
+  }
+
+  const lockedPartNames = lockedResolved.map((p) => p.name);
+  const lockedTotalPrice = lockedResolved.reduce(
+    (sum, p) => sum + (p.cheapest_price ?? 0),
+    0
+  );
+  const lockedSummaryLabel =
+    lockedPartNames.length > 0 ? lockedPartNames.join(" + ") : undefined;
 
   const constrainedPool =
-    request.priority === "lock" && lockedPart
-      ? allCompatible.filter(
-          (t) =>
-            t.cpu.id === lockedPart.id ||
-            t.vga.id === lockedPart.id ||
-            t.mb.id === lockedPart.id ||
-            t.ram.id === lockedPart.id ||
-            t.ssd.id === lockedPart.id ||
-            t.psu.id === lockedPart.id
-        )
+    request.priority === "lock" && lockedResolved.length > 0
+      ? allCompatible.filter((t) => {
+          if (lockedByCategory.CPU && t.cpu.id !== lockedByCategory.CPU.id) {
+            return false;
+          }
+          if (lockedByCategory.VGA && t.vga.id !== lockedByCategory.VGA.id) {
+            return false;
+          }
+          if (
+            lockedByCategory.Mainboard &&
+            t.mb.id !== lockedByCategory.Mainboard.id
+          ) {
+            return false;
+          }
+          if (lockedByCategory.RAM && t.ram.id !== lockedByCategory.RAM.id) {
+            return false;
+          }
+          if (lockedByCategory.SSD && t.ssd.id !== lockedByCategory.SSD.id) {
+            return false;
+          }
+          if (lockedByCategory.PSU && t.psu.id !== lockedByCategory.PSU.id) {
+            return false;
+          }
+          return true;
+        })
       : allCompatible;
+
+  if (
+    request.priority === "lock" &&
+    lockedResolved.length > 0 &&
+    constrainedPool.length === 0
+  ) {
+    const conflicts: string[] = [];
+    const conflictingIds = new Set<string>();
+
+    const lockedCpu = lockedByCategory.CPU;
+    const lockedVga = lockedByCategory.VGA;
+    const lockedMb = lockedByCategory.Mainboard;
+    const lockedRam = lockedByCategory.RAM;
+    const lockedPsu = lockedByCategory.PSU;
+
+    const cpuP = lockedCpu ? inferCpuProfile(lockedCpu) : null;
+    const gpuP = lockedVga ? inferGpuProfile(lockedVga) : null;
+    const mbP = lockedMb ? inferMbProfile(lockedMb) : null;
+    const ramP = lockedRam ? inferRamProfile(lockedRam) : null;
+    const psuP = lockedPsu ? inferPsuProfile(lockedPsu) : null;
+
+    if (lockedCpu && lockedMb && cpuP && mbP && cpuP.socket !== mbP.socket) {
+      conflicts.push(
+        `${lockedCpu.name} (${cpuP.socket}) xung đột Socket với ${lockedMb.name} (${mbP.socket}) — không thể lắp chung.`
+      );
+      conflictingIds.add(lockedCpu.id);
+      conflictingIds.add(lockedMb.id);
+    }
+
+    if (
+      lockedMb &&
+      lockedRam &&
+      mbP &&
+      ramP &&
+      mbP.ramSupport === "DDR5" &&
+      ramP.type === "DDR4"
+    ) {
+      conflicts.push(
+        `${lockedMb.name} chỉ hỗ trợ chuẩn RAM DDR5, không khớp với ${lockedRam.name} (${ramP.type}).`
+      );
+      conflictingIds.add(lockedMb.id);
+      conflictingIds.add(lockedRam.id);
+    }
+
+    if (
+      lockedCpu &&
+      lockedRam &&
+      cpuP &&
+      ramP &&
+      ((!cpuP.supportsDdr4 && ramP.type === "DDR4") ||
+        (!cpuP.supportsDdr5 && ramP.type === "DDR5"))
+    ) {
+      conflicts.push(
+        `${lockedCpu.name} (${cpuP.socket}) không hỗ trợ chuẩn RAM ${ramP.type} (${lockedRam.name}).`
+      );
+      conflictingIds.add(lockedCpu.id);
+      conflictingIds.add(lockedRam.id);
+    }
+
+    if (lockedPsu && psuP) {
+      if (lockedCpu && lockedVga && cpuP && gpuP) {
+        const needed = cpuP.tdpW + gpuP.tdpW + 150;
+        if (psuP.watts < needed) {
+          conflicts.push(
+            `${lockedCpu.name} (${cpuP.tdpW}W) + ${lockedVga.name} (${gpuP.tdpW}W) + 150W dự phòng cần nguồn tối thiểu ${needed}W, nhưng bạn đang khóa ${lockedPsu.name} (${psuP.watts}W).`
+          );
+          conflictingIds.add(lockedPsu.id);
+          conflictingIds.add(lockedVga.id);
+          conflictingIds.add(lockedCpu.id);
+        }
+      } else if (lockedVga && gpuP) {
+        const minCpuTdp = Math.min(...cpuEntries.map((c) => c.prof.tdpW));
+        const needed = minCpuTdp + gpuP.tdpW + 150;
+        if (psuP.watts < needed) {
+          conflicts.push(
+            `${lockedVga.name} (${gpuP.tdpW}W) cần nguồn tối thiểu từ ${needed}W trở lên, nhưng bạn đang khóa ${lockedPsu.name} (${psuP.watts}W).`
+          );
+          conflictingIds.add(lockedPsu.id);
+          conflictingIds.add(lockedVga.id);
+        }
+      } else if (lockedCpu && cpuP) {
+        const minGpuTdp = Math.min(...vgaEntries.map((g) => g.prof.tdpW));
+        const needed = cpuP.tdpW + minGpuTdp + 150;
+        if (psuP.watts < needed) {
+          conflicts.push(
+            `${lockedCpu.name} (${cpuP.tdpW}W) kèm VGA rời cần nguồn tối thiểu từ ${needed}W trở lên, nhưng bạn đang khóa ${lockedPsu.name} (${psuP.watts}W).`
+          );
+          conflictingIds.add(lockedPsu.id);
+          conflictingIds.add(lockedCpu.id);
+        }
+      }
+    }
+
+    if (conflicts.length === 0) {
+      conflicts.push(
+        `Tổ hợp linh kiện đang khóa (${lockedPartNames.join(", ")}) không có phương án ghép tương thích trong danh mục hiện có.`
+      );
+      for (const part of lockedResolved) {
+        conflictingIds.add(part.id);
+      }
+    }
+
+    return {
+      ok: false,
+      reason: "conflict",
+      budgetVnd,
+      minRequiredPrice: 0,
+      shortfall: 0,
+      minBuildSelection: toSelection(globalMin),
+      minBuildSummary: summarizeTuple(globalMin),
+      globalMinPrice: globalMin.totalPrice,
+      globalMinSelection: toSelection(globalMin),
+      canUnlockToFit: budgetVnd >= globalMin.totalPrice,
+      lockedPartNames,
+      lockedTotalPrice,
+      lockedPartName: lockedSummaryLabel,
+      conflicts,
+      conflictingPartIds: Array.from(conflictingIds),
+      suggestions: [
+        "Gỡ bớt 1 trong các linh kiện bị xung đột bên dưới để hệ thống tự chọn phương án tương thích thay thế.",
+        `Hoặc xóa tất cả linh kiện đang khóa để tự động build cấu hình cân bằng (tối thiểu từ ${formatVND(globalMin.totalPrice)}).`,
+      ],
+    };
+  }
 
   const constraintMin = constrainedPool[0] ?? globalMin;
   const affordable = constrainedPool.filter((t) => t.totalPrice <= budgetVnd);
@@ -411,16 +630,24 @@ export function autoBuildPc(
     const shortfall = Math.max(0, minRequiredPrice - budgetVnd);
     const canUnlockToFit =
       request.priority === "lock" &&
-      Boolean(lockedPart) &&
+      lockedResolved.length > 0 &&
       budgetVnd >= globalMin.totalPrice;
 
-    const suggestions: string[] = [
-      `Nâng ngân sách thêm ${formatVND(shortfall)} (lên tối thiểu ${formatVND(minRequiredPrice)}) để đủ cấu hình tương thích ${lockedPart ? `kèm ${lockedPart.name}` : "rẻ nhất hiện tại"}.`,
-    ];
+    const suggestions: string[] = [];
 
-    if (canUnlockToFit && lockedPart) {
+    if (lockedResolved.length > 0 && lockedTotalPrice > budgetVnd) {
       suggestions.push(
-        `Gỡ khóa linh kiện "${lockedPart.name}" và chuyển sang chế độ Cân bằng hoặc Ưu tiên VGA (vì bộ tối thiểu toàn hệ thống chỉ từ ${formatVND(globalMin.totalPrice)}).`
+        `Chỉ riêng ${lockedResolved.length} linh kiện bạn đang khóa đã có tổng giá ${formatVND(lockedTotalPrice)}; khi ghép thêm ${6 - lockedResolved.length} nhóm còn lại cần tối thiểu ${formatVND(minRequiredPrice)} (đang thiếu ${formatVND(shortfall)}).`
+      );
+    } else {
+      suggestions.push(
+        `Nâng ngân sách thêm ${formatVND(shortfall)} (lên tối thiểu ${formatVND(minRequiredPrice)}) để đủ cấu hình tương thích ${lockedSummaryLabel ? `kèm ${lockedSummaryLabel}` : "rẻ nhất hiện tại"}.`
+      );
+    }
+
+    if (canUnlockToFit && lockedSummaryLabel) {
+      suggestions.push(
+        `Gỡ bớt linh kiện đắt tiền trong danh sách khóa (${lockedSummaryLabel}) hoặc chuyển sang chế độ Cân bằng (bộ tối thiểu toàn hệ thống chỉ từ ${formatVND(globalMin.totalPrice)}).`
       );
     } else if (request.priority === "gpu" || request.priority === "cpu") {
       suggestions.push(
@@ -434,6 +661,7 @@ export function autoBuildPc(
 
     return {
       ok: false,
+      reason: "insufficient_budget",
       budgetVnd,
       minRequiredPrice,
       shortfall,
@@ -442,7 +670,11 @@ export function autoBuildPc(
       globalMinPrice: globalMin.totalPrice,
       globalMinSelection: toSelection(globalMin),
       canUnlockToFit,
-      lockedPartName: lockedPart?.name,
+      lockedPartNames,
+      lockedTotalPrice,
+      lockedPartName: lockedSummaryLabel,
+      conflicts: [],
+      conflictingPartIds: [],
       suggestions,
     };
   }
@@ -471,13 +703,24 @@ export function autoBuildPc(
   );
 
   const allocationSummary = `VGA ${vgaPct}% · CPU ${cpuPct}% · RAM & SSD ${memPct}%`;
+  const autoFilledCount =
+    request.priority === "lock" ? 6 - lockedResolved.length : 6;
+
+  let lockRationale: string;
+  if (lockedResolved.length === 0) {
+    lockRationale = `Chưa khóa linh kiện nào — hệ thống tự động ghép cân bằng tối ưu trong ngân sách ${formatVND(budgetVnd)}.`;
+  } else if (lockedResolved.length === 6) {
+    lockRationale = `Đã giữ cố định đủ 6/6 linh kiện bạn chọn (${best.cpuP.socket} + nguồn ${best.psuP.watts}W an toàn).`;
+  } else {
+    lockRationale = `Đã giữ cố định ${lockedResolved.length} món (${lockedPartNames.join(", ")}) và tự ghép ${autoFilledCount} nhóm còn trống tương thích ${best.cpuP.socket} + nguồn ${best.psuP.watts}W.`;
+  }
 
   const rationaleMap: Record<AutoBuildPriority, string> = {
     gpu: `Dồn ${vgaPct}% ngân sách cho ${best.vga.name} (${best.gpuP.vramGb}GB VRAM) kết hợp ${best.cpu.name} và nguồn ${best.psuP.watts}W an toàn.`,
     cpu: `Ưu tiên ${best.cpu.name} (${best.cpuP.cores} nhân / ${best.cpuP.threads} luồng) + ${best.mb.name} cho đa nhiệm, compile và eSports.`,
     "ram-ssd": `Đảm bảo ${best.ram.name} và ${best.ssd.name} tốc độ cao trước khi cân đối sang ${best.cpu.name} + ${best.vga.name}.`,
     balanced: `Cân bằng tối ưu giữa ${best.cpu.name}, ${best.vga.name} và ${best.ramP.capacityGb}GB RAM trong ngân sách ${formatVND(budgetVnd)}.`,
-    lock: `Đã giữ cố định ${lockedPart?.name ?? "linh kiện đã chọn"} và ghép 5 linh kiện còn lại tương thích ${best.cpuP.socket} + nguồn ${best.psuP.watts}W.`,
+    lock: lockRationale,
   };
 
   return {
@@ -486,7 +729,10 @@ export function autoBuildPc(
     totalPrice: best.totalPrice,
     remainingBudget: Math.max(0, budgetVnd - best.totalPrice),
     priority: request.priority,
-    lockedPartName: lockedPart?.name,
+    lockedPartNames,
+    lockedTotalPrice,
+    autoFilledCount,
+    lockedPartName: lockedSummaryLabel,
     allocationSummary,
     rationale: rationaleMap[request.priority],
   };

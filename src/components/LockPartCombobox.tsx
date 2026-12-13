@@ -1,16 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Search, X } from "lucide-react";
+import { Check, ChevronDown, RefreshCw, Search, X } from "lucide-react";
 import { formatVND } from "@/lib/format";
 import { BUILDER_CATEGORIES } from "@/lib/pc-builder";
 import type { ComponentCategory, TrackedComponent } from "@/lib/types";
 
 interface LockPartComboboxProps {
   components: TrackedComponent[];
-  selectedId: string;
-  onSelect: (partId: string) => void;
-  onClear: () => void;
+  selectedIds: string[];
+  onAddPart: (partId: string) => void;
+  onRemovePart: (partId: string) => void;
+  onClearAll: () => void;
+  replaceNotice?: string | null;
+  conflictingPartIds?: string[];
 }
 
 const CATEGORY_BADGE_CLASSES: Record<ComponentCategory, string> = {
@@ -43,12 +46,15 @@ interface CategorySection {
 
 export function LockPartCombobox({
   components,
-  selectedId,
-  onSelect,
-  onClear,
+  selectedIds,
+  onAddPart,
+  onRemovePart,
+  onClearAll,
+  replaceNotice,
+  conflictingPartIds,
 }: LockPartComboboxProps) {
   const [isOpen, setIsOpen] = useState(false);
-  const [searchText, setSearchText] = useState<string | null>(null);
+  const [searchText, setSearchText] = useState("");
   const [highlightedIndex, setHighlightedIndex] = useState(0);
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -69,9 +75,27 @@ export function LockPartCombobox({
     return ordered;
   }, [components]);
 
-  const selectedItem = useMemo(
-    () => inStockOrdered.find((c) => c.id === selectedId) ?? null,
-    [inStockOrdered, selectedId]
+  const selectedIdSet = useMemo(() => new Set(selectedIds), [selectedIds]);
+  const conflictingSet = useMemo(
+    () => new Set(conflictingPartIds ?? []),
+    [conflictingPartIds]
+  );
+
+  const selectedItems = useMemo(() => {
+    return inStockOrdered.filter((item) => selectedIdSet.has(item.id));
+  }, [inStockOrdered, selectedIdSet]);
+
+  const selectedByCategory = useMemo(() => {
+    const map: Partial<Record<ComponentCategory, TrackedComponent>> = {};
+    for (const item of selectedItems) {
+      map[item.category] = item;
+    }
+    return map;
+  }, [selectedItems]);
+
+  const lockedTotalPrice = useMemo(
+    () => selectedItems.reduce((sum, p) => sum + (p.cheapest_price ?? 0), 0),
+    [selectedItems]
   );
 
   const searchableEntries = useMemo(() => {
@@ -91,7 +115,7 @@ export function LockPartCombobox({
     });
   }, [inStockOrdered]);
 
-  const activeQuery = normalizeSearch(searchText ?? "");
+  const activeQuery = normalizeSearch(searchText);
 
   const filteredItems = useMemo(() => {
     if (!activeQuery) {
@@ -142,7 +166,6 @@ export function LockPartCombobox({
         !containerRef.current.contains(event.target as Node)
       ) {
         setIsOpen(false);
-        setSearchText(null);
       }
     }
     document.addEventListener("mousedown", handleOutsideMouseDown);
@@ -159,13 +182,14 @@ export function LockPartCombobox({
 
   function handleSelectItem(item: TrackedComponent) {
     setIsOpen(false);
-    setSearchText(null);
-    onSelect(item.id);
+    setSearchText("");
+    if (!selectedIdSet.has(item.id)) {
+      onAddPart(item.id);
+    }
   }
 
-  function handleClearInput() {
+  function handleClearQuery() {
     setSearchText("");
-    onClear();
     setIsOpen(true);
     setHighlightedIndex(0);
     inputRef.current?.focus();
@@ -174,11 +198,12 @@ export function LockPartCombobox({
   function handleToggleDropdown() {
     if (isOpen) {
       setIsOpen(false);
-      setSearchText(null);
       return;
     }
-    const currentIdx = filteredItems.findIndex((c) => c.id === selectedId);
-    setHighlightedIndex(currentIdx >= 0 ? currentIdx : 0);
+    const firstUnselected = filteredItems.findIndex(
+      (c) => !selectedIdSet.has(c.id)
+    );
+    setHighlightedIndex(firstUnselected >= 0 ? firstUnselected : 0);
     setIsOpen(true);
     inputRef.current?.focus();
   }
@@ -187,8 +212,10 @@ export function LockPartCombobox({
     if (e.key === "ArrowDown") {
       e.preventDefault();
       if (!isOpen) {
-        const currentIdx = filteredItems.findIndex((c) => c.id === selectedId);
-        setHighlightedIndex(currentIdx >= 0 ? currentIdx : 0);
+        const firstUnselected = filteredItems.findIndex(
+          (c) => !selectedIdSet.has(c.id)
+        );
+        setHighlightedIndex(firstUnselected >= 0 ? firstUnselected : 0);
         setIsOpen(true);
       } else if (filteredItems.length > 0) {
         setHighlightedIndex((activeIndex + 1) % filteredItems.length);
@@ -221,27 +248,104 @@ export function LockPartCombobox({
       if (isOpen) {
         e.preventDefault();
         setIsOpen(false);
-        setSearchText(null);
       }
       return;
     }
 
     if (e.key === "Tab") {
       setIsOpen(false);
-      setSearchText(null);
     }
   }
 
-  const inputValue =
-    searchText !== null ? searchText : (selectedItem?.name ?? "");
-  const showClearButton = Boolean(selectedId) || Boolean(searchText);
+  const placeholderText =
+    selectedItems.length === 0
+      ? "Gõ tên linh kiện muốn khóa cứng (VD: RTX 5070, 7800X3D, DDR5...)"
+      : selectedItems.length < 6
+        ? "Gõ thêm linh kiện khác để khóa cùng (VD: 7800X3D, B650, DDR5, 850W...)"
+        : "Đã khóa đủ 6 nhóm — gõ tên món mới để thay thế nhóm tương ứng...";
+
   const activeDescendantId =
     isOpen && activeIndex >= 0 && filteredItems[activeIndex]
       ? `lock-part-opt-${filteredItems[activeIndex].id}`
       : undefined;
 
   return (
-    <div ref={containerRef} className="relative flex-1 sm:max-w-lg">
+    <div ref={containerRef} className="relative w-full space-y-2.5">
+      {/* Locked Tags List */}
+      {selectedItems.length > 0 && (
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <div className="flex flex-wrap items-center gap-2 text-[#9BA3B0]">
+              <span className="font-medium text-sky-200">
+                Đã khóa {selectedItems.length}/6 linh kiện
+              </span>
+              <span className="text-slate-600">•</span>
+              <span>
+                Tạm tính{" "}
+                <strong className="font-mono font-semibold tabular-nums text-emerald-400">
+                  {formatVND(lockedTotalPrice)}
+                </strong>
+              </span>
+            </div>
+
+            {selectedItems.length >= 2 && (
+              <button
+                id="auto-lock-clear-all"
+                type="button"
+                onClick={onClearAll}
+                className="inline-flex items-center gap-1 rounded-md border border-white/[0.12] bg-[#0D1016] px-2 py-0.5 text-[11px] font-medium text-slate-300 transition-colors hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-200"
+              >
+                <X className="h-3 w-3" />
+                Xóa tất cả
+              </button>
+            )}
+          </div>
+
+          <div
+            className="flex flex-wrap gap-1.5"
+            aria-label="Danh sách linh kiện đang khóa cứng"
+          >
+            {selectedItems.map((item) => {
+              const hasConflict = conflictingSet.has(item.id);
+              return (
+                <div
+                  key={item.id}
+                  title={
+                    hasConflict
+                      ? "Linh kiện đang xung đột tương thích"
+                      : `${item.name} — Rẻ nhất tại ${item.cheapest_shop ?? "shop"}`
+                  }
+                  className={`inline-flex max-w-full items-center gap-1.5 rounded-lg border py-1 pr-1 pl-2 text-xs transition-colors ${
+                    hasConflict
+                      ? "border-rose-500/50 bg-rose-500/10 text-rose-100"
+                      : "border-white/[0.12] bg-[#0D1016] text-[#F3F5F8]"
+                  }`}
+                >
+                  <span
+                    className={`inline-flex shrink-0 items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${CATEGORY_BADGE_CLASSES[item.category]}`}
+                  >
+                    {item.category}
+                  </span>
+                  <span className="truncate font-medium">{item.name}</span>
+                  <span className="shrink-0 font-mono text-[11px] font-semibold tabular-nums text-emerald-400">
+                    — {formatVND(item.cheapest_price)}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label={`Gỡ khóa ${item.name}`}
+                    onClick={() => onRemovePart(item.id)}
+                    className="ml-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-rose-500/20 hover:text-rose-200"
+                  >
+                    <X className="h-3 w-3" />
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Searchable Multi-Select Input */}
       <div className="relative flex items-center">
         <Search className="pointer-events-none absolute left-3 h-3.5 w-3.5 text-slate-400" />
         <input
@@ -254,15 +358,14 @@ export function LockPartCombobox({
           aria-autocomplete="list"
           aria-activedescendant={activeDescendantId}
           autoComplete="off"
-          value={inputValue}
-          placeholder="Gõ tên linh kiện muốn khóa cứng (VD: RTX 5070, 7800X3D, DDR5...)"
-          onFocus={(e) => {
+          value={searchText}
+          placeholder={placeholderText}
+          onFocus={() => {
             setIsOpen(true);
-            if (searchText === null) {
-              const idx = filteredItems.findIndex((c) => c.id === selectedId);
-              setHighlightedIndex(idx >= 0 ? idx : 0);
-              e.currentTarget.select();
-            }
+            const firstUnselected = filteredItems.findIndex(
+              (c) => !selectedIdSet.has(c.id)
+            );
+            setHighlightedIndex(firstUnselected >= 0 ? firstUnselected : 0);
           }}
           onChange={(e) => {
             setSearchText(e.target.value);
@@ -274,13 +377,13 @@ export function LockPartCombobox({
         />
 
         <div className="absolute right-1.5 flex items-center gap-0.5">
-          {showClearButton && (
+          {searchText.length > 0 && (
             <button
-              id="auto-lock-part-clear"
+              id="auto-lock-query-clear"
               type="button"
-              aria-label="Xóa linh kiện đang chọn"
+              aria-label="Xóa từ khóa tìm kiếm"
               onMouseDown={(e) => e.preventDefault()}
-              onClick={handleClearInput}
+              onClick={handleClearQuery}
               className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition-colors hover:bg-white/[0.08] hover:text-white"
             >
               <X className="h-3.5 w-3.5" />
@@ -303,25 +406,12 @@ export function LockPartCombobox({
         </div>
       </div>
 
-      {/* Selected summary chip */}
-      {selectedItem && (
-        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#9BA3B0]">
-          <span
-            className={`inline-flex items-center rounded border px-1.5 py-0.5 font-mono text-[10px] font-semibold ${CATEGORY_BADGE_CLASSES[selectedItem.category]}`}
-          >
-            {selectedItem.category}
-          </span>
-          <span className="truncate font-medium text-slate-200">
-            {selectedItem.name}
-          </span>
-          <span className="text-slate-500">•</span>
-          <span className="text-slate-400">
-            {selectedItem.cheapest_shop ?? "Shop"}
-          </span>
-          <span className="font-mono font-semibold tabular-nums text-emerald-400">
-            {formatVND(selectedItem.cheapest_price)}
-          </span>
-        </div>
+      {/* Category replacement feedback notice */}
+      {replaceNotice && (
+        <p className="flex items-center gap-1.5 text-[11px] text-amber-300">
+          <RefreshCw className="h-3 w-3 shrink-0" />
+          <span>{replaceNotice}</span>
+        </p>
       )}
 
       {/* Autocomplete Popup */}
@@ -379,7 +469,13 @@ export function LockPartCombobox({
 
                   {section.items.map(({ item, flatIndex }) => {
                     const isHighlighted = flatIndex === activeIndex;
-                    const isSelected = item.id === selectedId;
+                    const isSelected = selectedIdSet.has(item.id);
+                    const sameCatLocked = selectedByCategory[item.category];
+                    const willReplace =
+                      !isSelected &&
+                      sameCatLocked !== undefined &&
+                      sameCatLocked.id !== item.id;
+
                     return (
                       <button
                         key={item.id}
@@ -396,7 +492,9 @@ export function LockPartCombobox({
                         className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left transition-colors ${
                           isHighlighted
                             ? "bg-sky-500/[0.14] text-white"
-                            : "text-[#F3F5F8] hover:bg-white/[0.04]"
+                            : isSelected
+                              ? "bg-emerald-500/[0.05] text-slate-300"
+                              : "text-[#F3F5F8] hover:bg-white/[0.04]"
                         }`}
                       >
                         <div className="flex min-w-0 items-center gap-2">
@@ -406,11 +504,33 @@ export function LockPartCombobox({
                             {item.category}
                           </span>
                           <div className="min-w-0">
-                            <p className="truncate text-xs font-medium text-[#F3F5F8]">
-                              {item.name}
-                            </p>
+                            <div className="flex items-center gap-1.5">
+                              <p
+                                className={`truncate text-xs font-medium ${
+                                  isSelected
+                                    ? "text-emerald-200"
+                                    : "text-[#F3F5F8]"
+                                }`}
+                              >
+                                {item.name}
+                              </p>
+                              {isSelected && (
+                                <span className="inline-flex shrink-0 items-center gap-0.5 rounded border border-emerald-500/30 bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                                  <Check className="h-2.5 w-2.5" />
+                                  Đã chọn
+                                </span>
+                              )}
+                              {willReplace && sameCatLocked && (
+                                <span className="inline-flex shrink-0 items-center rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
+                                  Thay {item.category} cũ
+                                </span>
+                              )}
+                            </div>
                             <p className="truncate text-[10px] text-[#9BA3B0]">
                               Rẻ nhất tại {item.cheapest_shop ?? "đang cập nhật"}
+                              {willReplace && sameCatLocked
+                                ? ` • Thay thế ${sameCatLocked.name}`
+                                : ""}
                             </p>
                           </div>
                         </div>
@@ -419,9 +539,6 @@ export function LockPartCombobox({
                           <span className="font-mono text-xs font-semibold tabular-nums text-emerald-400">
                             {formatVND(item.cheapest_price)}
                           </span>
-                          {isSelected && (
-                            <Check className="h-3.5 w-3.5 text-sky-400" />
-                          )}
                         </div>
                       </button>
                     );
