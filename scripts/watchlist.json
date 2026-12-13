@@ -196,5 +196,115 @@
     "must_exclude": ["550w", "650w", "750w", "1000w", "1200w", "bronze"],
     "min_price": 1800000,
     "max_price": 7500000
+  },
+  {
+    "id": "cpu-core-i5-12400f",
+    "name": "Intel Core i5-12400F",
+    "category": "CPU",
+    "spec_note": "6 nhân / 12 luồng · LGA 1700 · Boost 4.4GHz",
+    "query": "i5 12400f",
+    "must_include": ["12400f"],
+    "must_exclude": ["12400 "],
+    "min_price": 1800000,
+    "max_price": 4800000
+  },
+  {
+    "id": "cpu-ryzen-9-9950x",
+    "name": "AMD Ryzen 9 9950X",
+    "category": "CPU",
+    "spec_note": "16 nhân / 32 luồng · Socket AM5 · Workstation",
+    "query": "ryzen 9 9950x",
+    "must_include": ["9950x"],
+    "must_exclude": ["9950x3d"],
+    "min_price": 10000000,
+    "max_price": 24000000
+  },
+  {
+    "id": "vga-rtx-4060-ti-16gb",
+    "name": "NVIDIA GeForce RTX 4060 Ti 16GB",
+    "category": "VGA",
+    "spec_note": "16GB GDDR6 · Ada Lovelace · Local AI Tiết kiệm",
+    "query": "rtx 4060 ti 16g",
+    "must_include": ["4060", "ti", "16g"],
+    "must_exclude": ["8gb", "8g"],
+    "min_price": 9000000,
+    "max_price": 22000000
+  },
+  {
+    "id": "vga-rtx-4070-ti-super",
+    "name": "NVIDIA GeForce RTX 4070 Ti Super 16GB",
+    "category": "VGA",
+    "spec_note": "16GB GDDR6X · 256-bit · Blender & Local AI",
+    "query": "rtx 4070 ti super",
+    "must_include": ["4070", "ti", "super"],
+    "must_exclude": [],
+    "min_price": 18000000,
+    "max_price": 35000000
+  },
+  {
+    "id": "vga-rtx-5080-16gb",
+    "name": "NVIDIA GeForce RTX 5080 16GB",
+    "category": "VGA",
+    "spec_note": "16GB GDDR7 · 960 GB/s · Flagship 4K & AI",
+    "query": "rtx 5080",
+    "must_include": ["5080"],
+    "must_exclude": ["5090", "5070"],
+    "min_price": 25000000,
+    "max_price": 65000000
+  },
+  {
+    "id": "mb-x870",
+    "name": "Mainboard X870 (Socket AM5 · DDR5 · PCIe 5.0)",
+    "category": "Mainboard",
+    "spec_note": "ATX · VRM Cao cấp · Hỗ trợ Ryzen 7000/9000",
+    "query": "mainboard x870",
+    "must_include": ["x870"],
+    "must_exclude": ["b850", "b650"],
+    "min_price": 4500000,
+    "max_price": 18000000
+  },
+  {
+    "id": "ram-ddr5-64gb-6000",
+    "name": "RAM DDR5 64GB (2x32GB) 6000MHz",
+    "category": "RAM",
+    "spec_note": "Workstation Kit 64GB · Blender, Docker & AI Offload",
+    "query": "ddr5 64gb",
+    "must_include": ["ddr5", "64gb"],
+    "must_exclude": ["32gb", "128gb", "sodimm", "so-dimm", "ecc"],
+    "min_price": 4000000,
+    "max_price": 45000000
+  },
+  {
+    "id": "ssd-nvme-gen4-2tb",
+    "name": "SSD NVMe 2TB M.2 PCIe Gen4",
+    "category": "SSD",
+    "spec_note": "M.2 2280 · 2TB lưu Model AI & Project 3D",
+    "query": "ssd nvme 2tb",
+    "must_include": ["2tb"],
+    "must_exclude": ["1tb", "4tb", "500gb", "512gb", "sata", "2.5"],
+    "min_price": 2500000,
+    "max_price": 15000000
+  },
+  {
+    "id": "psu-650w-bronze",
+    "name": "Nguồn 650W 80 Plus Bronze",
+    "category": "PSU",
+    "spec_note": "Công suất 650W · Tối ưu cấu hình phổ thông",
+    "query": "650w bronze",
+    "must_include": ["650w", "bronze"],
+    "must_exclude": ["550w", "750w", "850w", "gold"],
+    "min_price": 700000,
+    "max_price": 2500000
+  },
+  {
+    "id": "psu-1000w-gold",
+    "name": "Nguồn 1000W 80 Plus Gold ATX 3.0/3.1",
+    "category": "PSU",
+    "spec_note": "Công suất 1000W · Chuẩn 12V-2x6 cho GPU Flagship",
+    "query": "1000w gold",
+    "must_include": ["1000w", "gold"],
+    "must_exclude": ["750w", "850w", "1200w", "bronze"],
+    "min_price": 2500000,
+    "max_price": 9000000
   }
 ]

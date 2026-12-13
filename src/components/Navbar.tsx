@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Calendar, Cpu, Newspaper, Tag } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Calendar, Cpu, Newspaper, Tag, Wrench } from "lucide-react";
 import { formatVietnameseDate } from "@/lib/format";
 
 interface NavbarProps {
@@ -17,6 +17,8 @@ export function Navbar({
   isArchive = false,
 }: NavbarProps) {
   const router = useRouter();
+  const pathname = usePathname();
+  const isBuilder = pathname === "/builder";
   const selectValue = isArchive && currentDate ? currentDate : "latest";
 
   function handleDateChange(value: string) {
@@ -30,7 +32,7 @@ export function Navbar({
   return (
     <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0A0C10]/85 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4 sm:gap-6">
           <Link
             href="/"
             id="nav-brand"
@@ -46,22 +48,39 @@ export function Navbar({
 
           <nav
             aria-label="Điều hướng chính"
-            className="hidden items-center gap-1 sm:flex"
+            className="flex items-center gap-1"
           >
-            <a
-              href="#prices"
-              className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-[#9BA3B0] transition-colors hover:bg-white/[0.05] hover:text-[#F3F5F8]"
+            <Link
+              href="/#prices"
+              className={`hidden items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors sm:inline-flex ${
+                pathname === "/"
+                  ? "text-[#F3F5F8] hover:bg-white/[0.05]"
+                  : "text-[#9BA3B0] hover:bg-white/[0.05] hover:text-[#F3F5F8]"
+              }`}
             >
               <Tag className="h-3.5 w-3.5" />
               Bảng giá
-            </a>
-            <a
-              href="#news"
-              className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-[#9BA3B0] transition-colors hover:bg-white/[0.05] hover:text-[#F3F5F8]"
+            </Link>
+            <Link
+              href="/#news"
+              className="hidden items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium text-[#9BA3B0] transition-colors hover:bg-white/[0.05] hover:text-[#F3F5F8] sm:inline-flex"
             >
               <Newspaper className="h-3.5 w-3.5" />
               Tin phần cứng
-            </a>
+            </Link>
+            <Link
+              href="/builder"
+              id="nav-builder"
+              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors sm:px-3 sm:text-sm ${
+                isBuilder
+                  ? "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                  : "border-white/[0.08] bg-[#11141B] text-[#F3F5F8] hover:border-emerald-500/30 hover:bg-emerald-500/10 hover:text-emerald-300"
+              }`}
+            >
+              <Wrench className="h-3.5 w-3.5 text-emerald-400" />
+              <span className="sm:hidden">PC Builder</span>
+              <span className="hidden sm:inline">PC Builder &amp; Hiệu Năng</span>
+            </Link>
           </nav>
         </div>
 

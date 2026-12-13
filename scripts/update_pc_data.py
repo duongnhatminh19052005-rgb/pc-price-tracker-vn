@@ -87,6 +87,8 @@ GLOBAL_EXCLUDE_PHRASES = [
     "2nd",
     "like new",
     "đã qua sử dụng",
+    "qua sử dụng",
+    " qsd",
     "vỏ case",
     "case máy tính",
     "màn hình gaming",

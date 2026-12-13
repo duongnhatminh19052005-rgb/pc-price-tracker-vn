@@ -11,6 +11,7 @@ Hệ thống tự động thu thập tin tức phần cứng PC (24h qua) và so
   - Tự động tính biến động giá (`price_diff`) so với phiên trước đó và lưu ra `data/latest.json` cùng `data/history/YYYY-MM-DD.json`.
 - **Frontend (`src/` — Next.js App Router + Tailwind CSS + Lucide Icons)**:
   - **Trang chủ (`/`)**: Đọc trực tiếp `data/latest.json`, hỗ trợ lọc theo danh mục (`CPU`, `VGA`, `Mainboard`, `RAM`, `SSD`, `PSU`), tìm kiếm nhanh, sắp xếp giá, mở rộng đối chiếu giá từng shop và đọc tin nhanh.
+  - **PC Builder & Hiệu Năng (`/builder`)**: Ghép cấu hình theo phân khúc ngân sách hoặc tự chọn linh kiện từ `data/latest.json`, kiểm tra tương thích socket/RAM/PSU, xuất báo giá nhanh và dự đoán hiệu năng Gaming FPS, Blender 3D, Local AI (Ollama/ComfyUI/3D Gen) & Dev/Docker hoàn toàn bằng rule-based (`0` LLM).
   - **Lưu trữ theo ngày (`/archive/[date]`)**: Đọc từ `data/history/[YYYY-MM-DD].json` kèm dropdown chuyển ngày trên thanh điều hướng.
 - **Tự động hóa 24/7 (`.github/workflows/daily_update.yml`)**:
   - Chạy định kỳ lúc `00:00 UTC` (**07:00 sáng GMT+7**) và hỗ trợ `workflow_dispatch` để chạy tay bất cứ lúc nào.

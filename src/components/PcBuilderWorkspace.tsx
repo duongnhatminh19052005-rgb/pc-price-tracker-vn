@@ -1,0 +1,742 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import {
+  AlertTriangle,
+  Box,
+  BrainCircuit,
+  Check,
+  CheckCircle2,
+  Copy,
+  Download,
+  ExternalLink,
+  Gamepad2,
+  Gauge,
+  RotateCcw,
+  Terminal,
+  XCircle,
+  Zap,
+} from "lucide-react";
+import { formatVND } from "@/lib/format";
+import {
+  BUILDER_CATEGORIES,
+  PRESET_BUILDS,
+  analyzeBuild,
+  calculatePresetTotal,
+  generateQuoteText,
+  resolveSelection,
+  type BuildSelection,
+} from "@/lib/pc-builder";
+import type { ComponentCategory, TrackedComponent } from "@/lib/types";
+
+interface PcBuilderWorkspaceProps {
+  components: TrackedComponent[];
+  snapshotDate: string;
+}
+
+const CATEGORY_LABELS: Record<ComponentCategory, string> = {
+  CPU: "Vi xử lý (CPU)",
+  VGA: "Card đồ họa (VGA)",
+  Mainboard: "Bo mạch chủ (Mainboard)",
+  RAM: "Bộ nhớ (RAM)",
+  SSD: "Ổ cứng SSD NVMe",
+  PSU: "Nguồn máy tính (PSU)",
+};
+
+function ScoreBar({
+  score,
+  barColor,
+}: {
+  score: number;
+  barColor: string;
+}) {
+  const clamped = Math.max(5, Math.min(100, score));
+  return (
+    <div className="h-2 w-full overflow-hidden rounded-full bg-white/[0.07]">
+      <div
+        className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+        style={{ width: `${clamped}%` }}
+      />
+    </div>
+  );
+}
+
+export function PcBuilderWorkspace({
+  components,
+  snapshotDate,
+}: PcBuilderWorkspaceProps) {
+  const searchParams = useSearchParams();
+  const initialPresetId = searchParams.get("preset");
+
+  const initialPreset = useMemo(() => {
+    return (
+      PRESET_BUILDS.find((p) => p.id === initialPresetId) ?? PRESET_BUILDS[1]
+    );
+  }, [initialPresetId]);
+
+  const [activePresetId, setActivePresetId] = useState<string | "custom">(
+    initialPreset.id
+  );
+  const [selection, setSelection] = useState<BuildSelection>(
+    initialPreset.parts
+  );
+  const [copied, setCopied] = useState(false);
+
+  const componentsByCategory = useMemo(() => {
+    const grouped: Record<ComponentCategory, TrackedComponent[]> = {
+      CPU: [],
+      VGA: [],
+      Mainboard: [],
+      RAM: [],
+      SSD: [],
+      PSU: [],
+    };
+    for (const c of components) {
+      grouped[c.category]?.push(c);
+    }
+    return grouped;
+  }, [components]);
+
+  const resolvedParts = useMemo(
+    () => resolveSelection(selection, components),
+    [selection, components]
+  );
+
+  const analysis = useMemo(
+    () => analyzeBuild(selection, components),
+    [selection, components]
+  );
+
+  function selectPreset(presetId: string) {
+    const found = PRESET_BUILDS.find((p) => p.id === presetId);
+    if (!found) return;
+    setActivePresetId(found.id);
+    setSelection({ ...found.parts });
+  }
+
+  function handlePartChange(category: ComponentCategory, partId: string) {
+    setActivePresetId("custom");
+    setSelection((prev) => ({ ...prev, [category]: partId }));
+  }
+
+  async function handleCopyQuote() {
+    const text = generateQuoteText(
+      selection,
+      components,
+      analysis,
+      snapshotDate
+    );
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      // Fallback for restricted clipboard environments
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    }
+  }
+
+  function handleDownloadQuote() {
+    const text = generateQuoteText(
+      selection,
+      components,
+      analysis,
+      snapshotDate
+    );
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `pc-build-${snapshotDate}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <div className="space-y-8">
+      {/* 1. Preset Builds Strip */}
+      <section aria-label="Cấu hình gợi ý theo ngân sách" className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold tracking-wide text-[#9BA3B0] uppercase">
+            Cấu hình gợi ý theo phân khúc (giá rẻ nhất hôm nay)
+          </h2>
+          {activePresetId === "custom" && (
+            <button
+              type="button"
+              onClick={() => selectPreset(PRESET_BUILDS[1].id)}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#11141B] px-2.5 py-1 text-xs font-medium text-[#9BA3B0] transition-colors hover:border-white/[0.2] hover:text-white"
+            >
+              <RotateCcw className="h-3 w-3" />
+              Đặt lại cấu hình mẫu
+            </button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+          {PRESET_BUILDS.map((preset) => {
+            const isSelected = activePresetId === preset.id;
+            const { totalPrice } = calculatePresetTotal(preset, components);
+
+            return (
+              <button
+                key={preset.id}
+                id={`preset-${preset.id}`}
+                type="button"
+                onClick={() => selectPreset(preset.id)}
+                className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-colors ${
+                  isSelected
+                    ? "border-emerald-500/45 bg-emerald-500/[0.08]"
+                    : "border-white/[0.08] bg-[#11141B] hover:border-white/[0.18] hover:bg-[#151922]"
+                }`}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`rounded border px-1.5 py-0.5 font-mono text-[10px] font-medium ${
+                        isSelected
+                          ? "border-emerald-500/35 bg-emerald-500/20 text-emerald-200"
+                          : "border-white/[0.1] bg-white/[0.04] text-slate-300"
+                      }`}
+                    >
+                      {preset.budgetBadge}
+                    </span>
+                    {isSelected && (
+                      <span className="text-[10px] font-semibold text-emerald-300">
+                        Đang chọn
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-2 text-sm font-semibold text-[#F3F5F8]">
+                    {preset.name}
+                  </p>
+                  <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[#9BA3B0]">
+                    {preset.tagline}
+                  </p>
+                </div>
+
+                <div className="mt-3 border-t border-white/[0.06] pt-2">
+                  <p className="font-mono text-sm font-semibold text-emerald-400 tabular-nums">
+                    {formatVND(totalPrice)}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 2. Main 2-Column Builder & Analyzer */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Left Column: Component Pickers & Quote Summary */}
+        <section
+          aria-label="Tùy chỉnh linh kiện"
+          className="space-y-4 lg:col-span-5"
+        >
+          <div className="rounded-xl border border-white/[0.08] bg-[#11141B] p-4 sm:p-5">
+            <div className="mb-4 flex items-center justify-between border-b border-white/[0.06] pb-3">
+              <div>
+                <h2 className="text-base font-semibold text-[#F3F5F8]">
+                  Tùy chỉnh từng linh kiện
+                </h2>
+                <p className="mt-0.5 text-xs text-[#9BA3B0]">
+                  Tự động chọn mức giá thấp nhất từ 7 shop VN trong{" "}
+                  <code className="font-mono text-[11px] text-slate-300">
+                    data/latest.json
+                  </code>
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-4">
+              {BUILDER_CATEGORIES.map((category) => {
+                const options = componentsByCategory[category];
+                const picked = resolvedParts[category];
+                const selectId = `builder-select-${category.toLowerCase()}`;
+
+                return (
+                  <div
+                    key={category}
+                    className="rounded-lg border border-white/[0.06] bg-[#0D1016] p-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <label
+                        htmlFor={selectId}
+                        className="text-xs font-semibold tracking-wide text-slate-300 uppercase"
+                      >
+                        {CATEGORY_LABELS[category]}
+                      </label>
+                      <span className="font-mono text-xs font-semibold text-emerald-400 tabular-nums">
+                        {picked ? formatVND(picked.cheapest_price) : "—"}
+                      </span>
+                    </div>
+
+                    <select
+                      id={selectId}
+                      value={picked?.id ?? ""}
+                      onChange={(e) =>
+                        handlePartChange(category, e.target.value)
+                      }
+                      className="mt-2 h-9 w-full rounded-lg border border-white/[0.1] bg-[#11141B] px-2.5 text-xs font-medium text-[#F3F5F8] outline-none transition-colors hover:border-white/[0.2] focus:border-emerald-500/60 sm:text-sm"
+                    >
+                      {options.map((opt) => (
+                        <option key={opt.id} value={opt.id}>
+                          {opt.name} —{" "}
+                          {opt.cheapest_price
+                            ? formatVND(opt.cheapest_price)
+                            : "Hết hàng"}
+                        </option>
+                      ))}
+                    </select>
+
+                    {picked && (
+                      <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
+                        <div className="min-w-0 flex-1">
+                          <p
+                            className="truncate text-slate-400"
+                            title={picked.cheapest_product_name ?? picked.spec_note}
+                          >
+                            {picked.cheapest_product_name ?? picked.spec_note}
+                          </p>
+                          {picked.cheapest_shop && (
+                            <p className="mt-0.5 text-slate-500">
+                              Rẻ nhất tại{" "}
+                              <span className="font-medium text-slate-300">
+                                {picked.cheapest_shop}
+                              </span>{" "}
+                              ({picked.offers.length} shop)
+                            </p>
+                          )}
+                        </div>
+
+                        {picked.cheapest_url && (
+                          <a
+                            href={picked.cheapest_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex shrink-0 items-center gap-1 rounded border border-white/[0.1] bg-white/[0.04] px-2 py-1 text-[11px] font-medium text-emerald-300 transition-colors hover:border-emerald-500/35 hover:bg-emerald-500/10"
+                          >
+                            Mở shop
+                            <ExternalLink className="h-3 w-3" />
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Total Quote Summary */}
+            <div className="mt-5 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-4">
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-xs font-medium text-emerald-200/90">
+                  Tổng 6 linh kiện chính
+                </span>
+                <span
+                  id="builder-total-price"
+                  className="font-mono text-xl font-bold text-emerald-300 tabular-nums sm:text-2xl"
+                >
+                  {formatVND(analysis.totalPrice)}
+                </span>
+              </div>
+
+              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                <span className="inline-flex items-center gap-1">
+                  <Zap className="h-3.5 w-3.5 text-amber-400" />
+                  Ước tính ~{analysis.estimatedWatts}W · PSU{" "}
+                  {analysis.selectedPsuWatts}W (Khuyên dùng ≥
+                  {analysis.recommendedPsuWatts}W)
+                </span>
+              </div>
+
+              <p className="mt-2 text-[11px] text-slate-400">
+                * Chưa gồm vỏ Case (~500k–1.5Tr) và tản nhiệt rời (nếu chọn CPU
+                Tray).
+              </p>
+
+              <div className="mt-3.5 grid grid-cols-2 gap-2">
+                <button
+                  id="builder-copy-quote"
+                  type="button"
+                  onClick={handleCopyQuote}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/25"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-3.5 w-3.5" />
+                      Đã sao chép
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-3.5 w-3.5" />
+                      Copy báo giá
+                    </>
+                  )}
+                </button>
+
+                <button
+                  id="builder-download-quote"
+                  type="button"
+                  onClick={handleDownloadQuote}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#11141B] px-3 py-2 text-xs font-semibold text-[#F3F5F8] transition-colors hover:border-white/[0.25] hover:bg-white/[0.06]"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  Xuất file .txt
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Right Column: Compatibility & Performance Workload Analyzer */}
+        <section
+          aria-label="Phân tích tương thích và hiệu năng thực tế"
+          className="space-y-4 lg:col-span-7"
+        >
+          {/* Compatibility & Bottleneck Panel */}
+          <div className="rounded-xl border border-white/[0.08] bg-[#11141B] p-4 sm:p-5">
+            <div className="flex flex-col gap-2 border-b border-white/[0.06] pb-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-2">
+                <Gauge className="h-4 w-4 text-emerald-400" />
+                <h2 className="text-base font-semibold text-[#F3F5F8]">
+                  Kiểm tra tương thích &amp; Điểm nghẽn (Bottleneck)
+                </h2>
+              </div>
+              <span
+                className={`inline-flex items-center self-start rounded-md border px-2 py-0.5 text-[11px] font-medium sm:self-auto ${
+                  analysis.bottleneckSummary.status === "balanced"
+                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                    : "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                }`}
+              >
+                {analysis.bottleneckSummary.title}
+              </span>
+            </div>
+
+            <p className="mt-3 text-xs leading-relaxed text-[#9BA3B0]">
+              {analysis.bottleneckSummary.detail}
+            </p>
+
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {analysis.compatibility.map((issue, idx) => (
+                <div
+                  key={`${issue.title}-${idx}`}
+                  className={`rounded-lg border p-2.5 text-xs ${
+                    issue.level === "error"
+                      ? "border-rose-500/30 bg-rose-500/[0.07] text-rose-200"
+                      : issue.level === "warning"
+                        ? "border-amber-500/30 bg-amber-500/[0.07] text-amber-200"
+                        : "border-white/[0.07] bg-[#0D1016] text-slate-200"
+                  }`}
+                >
+                  <div className="flex items-start gap-1.5 font-semibold">
+                    {issue.level === "error" ? (
+                      <XCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" />
+                    ) : issue.level === "warning" ? (
+                      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" />
+                    ) : (
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-400" />
+                    )}
+                    <span>{issue.title}</span>
+                  </div>
+                  <p className="mt-1 text-[11px] leading-relaxed text-[#9BA3B0]">
+                    {issue.detail}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 4 Workload Cards */}
+          {/* Card 1: Gaming FPS */}
+          <article className="rounded-xl border border-white/[0.08] bg-[#11141B] p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+                  <Gamepad2 className="h-4 w-4" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-semibold text-[#F3F5F8] sm:text-base">
+                    1. Chơi Game (Gaming FPS ước tính)
+                  </h3>
+                  <p className="text-xs text-[#9BA3B0]">
+                    {analysis.gaming.tier} · {analysis.gaming.recommendedResolution}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="rounded border border-white/[0.1] bg-white/[0.04] px-2 py-0.5 text-[11px] text-slate-300">
+                  {analysis.gaming.upscaler}
+                </span>
+                <span className="font-mono text-sm font-bold text-emerald-400 tabular-nums">
+                  {analysis.gaming.score}/100
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-3">
+              <ScoreBar
+                score={analysis.gaming.score}
+                barColor="bg-emerald-500"
+              />
+              <p className="mt-2 text-xs text-[#9BA3B0]">
+                {analysis.gaming.verdict}
+              </p>
+            </div>
+
+            <div className="mt-3 divide-y divide-white/[0.06] rounded-lg border border-white/[0.06] bg-[#0D1016]">
+              {analysis.gaming.games.map((g) => (
+                <div
+                  key={g.title}
+                  className="flex flex-col justify-between gap-1 px-3 py-2.5 sm:flex-row sm:items-center"
+                >
+                  <div>
+                    <p className="text-xs font-semibold text-[#F3F5F8]">
+                      {g.title}
+                    </p>
+                    <p className="text-[11px] text-slate-400">{g.setting}</p>
+                  </div>
+                  <span className="self-start rounded border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 font-mono text-xs font-semibold text-emerald-300 tabular-nums sm:self-auto">
+                    {g.estimatedFps}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </article>
+
+          {/* Card 2: Blender 3D & Render */}
+          <article className="rounded-xl border border-white/[0.08] bg-[#11141B] p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-amber-500/25 bg-amber-500/10 text-amber-400">
+                  <Box className="h-4 w-4" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-semibold text-[#F3F5F8] sm:text-base">
+                    2. Đồ họa 3D &amp; Render (Blender / Unreal Engine 5)
+                  </h3>
+                  <p className="text-xs text-[#9BA3B0]">
+                    {analysis.blender3d.renderEngine}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="rounded border border-amber-500/25 bg-amber-500/10 px-2 py-0.5 font-mono text-[11px] font-medium text-amber-300 tabular-nums">
+                  ~{analysis.blender3d.openDataScore.toLocaleString("vi-VN")} OpenData
+                </span>
+                <span className="font-mono text-sm font-bold text-amber-400 tabular-nums">
+                  {analysis.blender3d.score}/100
+                </span>
+              </div>
+            </div>
+
+            <div className="mt-3">
+              <ScoreBar
+                score={analysis.blender3d.score}
+                barColor="bg-amber-500"
+              />
+            </div>
+
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="rounded-lg border border-white/[0.06] bg-[#0D1016] p-3">
+                <p className="text-[11px] font-semibold text-slate-300 uppercase">
+                  Viewport / Modeling
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#9BA3B0]">
+                  {analysis.blender3d.viewportRating}
+                </p>
+              </div>
+              <div className="rounded-lg border border-white/[0.06] bg-[#0D1016] p-3">
+                <p className="text-[11px] font-semibold text-slate-300 uppercase">
+                  Cycles Render
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#9BA3B0]">
+                  {analysis.blender3d.cyclesVerdict}
+                </p>
+              </div>
+              <div className="rounded-lg border border-white/[0.06] bg-[#0D1016] p-3">
+                <p className="text-[11px] font-semibold text-slate-300 uppercase">
+                  Unreal Engine 5
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#9BA3B0]">
+                  {analysis.blender3d.ue5Verdict}
+                </p>
+              </div>
+            </div>
+          </article>
+
+          {/* Card 3: Local AI & VRAM */}
+          <article className="rounded-xl border border-white/[0.08] bg-[#11141B] p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-sky-500/25 bg-sky-500/10 text-sky-400">
+                  <BrainCircuit className="h-4 w-4" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-semibold text-[#F3F5F8] sm:text-base">
+                    3. Chạy Local AI (Ollama / LM Studio / ComfyUI / 3D Gen)
+                  </h3>
+                  <p className="text-xs text-[#9BA3B0]">
+                    {analysis.localAi.vramGb}GB VRAM · Băng thông{" "}
+                    {analysis.localAi.bandwidthGbps} GB/s ·{" "}
+                    {analysis.localAi.ecosystem}
+                  </p>
+                </div>
+              </div>
+
+              <span className="font-mono text-sm font-bold text-sky-400 tabular-nums">
+                {analysis.localAi.score}/100
+              </span>
+            </div>
+
+            <div className="mt-3">
+              <ScoreBar score={analysis.localAi.score} barColor="bg-sky-500" />
+            </div>
+
+            {/* LLM Table */}
+            <div className="mt-3 divide-y divide-white/[0.06] rounded-lg border border-white/[0.06] bg-[#0D1016]">
+              {analysis.localAi.llmModels.map((m) => {
+                const statusBadge =
+                  m.status === "Mượt 100% GPU"
+                    ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-300"
+                    : m.status === "Offload GPU+RAM"
+                      ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
+                      : "border-rose-500/30 bg-rose-500/10 text-rose-300";
+                return (
+                  <div
+                    key={m.model}
+                    className="flex flex-col justify-between gap-2 px-3 py-2.5 sm:flex-row sm:items-center"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-semibold text-[#F3F5F8]">
+                          {m.model}
+                        </span>
+                        <span className="font-mono text-[10px] text-slate-400">
+                          {m.quant}
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[11px] text-slate-400">
+                        {m.note}
+                      </p>
+                    </div>
+
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="font-mono text-[11px] font-medium text-sky-300 tabular-nums">
+                        {m.tokPerSec}
+                      </span>
+                      <span
+                        className={`rounded border px-2 py-0.5 text-[10px] font-semibold ${statusBadge}`}
+                      >
+                        {m.status}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Image / Speech / 3D Mesh Generation */}
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              {analysis.localAi.creativeTools.map((tool) => {
+                const badge =
+                  tool.status === "Rất mượt"
+                    ? "text-emerald-300"
+                    : tool.status === "Chạy ổn"
+                      ? "text-sky-300"
+                      : "text-amber-300";
+                return (
+                  <div
+                    key={tool.name}
+                    className="rounded-lg border border-white/[0.06] bg-[#0D1016] p-3"
+                  >
+                    <p className="text-xs font-semibold text-[#F3F5F8]">
+                      {tool.name}
+                    </p>
+                    <p className={`mt-1 text-[11px] font-semibold ${badge}`}>
+                      {tool.status}
+                    </p>
+                    <p className="mt-1 text-[11px] leading-relaxed text-slate-400">
+                      {tool.note}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </article>
+
+          {/* Card 4: Dev, Docker & Workstation */}
+          <article className="rounded-xl border border-white/[0.08] bg-[#11141B] p-4 sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-teal-500/25 bg-teal-500/10 text-teal-400">
+                  <Terminal className="h-4 w-4" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-semibold text-[#F3F5F8] sm:text-base">
+                    4. Lập trình, Docker &amp; Workstation
+                  </h3>
+                  <p className="font-mono text-xs text-[#9BA3B0]">
+                    {analysis.devWorkstation.summarySpec}
+                  </p>
+                </div>
+              </div>
+
+              <span className="font-mono text-sm font-bold text-teal-400 tabular-nums">
+                {analysis.devWorkstation.score}/100
+              </span>
+            </div>
+
+            <div className="mt-3">
+              <ScoreBar
+                score={analysis.devWorkstation.score}
+                barColor="bg-teal-500"
+              />
+            </div>
+
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+              <div className="rounded-lg border border-white/[0.06] bg-[#0D1016] p-3">
+                <p className="text-[11px] font-semibold text-slate-300 uppercase">
+                  Docker &amp; Máy ảo
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#9BA3B0]">
+                  {analysis.devWorkstation.dockerVerdict}
+                </p>
+              </div>
+              <div className="rounded-lg border border-white/[0.06] bg-[#0D1016] p-3">
+                <p className="text-[11px] font-semibold text-slate-300 uppercase">
+                  Biên dịch &amp; Build
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#9BA3B0]">
+                  {analysis.devWorkstation.compileVerdict}
+                </p>
+              </div>
+              <div className="rounded-lg border border-white/[0.06] bg-[#0D1016] p-3">
+                <p className="text-[11px] font-semibold text-slate-300 uppercase">
+                  ML / Fine-tune (LoRA)
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#9BA3B0]">
+                  {analysis.devWorkstation.mlExperimentVerdict}
+                </p>
+              </div>
+            </div>
+          </article>
+        </section>
+      </div>
+    </div>
+  );
+}

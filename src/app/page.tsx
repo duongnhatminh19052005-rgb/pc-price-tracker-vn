@@ -1,4 +1,5 @@
 import { Clock, RefreshCw } from "lucide-react";
+import { BuilderPreviewSection } from "@/components/BuilderPreviewSection";
 import { Footer } from "@/components/Footer";
 import { HardwareNewsFeed } from "@/components/HardwareNewsFeed";
 import { MarketSummaryBar } from "@/components/MarketSummaryBar";
@@ -60,6 +61,8 @@ export default function HomePage() {
             </section>
 
             <MarketSummaryBar data={data} />
+
+            <BuilderPreviewSection components={data.components} />
 
             <PriceTrackerBoard components={data.components} />
 
