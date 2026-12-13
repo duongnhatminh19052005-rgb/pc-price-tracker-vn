@@ -42,9 +42,10 @@ export default function HomePage() {
                   Giá Linh Kiện PC &amp; Tin Phần Cứng Việt Nam
                 </h1>
                 <p className="max-w-2xl text-sm text-[#9BA3B0]">
-                  So sánh giá bán lẻ từ MemoryZone, GearVN, Tin Học Ngôi Sao, An
-                  Phát PC, TITEK, Hoàng Hà PC và KCCShop cùng 15 tin phần cứng
-                  mới nhất trong 24h.
+                  So sánh giá bán lẻ từ{" "}
+                  {data.shops_status.map((s) => s.name).join(", ")} (kèm link
+                  tra cứu Nguyễn Công PC &amp; HACOM) cùng 15 tin phần cứng mới
+                  nhất trong 24h.
                 </p>
               </div>
 
@@ -62,7 +63,10 @@ export default function HomePage() {
 
             <MarketSummaryBar data={data} />
 
-            <BuilderPreviewSection components={data.components} />
+            <BuilderPreviewSection
+              components={data.components}
+              shopCount={data.shops_status.length}
+            />
 
             <PriceTrackerBoard components={data.components} />
 

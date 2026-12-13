@@ -14,6 +14,7 @@ import {
   Gamepad2,
   Gauge,
   RotateCcw,
+  Search,
   Store,
   Terminal,
   XCircle,
@@ -21,6 +22,10 @@ import {
 } from "lucide-react";
 import { SingleShopComparisonCard } from "./SingleShopComparisonCard";
 import { SmartAutoBuildPanel } from "./SmartAutoBuildPanel";
+import {
+  CLOUDFLARE_PROTECTED_SHOPS,
+  CLOUDFLARE_SEARCH_NOTE,
+} from "@/lib/external-shops";
 import { formatVND } from "@/lib/format";
 import {
   BUILDER_CATEGORIES,
@@ -229,6 +234,7 @@ export function PcBuilderWorkspace({
       <SmartAutoBuildPanel
         components={components}
         onApplyBuild={handleApplyAutoBuild}
+        shopCount={shopNames?.length}
       />
 
       {/* 1. Preset Builds Strip */}
@@ -546,6 +552,30 @@ export function PcBuilderWorkspace({
                         )}
                       </div>
                     )}
+
+                    {picked && (
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-white/[0.06] pt-2">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          {CLOUDFLARE_PROTECTED_SHOPS.map((shop) => (
+                            <a
+                              key={`${category}-${shop.id}`}
+                              href={shop.buildSearchUrl(picked.name)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title={`${shop.buttonLabel}: ${picked.name} — ${CLOUDFLARE_SEARCH_NOTE}`}
+                              className="inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#11141B] px-2 py-0.5 text-[10px] font-medium text-[#9BA3B0] transition-colors hover:border-sky-500/35 hover:text-sky-200"
+                            >
+                              <Search className="h-2.5 w-2.5 text-sky-400" />
+                              {shop.buttonLabel}
+                              <ExternalLink className="h-2.5 w-2.5" />
+                            </a>
+                          ))}
+                        </div>
+                        <span className="text-[10px] text-slate-500">
+                          {CLOUDFLARE_SEARCH_NOTE}
+                        </span>
+                      </div>
+                    )}
                   </div>
                 );
               })}
@@ -676,6 +706,10 @@ export function PcBuilderWorkspace({
             onSelectShop={setSelectedShop}
             onCopyShopQuote={handleCopyShopQuote}
             copiedShop={copiedShop}
+            selectedParts={BUILDER_CATEGORIES.map((category) => ({
+              category,
+              name: resolvedParts[category]?.name ?? category,
+            }))}
           />
         </section>
 

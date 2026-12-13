@@ -11,7 +11,7 @@ import { formatUpdatedAtVN, formatVietnameseDate } from "@/lib/format";
 export const metadata: Metadata = {
   title: "PC Builder & Phân Tích Hiệu Năng",
   description:
-    "Xây dựng cấu hình PC theo giá thực tế từ 7 shop Việt Nam và dự đoán hiệu năng Gaming FPS, Blender 3D, Local AI (Ollama/ComfyUI) và Lập trình.",
+    "Xây dựng cấu hình PC 8 món theo giá thực tế từ 10 shop Việt Nam (kèm tra cứu Nguyễn Công PC & HACOM) và dự đoán hiệu năng Gaming FPS, Blender 3D, Local AI và Lập trình.",
 };
 
 export default function BuilderPage() {
@@ -59,9 +59,9 @@ export default function BuilderPage() {
                   PC Builder &amp; Phân Tích Hiệu Năng Thực Chiến
                 </h1>
                 <p className="max-w-2xl text-sm text-[#9BA3B0]">
-                  Ghép linh kiện theo giá bán lẻ rẻ nhất từ 7 shop Việt Nam,
-                  kiểm tra tương thích và ước tính sức mạnh Gaming, Blender 3D,
-                  Local AI &amp; Workstation (Zero-LLM).
+                  Ghép cấu hình 8 món theo giá bán lẻ rẻ nhất từ{" "}
+                  {data.shops_status.length} shop Việt Nam, kèm tra cứu nhanh
+                  Nguyễn Công PC &amp; HACOM và dự đoán hiệu năng (Zero-LLM).
                 </p>
               </div>
 

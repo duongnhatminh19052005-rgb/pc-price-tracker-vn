@@ -13,6 +13,10 @@ import {
   TrendingUp,
   X,
 } from "lucide-react";
+import {
+  CLOUDFLARE_PROTECTED_SHOPS,
+  CLOUDFLARE_SEARCH_NOTE,
+} from "@/lib/external-shops";
 import type { ComponentCategory, TrackedComponent } from "@/lib/types";
 import { formatPriceDiff, formatVND } from "@/lib/format";
 
@@ -451,6 +455,31 @@ export function PriceTrackerBoard({ components }: PriceTrackerBoardProps) {
                                     );
                                   })}
                                 </div>
+
+                                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5">
+                                  <span className="text-[11px] text-[#9BA3B0]">
+                                    Tra cứu thêm —{" "}
+                                    <span className="text-slate-400">
+                                      {CLOUDFLARE_SEARCH_NOTE}:
+                                    </span>
+                                  </span>
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    {CLOUDFLARE_PROTECTED_SHOPS.map((shop) => (
+                                      <a
+                                        key={`${comp.id}-${shop.id}`}
+                                        href={shop.buildSearchUrl(comp.name)}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title={`${shop.buttonLabel} (${CLOUDFLARE_SEARCH_NOTE})`}
+                                        className="inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#0D1016] px-2.5 py-1 text-[11px] font-medium text-sky-200 transition-colors hover:border-sky-500/40 hover:bg-sky-500/10"
+                                      >
+                                        <Search className="h-3 w-3 text-sky-400" />
+                                        {shop.buttonLabel}
+                                        <ExternalLink className="h-2.5 w-2.5" />
+                                      </a>
+                                    ))}
+                                  </div>
+                                </div>
                               </div>
                             </td>
                           </tr>
@@ -521,7 +550,7 @@ export function PriceTrackerBoard({ components }: PriceTrackerBoardProps) {
                     )}
                   </div>
 
-                  {comp.offers.length > 1 && (
+                  {comp.offers.length > 0 && (
                     <div className="mt-2.5 border-t border-white/[0.06] pt-2">
                       <button
                         type="button"
@@ -529,7 +558,7 @@ export function PriceTrackerBoard({ components }: PriceTrackerBoardProps) {
                         className="flex w-full items-center justify-between text-xs font-medium text-[#9BA3B0]"
                       >
                         <span>
-                          So sánh {comp.offers.length} shop bán mã này
+                          So sánh {comp.offers.length} shop + tra cứu thêm
                         </span>
                         {isExpanded ? (
                           <ChevronUp className="h-3.5 w-3.5" />
@@ -564,6 +593,27 @@ export function PriceTrackerBoard({ components }: PriceTrackerBoardProps) {
                               </a>
                             </div>
                           ))}
+
+                          <div className="rounded-lg border border-white/[0.06] bg-[#0D1016] p-2.5">
+                            <p className="text-[10px] text-slate-400">
+                              {CLOUDFLARE_SEARCH_NOTE}:
+                            </p>
+                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                              {CLOUDFLARE_PROTECTED_SHOPS.map((shop) => (
+                                <a
+                                  key={`${comp.id}-m-${shop.id}`}
+                                  href={shop.buildSearchUrl(comp.name)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#11141B] px-2 py-1 text-[11px] font-medium text-sky-200"
+                                >
+                                  <Search className="h-3 w-3 text-sky-400" />
+                                  {shop.buttonLabel}
+                                  <ExternalLink className="h-2.5 w-2.5" />
+                                </a>
+                              ))}
+                            </div>
+                          </div>
                         </div>
                       )}
                     </div>

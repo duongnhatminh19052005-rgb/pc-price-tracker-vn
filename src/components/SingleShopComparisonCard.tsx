@@ -5,11 +5,18 @@ import {
   Check,
   CheckCircle2,
   Copy,
+  ExternalLink,
+  Globe,
   RotateCcw,
   Store,
 } from "lucide-react";
+import {
+  CLOUDFLARE_PROTECTED_SHOPS,
+  CLOUDFLARE_SEARCH_NOTE,
+} from "@/lib/external-shops";
 import { formatVND } from "@/lib/format";
 import { BUILDER_CATEGORIES, type SingleShopComparison } from "@/lib/pc-builder";
+import type { ComponentCategory } from "@/lib/types";
 
 interface SingleShopComparisonCardProps {
   comparison: SingleShopComparison;
@@ -17,6 +24,7 @@ interface SingleShopComparisonCardProps {
   onSelectShop: (shopName: string | null) => void;
   onCopyShopQuote: (shopName: string) => void;
   copiedShop: string | null;
+  selectedParts?: Array<{ category: ComponentCategory; name: string }>;
 }
 
 function formatDiffLabel(diff: number): {
@@ -47,6 +55,7 @@ export function SingleShopComparisonCard({
   onSelectShop,
   onCopyShopQuote,
   copiedShop,
+  selectedParts,
 }: SingleShopComparisonCardProps) {
   const isSingleShopMode = selectedShop !== null;
   const activeShop = selectedShop
@@ -361,6 +370,63 @@ export function SingleShopComparisonCard({
               </div>
             );
           })}
+        </div>
+      </div>
+
+      {/* Direct Browser Search for Cloudflare-Protected Shops */}
+      <div
+        id="cloudflare-shops-quick-search"
+        className="mt-4 rounded-xl border border-white/[0.08] bg-[#0D1016] p-3.5"
+      >
+        <div className="flex flex-col gap-1 border-b border-white/[0.06] pb-2.5">
+          <div className="flex items-center gap-1.5">
+            <Globe className="h-3.5 w-3.5 text-sky-400" />
+            <h3 className="text-xs font-semibold text-[#F3F5F8]">
+              Tra cứu thêm: Nguyễn Công PC &amp; HACOM
+            </h3>
+          </div>
+          <p className="text-[11px] text-[#9BA3B0]">
+            {CLOUDFLARE_SEARCH_NOTE} — bấm từng linh kiện bên dưới để mở thẳng
+            trang tìm kiếm trên shop:
+          </p>
+        </div>
+
+        <div className="mt-3 space-y-3">
+          {CLOUDFLARE_PROTECTED_SHOPS.map((shop) => (
+            <div key={shop.id} className="space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-slate-200">
+                  {shop.name}
+                </span>
+                <span className="rounded border border-white/[0.08] bg-white/[0.03] px-1.5 py-0.5 text-[10px] text-[#9BA3B0]">
+                  {CLOUDFLARE_SEARCH_NOTE}
+                </span>
+              </div>
+
+              {selectedParts && selectedParts.length > 0 && (
+                <div className="flex flex-wrap gap-1.5">
+                  {selectedParts.map((part) => (
+                    <a
+                      key={`${shop.id}-${part.category}`}
+                      href={shop.buildSearchUrl(part.name)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={`${shop.buttonLabel}: ${part.name} — ${CLOUDFLARE_SEARCH_NOTE}`}
+                      className="inline-flex max-w-full items-center gap-1 rounded-md border border-white/[0.08] bg-[#11141B] px-2 py-1 text-[11px] text-[#9BA3B0] transition-colors hover:border-sky-500/35 hover:text-sky-200"
+                    >
+                      <span className="font-mono text-[10px] font-semibold text-slate-400">
+                        [{part.category}]
+                      </span>
+                      <span className="max-w-[165px] truncate">
+                        {part.name}
+                      </span>
+                      <ExternalLink className="h-2.5 w-2.5 shrink-0 text-sky-400" />
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+          ))}
         </div>
       </div>
     </section>

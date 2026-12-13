@@ -6,12 +6,12 @@ Hệ thống tự động thu thập tin tức phần cứng PC (24h qua) và so
 
 - **Backend Scraper (`scripts/update_pc_data.py`)**:
   - Đọc RSS từ **VideoCardz** và **TechPowerUp**, lấy tối đa 15 tin tức phần cứng mới nhất trong 24h.
-  - Quét giá thực tế (HTTP + BeautifulSoup / JSON search endpoint công khai) từ 7 hệ thống bán lẻ PC lớn tại Việt Nam: **MemoryZone**, **GearVN**, **Tin Học Ngôi Sao**, **An Phát PC**, **TITEK**, **Hoàng Hà PC**, **KCCShop**.
+  - Quét giá thực tế (HTTP + BeautifulSoup / JSON search endpoint công khai) từ 10 hệ thống bán lẻ PC lớn mở tìm kiếm công khai tại Việt Nam: **MemoryZone**, **GearVN**, **Tin Học Ngôi Sao**, **An Phát PC**, **TITEK**, **Hoàng Hà PC**, **KCCShop**, **Phong Vũ**, **TNC Store**, **Minh An Computer**.
   - Xử lý lỗi (`try/except`) độc lập từng shop và từng nguồn RSS để đảm bảo hệ thống không gãy khi một nguồn thay đổi HTML hoặc tạm gián đoạn.
   - Tự động tính biến động giá (`price_diff`) so với phiên trước đó và lưu ra `data/latest.json` cùng `data/history/YYYY-MM-DD.json`.
 - **Frontend (`src/` — Next.js App Router + Tailwind CSS + Lucide Icons)**:
-  - **Trang chủ (`/`)**: Đọc trực tiếp `data/latest.json`, hỗ trợ lọc theo danh mục (`CPU`, `VGA`, `Mainboard`, `RAM`, `SSD`, `PSU`), tìm kiếm nhanh, sắp xếp giá, mở rộng đối chiếu giá từng shop và đọc tin nhanh.
-  - **PC Builder & Hiệu Năng (`/builder`)**: Ghép cấu hình theo phân khúc ngân sách hoặc tự chọn linh kiện từ `data/latest.json`, kiểm tra tương thích socket/RAM/PSU, xuất báo giá nhanh và dự đoán hiệu năng Gaming FPS, Blender 3D, Local AI (Ollama/ComfyUI/3D Gen) & Dev/Docker hoàn toàn bằng rule-based (`0` LLM).
+  - **Trang chủ (`/`)**: Đọc trực tiếp `data/latest.json`, hỗ trợ lọc theo 8 danh mục (`CPU`, `VGA`, `Mainboard`, `RAM`, `SSD`, `PSU`, `Cooler`, `Case`), tìm kiếm nhanh, sắp xếp giá, mở rộng đối chiếu giá từng shop (kèm link tra cứu trực tiếp **Nguyễn Công PC** & **HACOM** trên trình duyệt) và đọc tin nhanh.
+  - **PC Builder & Hiệu Năng (`/builder`)**: Tự động ghép cấu hình 8 món theo ngân sách, ưu tiên & khóa cứng nhiều linh kiện, kiểm tra tương thích & nhiệt độ/kích thước, so sánh giá trọn bộ 1 cửa hàng trên 10 shop tự động, kèm nút tìm trực tiếp trên **Nguyễn Công PC** & **HACOM** (`0` LLM).
   - **Lưu trữ theo ngày (`/archive/[date]`)**: Đọc từ `data/history/[YYYY-MM-DD].json` kèm dropdown chuyển ngày trên thanh điều hướng.
 - **Tự động hóa 24/7 (`.github/workflows/daily_update.yml`)**:
   - Chạy định kỳ lúc `00:00 UTC` (**07:00 sáng GMT+7**) và hỗ trợ `workflow_dispatch` để chạy tay bất cứ lúc nào.
@@ -41,7 +41,7 @@ Mở file `scripts/watchlist.json` và thêm một object mới vào mảng JSON
 | :--- | :--- |
 | `id` | Mã định danh duy nhất (viết thường, nối bằng dấu `-`) để so sánh giá giữa các ngày. |
 | `name` | Tên hiển thị trên bảng giá. |
-| `category` | Một trong 6 nhóm: `CPU`, `VGA`, `Mainboard`, `RAM`, `SSD`, `PSU`. |
+| `category` | Một trong 8 nhóm: `CPU`, `VGA`, `Mainboard`, `RAM`, `SSD`, `PSU`, `Cooler`, `Case`. |
 | `spec_note` | Mô tả thông số ngắn hiển thị phụ dưới tên linh kiện. |
 | `query` | Từ khóa tìm kiếm gửi tới trang tìm kiếm của các shop (nên ngắn gọn theo mã sản phẩm, ví dụ `"7500f"`, `"rtx 5060"`). |
 | `must_include` | Danh sách từ khóa bắt buộc có trong tên sản phẩm trả về. |

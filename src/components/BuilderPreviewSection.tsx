@@ -10,10 +10,12 @@ import type { TrackedComponent } from "@/lib/types";
 
 interface BuilderPreviewSectionProps {
   components: TrackedComponent[];
+  shopCount?: number;
 }
 
 export function BuilderPreviewSection({
   components,
+  shopCount = 10,
 }: BuilderPreviewSectionProps) {
   return (
     <section
@@ -29,8 +31,8 @@ export function BuilderPreviewSection({
             </h2>
           </div>
           <p className="mt-0.5 text-xs text-[#9BA3B0] sm:text-sm">
-            Tổng tiền tự động tính theo giá rẻ nhất hôm nay từ 7 shop VN, kèm
-            phân tích FPS Gaming, Blender 3D và Local AI (VRAM).
+            Tổng tiền tự động tính theo giá rẻ nhất hôm nay từ {shopCount} shop
+            VN, kèm phân tích FPS Gaming, Blender 3D và Local AI (VRAM).
           </p>
         </div>
 

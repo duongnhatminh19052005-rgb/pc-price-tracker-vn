@@ -33,6 +33,7 @@ import type { TrackedComponent } from "@/lib/types";
 interface SmartAutoBuildPanelProps {
   components: TrackedComponent[];
   onApplyBuild: (selection: BuildSelection) => void;
+  shopCount?: number;
 }
 
 const PRIORITY_ICONS: Record<AutoBuildPriority, typeof Cpu> = {
@@ -46,6 +47,7 @@ const PRIORITY_ICONS: Record<AutoBuildPriority, typeof Cpu> = {
 export function SmartAutoBuildPanel({
   components,
   onApplyBuild,
+  shopCount = 10,
 }: SmartAutoBuildPanelProps) {
   const componentsById = useMemo(
     () => new Map(components.map((c) => [c.id, c])),
@@ -184,7 +186,7 @@ export function SmartAutoBuildPanel({
           </div>
         </div>
         <span className="text-xs text-[#9BA3B0]">
-          Thuật toán tối ưu trực tiếp từ giá 7 shop trong{" "}
+          Thuật toán tối ưu trực tiếp từ giá {shopCount} shop trong{" "}
           <code className="font-mono text-[11px] text-slate-300">
             data/latest.json
           </code>
