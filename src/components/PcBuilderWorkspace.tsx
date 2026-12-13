@@ -14,10 +14,12 @@ import {
   Gamepad2,
   Gauge,
   RotateCcw,
+  Store,
   Terminal,
   XCircle,
   Zap,
 } from "lucide-react";
+import { SingleShopComparisonCard } from "./SingleShopComparisonCard";
 import { SmartAutoBuildPanel } from "./SmartAutoBuildPanel";
 import { formatVND } from "@/lib/format";
 import {
@@ -25,6 +27,8 @@ import {
   PRESET_BUILDS,
   analyzeBuild,
   calculatePresetTotal,
+  compareSingleShopBuilds,
+  findLowestShopOffer,
   generateQuoteText,
   resolveSelection,
   type BuildSelection,
@@ -34,6 +38,7 @@ import type { ComponentCategory, TrackedComponent } from "@/lib/types";
 interface PcBuilderWorkspaceProps {
   components: TrackedComponent[];
   snapshotDate: string;
+  shopNames?: string[];
 }
 
 const CATEGORY_LABELS: Record<ComponentCategory, string> = {
@@ -63,9 +68,25 @@ function ScoreBar({
   );
 }
 
+async function copyTextToClipboard(text: string): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const textarea = document.createElement("textarea");
+    textarea.value = text;
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
+    document.body.appendChild(textarea);
+    textarea.select();
+    document.execCommand("copy");
+    document.body.removeChild(textarea);
+  }
+}
+
 export function PcBuilderWorkspace({
   components,
   snapshotDate,
+  shopNames,
 }: PcBuilderWorkspaceProps) {
   const searchParams = useSearchParams();
   const initialPresetId = searchParams.get("preset");
@@ -82,7 +103,9 @@ export function PcBuilderWorkspace({
   const [selection, setSelection] = useState<BuildSelection>(
     initialPreset.parts
   );
+  const [selectedShop, setSelectedShop] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copiedShop, setCopiedShop] = useState<string | null>(null);
 
   const componentsByCategory = useMemo(() => {
     const grouped: Record<ComponentCategory, TrackedComponent[]> = {
@@ -109,6 +132,19 @@ export function PcBuilderWorkspace({
     [selection, components]
   );
 
+  const singleShopComparison = useMemo(
+    () => compareSingleShopBuilds(selection, components, shopNames),
+    [selection, components, shopNames]
+  );
+
+  const activeShopSummary = useMemo(() => {
+    if (!selectedShop) return null;
+    return (
+      singleShopComparison.shops.find((s) => s.shopName === selectedShop) ??
+      null
+    );
+  }, [selectedShop, singleShopComparison]);
+
   function selectPreset(presetId: string) {
     const found = PRESET_BUILDS.find((p) => p.id === presetId);
     if (!found) return;
@@ -131,25 +167,29 @@ export function PcBuilderWorkspace({
       selection,
       components,
       analysis,
-      snapshotDate
+      snapshotDate,
+      activeShopSummary
     );
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    } catch {
-      // Fallback for restricted clipboard environments
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textarea);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2200);
-    }
+    await copyTextToClipboard(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2200);
+  }
+
+  async function handleCopyShopQuote(shopName: string) {
+    const targetShop =
+      singleShopComparison.shops.find((s) => s.shopName === shopName) ?? null;
+    const text = generateQuoteText(
+      selection,
+      components,
+      analysis,
+      snapshotDate,
+      targetShop
+    );
+    await copyTextToClipboard(text);
+    setCopiedShop(shopName);
+    setTimeout(() => {
+      setCopiedShop((current) => (current === shopName ? null : current));
+    }, 2200);
   }
 
   function handleDownloadQuote() {
@@ -157,13 +197,22 @@ export function PcBuilderWorkspace({
       selection,
       components,
       analysis,
-      snapshotDate
+      snapshotDate,
+      activeShopSummary
     );
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `pc-build-${snapshotDate}.txt`;
+    const shopSlug = activeShopSummary
+      ? `-${activeShopSummary.shopName
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/(^-|-$)/g, "")}`
+      : "";
+    a.download = `pc-build${shopSlug}-${snapshotDate}.txt`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -251,30 +300,77 @@ export function PcBuilderWorkspace({
 
       {/* 2. Main 2-Column Builder & Analyzer */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left Column: Component Pickers & Quote Summary */}
+        {/* Left Column: Component Pickers, Quote Summary & Single-Shop Comparison */}
         <section
           aria-label="Tùy chỉnh linh kiện"
           className="space-y-4 lg:col-span-5"
         >
           <div className="rounded-xl border border-white/[0.08] bg-[#11141B] p-4 sm:p-5">
-            <div className="mb-4 flex items-center justify-between border-b border-white/[0.06] pb-3">
-              <div>
-                <h2 className="text-base font-semibold text-[#F3F5F8]">
-                  Tùy chỉnh từng linh kiện
-                </h2>
-                <p className="mt-0.5 text-xs text-[#9BA3B0]">
-                  Tự động chọn mức giá thấp nhất từ 7 shop VN trong{" "}
-                  <code className="font-mono text-[11px] text-slate-300">
-                    data/latest.json
-                  </code>
-                </p>
+            <div className="mb-4 border-b border-white/[0.06] pb-3">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-semibold text-[#F3F5F8]">
+                    Tùy chỉnh từng linh kiện
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[#9BA3B0]">
+                    {activeShopSummary ? (
+                      <>
+                        Đang xem bảng giá &amp; link mua tại{" "}
+                        <span className="font-semibold text-sky-300">
+                          {activeShopSummary.shopName}
+                        </span>
+                      </>
+                    ) : (
+                      <>
+                        Tự động chọn mức giá thấp nhất từ{" "}
+                        {shopNames?.length ?? 7} shop VN trong{" "}
+                        <code className="font-mono text-[11px] text-slate-300">
+                          data/latest.json
+                        </code>
+                      </>
+                    )}
+                  </p>
+                </div>
+
+                {activeShopSummary && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedShop(null)}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-sky-500/35 bg-sky-500/10 px-2 py-1 text-[11px] font-medium text-sky-200 transition-colors hover:bg-sky-500/20"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    Về ghép lẻ
+                  </button>
+                )}
               </div>
+
+              {activeShopSummary && (
+                <div className="mt-2.5 flex items-center justify-between gap-2 rounded-lg border border-sky-500/25 bg-sky-500/[0.08] px-3 py-2 text-[11px] text-sky-100">
+                  <span className="inline-flex items-center gap-1.5 font-medium">
+                    <Store className="h-3.5 w-3.5 text-sky-400" />
+                    Chế độ 1 cửa hàng: {activeShopSummary.shopName}
+                  </span>
+                  <span
+                    className={`font-mono font-semibold ${
+                      activeShopSummary.isComplete
+                        ? "text-emerald-300"
+                        : "text-amber-300"
+                    }`}
+                  >
+                    {activeShopSummary.availableCount}/
+                    {activeShopSummary.totalRequired} món sẵn hàng
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="space-y-4">
               {BUILDER_CATEGORIES.map((category) => {
                 const options = componentsByCategory[category];
                 const picked = resolvedParts[category];
+                const shopQuote = activeShopSummary
+                  ? activeShopSummary.parts[category]
+                  : null;
                 const selectId = `builder-select-${category.toLowerCase()}`;
 
                 return (
@@ -289,9 +385,23 @@ export function PcBuilderWorkspace({
                       >
                         {CATEGORY_LABELS[category]}
                       </label>
-                      <span className="font-mono text-xs font-semibold text-emerald-400 tabular-nums">
-                        {picked ? formatVND(picked.cheapest_price) : "—"}
-                      </span>
+                      {activeShopSummary ? (
+                        <span
+                          className={`font-mono text-xs font-semibold tabular-nums ${
+                            shopQuote?.offer
+                              ? "text-sky-300"
+                              : "text-rose-300"
+                          }`}
+                        >
+                          {shopQuote?.offer
+                            ? formatVND(shopQuote.offer.price)
+                            : "Hết tại shop"}
+                        </span>
+                      ) : (
+                        <span className="font-mono text-xs font-semibold text-emerald-400 tabular-nums">
+                          {picked ? formatVND(picked.cheapest_price) : "—"}
+                        </span>
+                      )}
                     </div>
 
                     <select
@@ -300,24 +410,111 @@ export function PcBuilderWorkspace({
                       onChange={(e) =>
                         handlePartChange(category, e.target.value)
                       }
-                      className="mt-2 h-9 w-full rounded-lg border border-white/[0.1] bg-[#11141B] px-2.5 text-xs font-medium text-[#F3F5F8] outline-none transition-colors hover:border-white/[0.2] focus:border-emerald-500/60 sm:text-sm"
+                      className={`mt-2 h-9 w-full rounded-lg border border-white/[0.1] bg-[#11141B] px-2.5 text-xs font-medium text-[#F3F5F8] outline-none transition-colors hover:border-white/[0.2] sm:text-sm ${
+                        activeShopSummary
+                          ? "focus:border-sky-500/60"
+                          : "focus:border-emerald-500/60"
+                      }`}
                     >
-                      {options.map((opt) => (
-                        <option key={opt.id} value={opt.id}>
-                          {opt.name} —{" "}
-                          {opt.cheapest_price
-                            ? formatVND(opt.cheapest_price)
-                            : "Hết hàng"}
-                        </option>
-                      ))}
+                      {options.map((opt) => {
+                        const optPrice = activeShopSummary
+                          ? findLowestShopOffer(opt, activeShopSummary.shopName)
+                              ?.price ?? null
+                          : opt.cheapest_price;
+                        return (
+                          <option key={opt.id} value={opt.id}>
+                            {opt.name} —{" "}
+                            {optPrice
+                              ? formatVND(optPrice)
+                              : activeShopSummary
+                                ? "Hết tại shop"
+                                : "Hết hàng"}
+                          </option>
+                        );
+                      })}
                     </select>
 
-                    {picked && (
+                    {picked && activeShopSummary && (
+                      <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
+                        {shopQuote?.offer ? (
+                          <>
+                            <div className="min-w-0 flex-1">
+                              <p
+                                className="truncate text-slate-300"
+                                title={shopQuote.offer.product_name}
+                              >
+                                {shopQuote.offer.product_name}
+                              </p>
+                              <p className="mt-0.5 text-slate-500">
+                                Giá tại{" "}
+                                <span className="font-medium text-sky-300">
+                                  {activeShopSummary.shopName}
+                                </span>
+                                {shopQuote.diffFromCheapest !== null &&
+                                  (shopQuote.diffFromCheapest === 0 ? (
+                                    <span className="text-emerald-400">
+                                      {" "}
+                                      · Rẻ nhất thị trường
+                                    </span>
+                                  ) : shopQuote.diffFromCheapest > 0 ? (
+                                    <span className="text-amber-300">
+                                      {" "}
+                                      (+{formatVND(shopQuote.diffFromCheapest)}{" "}
+                                      vs rẻ nhất)
+                                    </span>
+                                  ) : null)}
+                              </p>
+                            </div>
+
+                            <a
+                              href={shopQuote.offer.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex shrink-0 items-center gap-1 rounded border border-sky-500/30 bg-sky-500/10 px-2 py-1 text-[11px] font-medium text-sky-200 transition-colors hover:bg-sky-500/20"
+                            >
+                              Mở {activeShopSummary.shopName}
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          </>
+                        ) : (
+                          <>
+                            <div className="min-w-0 flex-1">
+                              <p className="font-medium text-rose-300">
+                                Hết hàng tại {activeShopSummary.shopName}
+                              </p>
+                              {picked.cheapest_shop && (
+                                <p className="mt-0.5 truncate text-slate-500">
+                                  Nơi khác rẻ nhất:{" "}
+                                  {formatVND(picked.cheapest_price)} (
+                                  {picked.cheapest_shop})
+                                </p>
+                              )}
+                            </div>
+
+                            {picked.cheapest_url && (
+                              <a
+                                href={picked.cheapest_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex shrink-0 items-center gap-1 rounded border border-white/[0.1] bg-white/[0.04] px-2 py-1 text-[11px] font-medium text-slate-300 transition-colors hover:border-white/[0.2] hover:text-white"
+                              >
+                                Xem nơi rẻ nhất
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            )}
+                          </>
+                        )}
+                      </div>
+                    )}
+
+                    {picked && !activeShopSummary && (
                       <div className="mt-2 flex items-center justify-between gap-2 text-[11px]">
                         <div className="min-w-0 flex-1">
                           <p
                             className="truncate text-slate-400"
-                            title={picked.cheapest_product_name ?? picked.spec_note}
+                            title={
+                              picked.cheapest_product_name ?? picked.spec_note
+                            }
                           >
                             {picked.cheapest_product_name ?? picked.spec_note}
                           </p>
@@ -351,18 +548,67 @@ export function PcBuilderWorkspace({
             </div>
 
             {/* Total Quote Summary */}
-            <div className="mt-5 rounded-xl border border-emerald-500/25 bg-emerald-500/[0.06] p-4">
+            <div
+              className={`mt-5 rounded-xl border p-4 transition-colors ${
+                activeShopSummary
+                  ? "border-sky-500/30 bg-sky-500/[0.07]"
+                  : "border-emerald-500/25 bg-emerald-500/[0.06]"
+              }`}
+            >
               <div className="flex items-baseline justify-between gap-2">
-                <span className="text-xs font-medium text-emerald-200/90">
-                  Tổng 6 linh kiện chính
+                <span
+                  className={`text-xs font-medium ${
+                    activeShopSummary ? "text-sky-200" : "text-emerald-200/90"
+                  }`}
+                >
+                  {activeShopSummary
+                    ? activeShopSummary.isComplete
+                      ? `Tổng trọn bộ tại ${activeShopSummary.shopName} (6/6 món)`
+                      : `Tạm tính tại ${activeShopSummary.shopName} (${activeShopSummary.availableCount}/6 món)`
+                    : "Tổng 6 linh kiện chính (Ghép lẻ rẻ nhất)"}
                 </span>
                 <span
                   id="builder-total-price"
-                  className="font-mono text-xl font-bold text-emerald-300 tabular-nums sm:text-2xl"
+                  className={`font-mono text-xl font-bold tabular-nums sm:text-2xl ${
+                    activeShopSummary ? "text-sky-300" : "text-emerald-300"
+                  }`}
                 >
-                  {formatVND(analysis.totalPrice)}
+                  {formatVND(
+                    activeShopSummary
+                      ? activeShopSummary.totalPrice
+                      : analysis.totalPrice
+                  )}
                 </span>
               </div>
+
+              {activeShopSummary && (
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                  <span
+                    className={
+                      activeShopSummary.isComplete
+                        ? activeShopSummary.diffVsMultiShop > 0
+                          ? "text-amber-300"
+                          : "text-emerald-300"
+                        : "text-amber-300"
+                    }
+                  >
+                    {activeShopSummary.isComplete
+                      ? activeShopSummary.diffVsMultiShop > 0
+                        ? `Cao hơn ghép lẻ +${formatVND(activeShopSummary.diffVsMultiShop)}`
+                        : activeShopSummary.diffVsMultiShop === 0
+                          ? "Bằng giá mua ghép lẻ rẻ nhất"
+                          : `Rẻ hơn ghép lẻ ${formatVND(Math.abs(activeShopSummary.diffVsMultiShop))}`
+                      : `Thiếu ${activeShopSummary.missingParts.length} món chưa có giá tại shop`}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedShop(null)}
+                    className="font-medium text-emerald-300 underline-offset-2 hover:underline"
+                  >
+                    So sánh ghép lẻ ({formatVND(analysis.totalPrice)})
+                  </button>
+                </div>
+              )}
 
               <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
                 <span className="inline-flex items-center gap-1">
@@ -378,12 +624,16 @@ export function PcBuilderWorkspace({
                 Tray).
               </p>
 
-              <div className="mt-3.5 grid grid-cols-2 gap-2">
+              <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <button
                   id="builder-copy-quote"
                   type="button"
                   onClick={handleCopyQuote}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/15 px-3 py-2 text-xs font-semibold text-emerald-200 transition-colors hover:bg-emerald-500/25"
+                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
+                    activeShopSummary
+                      ? "border-sky-500/40 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25"
+                      : "border-emerald-500/35 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
+                  }`}
                 >
                   {copied ? (
                     <>
@@ -393,7 +643,11 @@ export function PcBuilderWorkspace({
                   ) : (
                     <>
                       <Copy className="h-3.5 w-3.5" />
-                      Copy báo giá
+                      <span className="truncate">
+                        {activeShopSummary
+                          ? `Copy báo giá gửi ${activeShopSummary.shopName}`
+                          : "Copy báo giá"}
+                      </span>
                     </>
                   )}
                 </button>
@@ -410,6 +664,15 @@ export function PcBuilderWorkspace({
               </div>
             </div>
           </div>
+
+          {/* Single-Shop Full Build Pricing Comparison Card */}
+          <SingleShopComparisonCard
+            comparison={singleShopComparison}
+            selectedShop={selectedShop}
+            onSelectShop={setSelectedShop}
+            onCopyShopQuote={handleCopyShopQuote}
+            copiedShop={copiedShop}
+          />
         </section>
 
         {/* Right Column: Compatibility & Performance Workload Analyzer */}

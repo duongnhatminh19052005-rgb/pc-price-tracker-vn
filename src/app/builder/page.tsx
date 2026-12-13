@@ -82,6 +82,7 @@ export default function BuilderPage() {
               <PcBuilderWorkspace
                 components={data.components}
                 snapshotDate={data.date}
+                shopNames={data.shops_status.map((s) => s.name)}
               />
             </Suspense>
           </>

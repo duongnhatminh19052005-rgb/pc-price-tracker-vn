@@ -1,4 +1,4 @@
-import type { ComponentCategory, TrackedComponent } from "./types";
+import type { ComponentCategory, ShopOffer, TrackedComponent } from "./types";
 
 export const BUILDER_CATEGORIES: ComponentCategory[] = [
   "CPU",
@@ -888,14 +888,264 @@ export function analyzeBuild(
   };
 }
 
+export interface SingleShopPartQuote {
+  category: ComponentCategory;
+  componentId: string;
+  componentName: string;
+  offer: ShopOffer | null;
+  cheapestOverallPrice: number | null;
+  diffFromCheapest: number | null;
+}
+
+export interface SingleShopBuildSummary {
+  shopName: string;
+  availableCount: number;
+  totalRequired: number;
+  isComplete: boolean;
+  totalPrice: number;
+  matchedCheapestBaseline: number;
+  diffVsMultiShop: number;
+  fullDiffVsMultiShop: number | null;
+  missingParts: Array<{ category: ComponentCategory; name: string }>;
+  parts: Record<ComponentCategory, SingleShopPartQuote | null>;
+  isCheapestComplete: boolean;
+}
+
+export interface SingleShopComparison {
+  multiShopTotalPrice: number;
+  multiShopUniqueShopsCount: number;
+  shops: SingleShopBuildSummary[];
+  bestCompleteShop: SingleShopBuildSummary | null;
+}
+
+export function findLowestShopOffer(
+  component: TrackedComponent | undefined,
+  shopName: string
+): ShopOffer | null {
+  if (!component) return null;
+  let bestOffer: ShopOffer | null = null;
+  for (const offer of component.offers) {
+    if (offer.shop !== shopName) continue;
+    if (!Number.isFinite(offer.price) || offer.price <= 0) continue;
+    if (!bestOffer || offer.price < bestOffer.price) {
+      bestOffer = offer;
+    }
+  }
+  return bestOffer;
+}
+
+export function compareSingleShopBuilds(
+  selection: BuildSelection,
+  components: TrackedComponent[],
+  shopNames?: string[]
+): SingleShopComparison {
+  const resolved = resolveSelection(selection, components);
+
+  let multiShopTotalPrice = 0;
+  const multiShopSet = new Set<string>();
+  for (const cat of BUILDER_CATEGORIES) {
+    const part = resolved[cat];
+    if (!part) continue;
+    if (part.cheapest_price !== null && part.cheapest_price > 0) {
+      multiShopTotalPrice += part.cheapest_price;
+    }
+    if (part.cheapest_shop) {
+      multiShopSet.add(part.cheapest_shop);
+    }
+  }
+
+  const allShopNamesSet = new Set<string>();
+  for (const name of shopNames ?? []) {
+    if (name.trim()) allShopNamesSet.add(name);
+  }
+  for (const comp of components) {
+    for (const offer of comp.offers) {
+      if (offer.shop.trim() && offer.price > 0) {
+        allShopNamesSet.add(offer.shop);
+      }
+    }
+  }
+
+  const summaries: SingleShopBuildSummary[] = [];
+
+  for (const shopName of allShopNamesSet) {
+    const partsRecord: Record<ComponentCategory, SingleShopPartQuote | null> = {
+      CPU: null,
+      VGA: null,
+      Mainboard: null,
+      RAM: null,
+      SSD: null,
+      PSU: null,
+    };
+
+    let availableCount = 0;
+    let totalPrice = 0;
+    let matchedCheapestBaseline = 0;
+    const missingParts: Array<{ category: ComponentCategory; name: string }> = [];
+
+    for (const cat of BUILDER_CATEGORIES) {
+      const part = resolved[cat];
+      if (!part) continue;
+
+      const shopOffer = findLowestShopOffer(part, shopName);
+      const cheapestPrice =
+        part.cheapest_price !== null && part.cheapest_price > 0
+          ? part.cheapest_price
+          : null;
+
+      if (shopOffer) {
+        availableCount += 1;
+        totalPrice += shopOffer.price;
+        if (cheapestPrice !== null) {
+          matchedCheapestBaseline += cheapestPrice;
+        }
+      } else {
+        missingParts.push({ category: cat, name: part.name });
+      }
+
+      partsRecord[cat] = {
+        category: cat,
+        componentId: part.id,
+        componentName: part.name,
+        offer: shopOffer,
+        cheapestOverallPrice: cheapestPrice,
+        diffFromCheapest:
+          shopOffer && cheapestPrice !== null
+            ? shopOffer.price - cheapestPrice
+            : null,
+      };
+    }
+
+    const totalRequired = BUILDER_CATEGORIES.length;
+    const isComplete = availableCount === totalRequired;
+    const diffVsMultiShop = isComplete
+      ? totalPrice - multiShopTotalPrice
+      : totalPrice - matchedCheapestBaseline;
+
+    summaries.push({
+      shopName,
+      availableCount,
+      totalRequired,
+      isComplete,
+      totalPrice,
+      matchedCheapestBaseline,
+      diffVsMultiShop,
+      fullDiffVsMultiShop: isComplete ? totalPrice - multiShopTotalPrice : null,
+      missingParts,
+      parts: partsRecord,
+      isCheapestComplete: false,
+    });
+  }
+
+  summaries.sort((a, b) => {
+    if (a.isComplete !== b.isComplete) {
+      return a.isComplete ? -1 : 1;
+    }
+    if (a.isComplete && b.isComplete) {
+      return a.totalPrice - b.totalPrice || a.shopName.localeCompare(b.shopName, "vi");
+    }
+    if (a.availableCount !== b.availableCount) {
+      return b.availableCount - a.availableCount;
+    }
+    if (a.diffVsMultiShop !== b.diffVsMultiShop) {
+      return a.diffVsMultiShop - b.diffVsMultiShop;
+    }
+    return a.totalPrice - b.totalPrice || a.shopName.localeCompare(b.shopName, "vi");
+  });
+
+  let bestCompleteShop: SingleShopBuildSummary | null = null;
+  if (summaries[0]?.isComplete) {
+    summaries[0].isCheapestComplete = true;
+    bestCompleteShop = summaries[0];
+  }
+
+  return {
+    multiShopTotalPrice,
+    multiShopUniqueShopsCount: multiShopSet.size,
+    shops: summaries,
+    bestCompleteShop,
+  };
+}
+
 export function generateQuoteText(
   selection: BuildSelection,
   components: TrackedComponent[],
   analysis: BuildAnalysis,
-  snapshotDate: string
+  snapshotDate: string,
+  singleShop?: SingleShopBuildSummary | null
 ): string {
   const resolved = resolveSelection(selection, components);
   const vnd = new Intl.NumberFormat("vi-VN");
+
+  if (singleShop) {
+    const lines: string[] = [
+      `=== BÁO GIÁ BUILD TRỌN BỘ TẠI ${singleShop.shopName.toUpperCase()} (${snapshotDate}) - PCGiá.vn ===`,
+      `Chào shop ${singleShop.shopName}, mình muốn chốt báo giá & lắp ráp cấu hình PC sau:`,
+      "",
+    ];
+
+    for (const cat of BUILDER_CATEGORIES) {
+      const part = resolved[cat];
+      if (!part) continue;
+      const shopQuote = singleShop.parts[cat];
+      lines.push(`[${cat}] ${part.name}`);
+      if (shopQuote?.offer) {
+        lines.push(`  - Mã tại shop: ${shopQuote.offer.product_name}`);
+        lines.push(
+          `  - Giá tại ${singleShop.shopName}: ${vnd.format(shopQuote.offer.price)} ₫`
+        );
+        lines.push(`  - Link sản phẩm: ${shopQuote.offer.url}`);
+      } else {
+        lines.push(
+          `  - Trạng thái tại ${singleShop.shopName}: Tạm hết hàng / cần shop tư vấn mã tương đương`
+        );
+      }
+    }
+
+    lines.push("");
+    if (singleShop.isComplete) {
+      lines.push(
+        `TỔNG CỘNG TRỌN BỘ TẠI ${singleShop.shopName.toUpperCase()} (${singleShop.availableCount}/${singleShop.totalRequired} món): ${vnd.format(singleShop.totalPrice)} ₫`
+      );
+      if (singleShop.diffVsMultiShop > 0) {
+        lines.push(
+          `Chênh lệch so với mua ghép lẻ nhiều shop: +${vnd.format(singleShop.diffVsMultiShop)} ₫`
+        );
+      } else if (singleShop.diffVsMultiShop === 0) {
+        lines.push(`Chênh lệch so với mua ghép lẻ: Bằng giá ghép lẻ rẻ nhất`);
+      } else {
+        lines.push(
+          `Chênh lệch so với mua ghép lẻ: -${vnd.format(Math.abs(singleShop.diffVsMultiShop))} ₫`
+        );
+      }
+    } else {
+      lines.push(
+        `TẠM TÍNH TẠI ${singleShop.shopName.toUpperCase()} (${singleShop.availableCount}/${singleShop.totalRequired} món sẵn hàng): ${vnd.format(singleShop.totalPrice)} ₫`
+      );
+      lines.push(
+        `Lưu ý thiếu ${singleShop.missingParts.length} món: ${singleShop.missingParts.map((m) => `[${m.category}] ${m.name}`).join(", ")}`
+      );
+    }
+
+    lines.push(
+      `Công suất ước tính: ~${analysis.estimatedWatts}W | Nguồn đang chọn: ${analysis.selectedPsuWatts}W`
+    );
+    lines.push(
+      `Gaming: ${analysis.gaming.tier} (${analysis.gaming.recommendedResolution})`
+    );
+    lines.push(
+      `Blender 3D: ${analysis.blender3d.renderEngine} (~${vnd.format(analysis.blender3d.openDataScore)} OpenData)`
+    );
+    lines.push(
+      `Local AI: ${analysis.localAi.vramGb}GB VRAM · ${analysis.localAi.bandwidthGbps} GB/s (${analysis.localAi.ecosystem})`
+    );
+    lines.push(
+      `Lưu ý: Giá chưa bao gồm Vỏ Case và Tản nhiệt CPU (nếu chọn CPU Tray).`
+    );
+
+    return lines.join("\n");
+  }
+
   const lines: string[] = [
     `=== BÁO GIÁ CẤU HÌNH PC (${snapshotDate}) - PCGiá.vn ===`,
     "",
