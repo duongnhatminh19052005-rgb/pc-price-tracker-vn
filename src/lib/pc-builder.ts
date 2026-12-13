@@ -94,7 +94,7 @@ export interface BuildAnalysis {
   };
 }
 
-interface CpuProfile {
+export interface CpuProfile {
   socket: "AM5" | "LGA1700";
   cores: number;
   threads: number;
@@ -105,7 +105,7 @@ interface CpuProfile {
   supportsDdr5: boolean;
 }
 
-interface GpuProfile {
+export interface GpuProfile {
   vendor: "NVIDIA" | "AMD";
   vramGb: number;
   bandwidthGbps: number;
@@ -116,24 +116,24 @@ interface GpuProfile {
   aiEcosystem: string;
 }
 
-interface MbProfile {
+export interface MbProfile {
   socket: "AM5" | "LGA1700";
   ramSupport: "DDR5" | "DDR4_OR_DDR5";
   tier: "Entry" | "Mainstream" | "High-End";
 }
 
-interface RamProfile {
+export interface RamProfile {
   type: "DDR4" | "DDR5";
   capacityGb: number;
   speedMhz: number;
 }
 
-interface SsdProfile {
+export interface SsdProfile {
   capacityTb: number;
   gen4HighSpeed: boolean;
 }
 
-interface PsuProfile {
+export interface PsuProfile {
   watts: number;
   efficiency: "Gold" | "Bronze";
 }
@@ -402,7 +402,7 @@ export const PRESET_BUILDS: PresetBuild[] = [
   },
 ];
 
-function inferCpuProfile(comp?: TrackedComponent): CpuProfile {
+export function inferCpuProfile(comp?: TrackedComponent): CpuProfile {
   if (comp && CPU_PROFILES[comp.id]) return CPU_PROFILES[comp.id];
   const name = (comp?.name ?? "").toLowerCase();
   const isAm5 = name.includes("ryzen") || name.includes("7500") || name.includes("7800") || name.includes("9950");
@@ -418,7 +418,7 @@ function inferCpuProfile(comp?: TrackedComponent): CpuProfile {
   };
 }
 
-function inferGpuProfile(comp?: TrackedComponent): GpuProfile {
+export function inferGpuProfile(comp?: TrackedComponent): GpuProfile {
   if (comp && GPU_PROFILES[comp.id]) return GPU_PROFILES[comp.id];
   const name = (comp?.name ?? "").toLowerCase();
   const isAmd = name.includes("rx ") || name.includes("radeon");
@@ -435,7 +435,7 @@ function inferGpuProfile(comp?: TrackedComponent): GpuProfile {
   };
 }
 
-function inferMbProfile(comp?: TrackedComponent): MbProfile {
+export function inferMbProfile(comp?: TrackedComponent): MbProfile {
   if (comp && MB_PROFILES[comp.id]) return MB_PROFILES[comp.id];
   const name = (comp?.name ?? "").toLowerCase();
   const isAm5 = name.includes("b650") || name.includes("x870") || name.includes("am5");
@@ -446,7 +446,7 @@ function inferMbProfile(comp?: TrackedComponent): MbProfile {
   };
 }
 
-function inferRamProfile(comp?: TrackedComponent): RamProfile {
+export function inferRamProfile(comp?: TrackedComponent): RamProfile {
   if (comp && RAM_PROFILES[comp.id]) return RAM_PROFILES[comp.id];
   const name = (comp?.name ?? "").toLowerCase();
   const isDdr4 = name.includes("ddr4");
@@ -458,7 +458,7 @@ function inferRamProfile(comp?: TrackedComponent): RamProfile {
   };
 }
 
-function inferSsdProfile(comp?: TrackedComponent): SsdProfile {
+export function inferSsdProfile(comp?: TrackedComponent): SsdProfile {
   if (comp && SSD_PROFILES[comp.id]) return SSD_PROFILES[comp.id];
   const name = (comp?.name ?? "").toLowerCase();
   return {
@@ -467,7 +467,7 @@ function inferSsdProfile(comp?: TrackedComponent): SsdProfile {
   };
 }
 
-function inferPsuProfile(comp?: TrackedComponent): PsuProfile {
+export function inferPsuProfile(comp?: TrackedComponent): PsuProfile {
   if (comp && PSU_PROFILES[comp.id]) return PSU_PROFILES[comp.id];
   const name = (comp?.name ?? "").toLowerCase();
   const match = name.match(/(\d{3,4})\s*w/);

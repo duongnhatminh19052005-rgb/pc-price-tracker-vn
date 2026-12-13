@@ -18,6 +18,7 @@ import {
   XCircle,
   Zap,
 } from "lucide-react";
+import { SmartAutoBuildPanel } from "./SmartAutoBuildPanel";
 import { formatVND } from "@/lib/format";
 import {
   BUILDER_CATEGORIES,
@@ -120,6 +121,11 @@ export function PcBuilderWorkspace({
     setSelection((prev) => ({ ...prev, [category]: partId }));
   }
 
+  function handleApplyAutoBuild(nextSelection: BuildSelection) {
+    setActivePresetId("custom");
+    setSelection({ ...nextSelection });
+  }
+
   async function handleCopyQuote() {
     const text = generateQuoteText(
       selection,
@@ -166,6 +172,12 @@ export function PcBuilderWorkspace({
 
   return (
     <div className="space-y-8">
+      {/* 0. Smart Budget & Priority Auto-Build */}
+      <SmartAutoBuildPanel
+        components={components}
+        onApplyBuild={handleApplyAutoBuild}
+      />
+
       {/* 1. Preset Builds Strip */}
       <section aria-label="Cấu hình gợi ý theo ngân sách" className="space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
