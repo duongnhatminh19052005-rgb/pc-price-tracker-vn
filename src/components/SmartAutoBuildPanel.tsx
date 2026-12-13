@@ -22,9 +22,10 @@ import {
   type AutoBuildPriority,
   type AutoBuildResult,
 } from "@/lib/auto-builder";
+import { LockPartCombobox } from "@/components/LockPartCombobox";
 import { formatVND } from "@/lib/format";
-import { BUILDER_CATEGORIES, type BuildSelection } from "@/lib/pc-builder";
-import type { ComponentCategory, TrackedComponent } from "@/lib/types";
+import { type BuildSelection } from "@/lib/pc-builder";
+import type { TrackedComponent } from "@/lib/types";
 
 interface SmartAutoBuildPanelProps {
   components: TrackedComponent[];
@@ -63,23 +64,6 @@ export function SmartAutoBuildPanel({
     () => parseBudgetInput(budgetText),
     [budgetText]
   );
-
-  const groupedInStock = useMemo(() => {
-    const groups: Record<ComponentCategory, TrackedComponent[]> = {
-      CPU: [],
-      VGA: [],
-      Mainboard: [],
-      RAM: [],
-      SSD: [],
-      PSU: [],
-    };
-    for (const c of components) {
-      if (c.cheapest_price && c.cheapest_price > 0) {
-        groups[c.category].push(c);
-      }
-    }
-    return groups;
-  }, [components]);
 
   function runAutoBuild(
     nextBudgetVnd: number,
@@ -260,36 +244,27 @@ export function SmartAutoBuildPanel({
             </div>
 
             {priority === "lock" && (
-              <div className="mt-2.5 flex flex-col gap-1.5 rounded-lg border border-sky-500/25 bg-sky-500/[0.06] p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="mt-2.5 flex flex-col gap-2 rounded-lg border border-sky-500/25 bg-sky-500/[0.06] p-3 sm:flex-row sm:items-start sm:justify-between">
                 <label
-                  htmlFor="auto-lock-part-select"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-200"
+                  htmlFor="auto-lock-part-input"
+                  className="inline-flex shrink-0 items-center gap-1.5 pt-2 text-xs font-medium text-sky-200"
                 >
                   <Lock className="h-3.5 w-3.5 text-sky-400" />
-                  Chọn 1 linh kiện bắt buộc:
+                  Chọn 1 linh kiện bắt buộc (gõ để tìm nhanh):
                 </label>
-                <select
-                  id="auto-lock-part-select"
-                  value={lockedPartId}
-                  onChange={(e) => {
-                    const nextId = e.target.value;
+                <LockPartCombobox
+                  components={components}
+                  selectedId={lockedPartId}
+                  onSelect={(nextId) => {
                     setLockedPartId(nextId);
                     if (parsedBudget > 0) {
                       runAutoBuild(parsedBudget, "lock", nextId);
                     }
                   }}
-                  className="h-9 flex-1 rounded-lg border border-white/[0.12] bg-[#0D1016] px-2.5 text-xs font-medium text-[#F3F5F8] outline-none focus:border-sky-500/60 sm:max-w-md"
-                >
-                  {BUILDER_CATEGORIES.map((cat) => (
-                    <optgroup key={cat} label={cat}>
-                      {groupedInStock[cat].map((item) => (
-                        <option key={item.id} value={item.id}>
-                          [{cat}] {item.name} — {formatVND(item.cheapest_price)}
-                        </option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
+                  onClear={() => {
+                    setLockedPartId("");
+                  }}
+                />
               </div>
             )}
           </div>
