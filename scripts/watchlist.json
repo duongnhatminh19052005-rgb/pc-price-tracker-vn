@@ -1,0 +1,200 @@
+[
+  {
+    "id": "cpu-ryzen-5-7500f",
+    "name": "AMD Ryzen 5 7500F",
+    "category": "CPU",
+    "spec_note": "6 nhân / 12 luồng · Socket AM5 · Boost 5.0GHz",
+    "query": "ryzen 5 7500f",
+    "must_include": ["7500f"],
+    "must_exclude": ["7600", "7500x3d"],
+    "min_price": 2500000,
+    "max_price": 6500000
+  },
+  {
+    "id": "cpu-core-i5-14600kf",
+    "name": "Intel Core i5-14600KF",
+    "category": "CPU",
+    "spec_note": "14 nhân / 20 luồng · LGA 1700 · Boost 5.3GHz",
+    "query": "14600kf",
+    "must_include": ["14600kf"],
+    "must_exclude": ["14600k "],
+    "min_price": 4500000,
+    "max_price": 10000000
+  },
+  {
+    "id": "cpu-ryzen-7-7800x3d",
+    "name": "AMD Ryzen 7 7800X3D",
+    "category": "CPU",
+    "spec_note": "8 nhân / 16 luồng · 3D V-Cache 104MB · AM5",
+    "query": "ryzen 7 7800x3d",
+    "must_include": ["7800x3d"],
+    "must_exclude": ["9800x3d", "7950x3d"],
+    "min_price": 6000000,
+    "max_price": 16000000
+  },
+  {
+    "id": "vga-rtx-4060-8gb",
+    "name": "NVIDIA GeForce RTX 4060 8GB",
+    "category": "VGA",
+    "spec_note": "8GB GDDR6 · Ada Lovelace · DLSS 3",
+    "query": "rtx 4060",
+    "must_include": ["4060"],
+    "must_exclude": ["4060 ti", "4060ti", "5060"],
+    "min_price": 6500000,
+    "max_price": 14000000
+  },
+  {
+    "id": "vga-rtx-5060-8gb",
+    "name": "NVIDIA GeForce RTX 5060 8GB",
+    "category": "VGA",
+    "spec_note": "8GB GDDR7 · Blackwell · DLSS 4",
+    "query": "rtx 5060",
+    "must_include": ["5060"],
+    "must_exclude": ["5060 ti", "5060ti", "4060"],
+    "min_price": 7500000,
+    "max_price": 20000000
+  },
+  {
+    "id": "vga-rtx-5060-ti-16gb",
+    "name": "NVIDIA GeForce RTX 5060 Ti 16GB",
+    "category": "VGA",
+    "spec_note": "16GB GDDR7 · Blackwell · PCIe 5.0",
+    "query": "rtx 5060 ti",
+    "must_include": ["5060", "ti", "16g"],
+    "must_exclude": ["8gb", "8g"],
+    "min_price": 11000000,
+    "max_price": 32000000
+  },
+  {
+    "id": "vga-rtx-4070-super-12gb",
+    "name": "NVIDIA GeForce RTX 4070 Super 12GB",
+    "category": "VGA",
+    "spec_note": "12GB GDDR6X · 192-bit · QHD Gaming",
+    "query": "rtx 4070 super",
+    "must_include": ["4070", "super"],
+    "must_exclude": ["4070 ti", "4070ti", "ti super"],
+    "min_price": 13000000,
+    "max_price": 28000000
+  },
+  {
+    "id": "vga-rtx-5070-12gb",
+    "name": "NVIDIA GeForce RTX 5070 12GB",
+    "category": "VGA",
+    "spec_note": "12GB GDDR7 · Blackwell · QHD / 4K",
+    "query": "rtx 5070",
+    "must_include": ["5070"],
+    "must_exclude": ["5070 ti", "5070ti"],
+    "min_price": 15000000,
+    "max_price": 38000000
+  },
+  {
+    "id": "vga-rtx-5070-ti-16gb",
+    "name": "NVIDIA GeForce RTX 5070 Ti 16GB",
+    "category": "VGA",
+    "spec_note": "16GB GDDR7 · Blackwell · 4K Gaming",
+    "query": "rtx 5070 ti",
+    "must_include": ["5070", "ti"],
+    "must_exclude": ["laptop"],
+    "min_price": 20000000,
+    "max_price": 52000000
+  },
+  {
+    "id": "vga-rx-9070-xt-16gb",
+    "name": "AMD Radeon RX 9070 XT 16GB",
+    "category": "VGA",
+    "spec_note": "16GB GDDR6 · RDNA 4 · FSR 4",
+    "query": "rx 9070 xt",
+    "must_include": ["9070", "xt"],
+    "must_exclude": ["9060"],
+    "min_price": 16000000,
+    "max_price": 38000000
+  },
+  {
+    "id": "mb-b650m",
+    "name": "Mainboard B650M (Socket AM5 · DDR5)",
+    "category": "Mainboard",
+    "spec_note": "Micro-ATX · Hỗ trợ Ryzen 7000/9000 Series",
+    "query": "b650m",
+    "must_include": ["b650m"],
+    "must_exclude": ["b650e", "b850", "x670", "x870"],
+    "min_price": 2000000,
+    "max_price": 7500000
+  },
+  {
+    "id": "mb-b760m",
+    "name": "Mainboard B760M (Socket LGA 1700)",
+    "category": "Mainboard",
+    "spec_note": "Micro-ATX · Hỗ trợ Intel Gen 12/13/14",
+    "query": "b760m",
+    "must_include": ["b760m"],
+    "must_exclude": ["b660m", "z790", "h610"],
+    "min_price": 1800000,
+    "max_price": 6500000
+  },
+  {
+    "id": "ram-ddr5-32gb-6000",
+    "name": "RAM DDR5 32GB (2x16GB) 6000MHz",
+    "category": "RAM",
+    "spec_note": "Desktop Kit 32GB · Bus 6000MT/s",
+    "query": "ddr5 32gb 6000",
+    "must_include": ["ddr5", "32gb"],
+    "must_exclude": ["64gb", "48gb", "96gb", "128gb", "sodimm", "so-dimm", "ecc"],
+    "min_price": 2000000,
+    "max_price": 22000000
+  },
+  {
+    "id": "ram-ddr4-16gb-3200",
+    "name": "RAM DDR4 16GB 3200MHz Desktop",
+    "category": "RAM",
+    "spec_note": "UDIMM Desktop · Bus 3200MHz",
+    "query": "ram ddr4 16gb 3200",
+    "must_include": ["ddr4", "16gb"],
+    "must_exclude": ["32gb", "64gb", "sodimm", "so-dimm", "ecc"],
+    "min_price": 700000,
+    "max_price": 5000000
+  },
+  {
+    "id": "ssd-samsung-990-pro-1tb",
+    "name": "SSD Samsung 990 PRO 1TB NVMe Gen4",
+    "category": "SSD",
+    "spec_note": "M.2 2280 · PCIe 4.0 x4 · Đọc 7.450 MB/s",
+    "query": "samsung 990 pro 1tb",
+    "must_include": ["990", "pro", "1tb"],
+    "must_exclude": ["2tb", "4tb", "990 evo"],
+    "min_price": 2000000,
+    "max_price": 12000000
+  },
+  {
+    "id": "ssd-nvme-gen4-1tb",
+    "name": "SSD NVMe 1TB M.2 PCIe Gen4",
+    "category": "SSD",
+    "spec_note": "M.2 2280 · PCIe NVMe 1TB",
+    "query": "ssd nvme 1tb",
+    "must_include": ["1tb"],
+    "must_exclude": ["2tb", "4tb", "500gb", "512gb", "256gb", "240gb", "sata", "2.5"],
+    "min_price": 1200000,
+    "max_price": 8000000
+  },
+  {
+    "id": "psu-750w-gold",
+    "name": "Nguồn 750W 80 Plus / Cybenetics Gold",
+    "category": "PSU",
+    "spec_note": "Công suất 750W · Chuẩn ATX 3.0 / 3.1",
+    "query": "750w gold",
+    "must_include": ["750w", "gold"],
+    "must_exclude": ["550w", "600w", "650w", "700w", "850w", "1000w", "1200w", "bronze"],
+    "min_price": 1200000,
+    "max_price": 5500000
+  },
+  {
+    "id": "psu-850w-gold",
+    "name": "Nguồn 850W 80 Plus / Cybenetics Gold",
+    "category": "PSU",
+    "spec_note": "Công suất 850W · Chuẩn ATX 3.0 / 3.1",
+    "query": "850w gold",
+    "must_include": ["850w", "gold"],
+    "must_exclude": ["550w", "650w", "750w", "1000w", "1200w", "bronze"],
+    "min_price": 1800000,
+    "max_price": 7500000
+  }
+]
