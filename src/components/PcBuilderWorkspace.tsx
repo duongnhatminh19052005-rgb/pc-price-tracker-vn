@@ -43,11 +43,13 @@ interface PcBuilderWorkspaceProps {
 
 const CATEGORY_LABELS: Record<ComponentCategory, string> = {
   CPU: "Vi xử lý (CPU)",
-  VGA: "Card đồ họa (VGA)",
   Mainboard: "Bo mạch chủ (Mainboard)",
   RAM: "Bộ nhớ (RAM)",
+  VGA: "Card đồ họa (VGA)",
   SSD: "Ổ cứng SSD NVMe",
   PSU: "Nguồn máy tính (PSU)",
+  Cooler: "Tản nhiệt CPU (Khí / AIO)",
+  Case: "Vỏ máy tính (Case)",
 };
 
 function ScoreBar({
@@ -110,11 +112,13 @@ export function PcBuilderWorkspace({
   const componentsByCategory = useMemo(() => {
     const grouped: Record<ComponentCategory, TrackedComponent[]> = {
       CPU: [],
-      VGA: [],
       Mainboard: [],
       RAM: [],
+      VGA: [],
       SSD: [],
       PSU: [],
+      Cooler: [],
+      Case: [],
     };
     for (const c of components) {
       grouped[c.category]?.push(c);
@@ -563,9 +567,9 @@ export function PcBuilderWorkspace({
                 >
                   {activeShopSummary
                     ? activeShopSummary.isComplete
-                      ? `Tổng trọn bộ tại ${activeShopSummary.shopName} (6/6 món)`
-                      : `Tạm tính tại ${activeShopSummary.shopName} (${activeShopSummary.availableCount}/6 món)`
-                    : "Tổng 6 linh kiện chính (Ghép lẻ rẻ nhất)"}
+                      ? `Tổng trọn bộ tại ${activeShopSummary.shopName} (${activeShopSummary.availableCount}/${activeShopSummary.totalRequired} món)`
+                      : `Tạm tính tại ${activeShopSummary.shopName} (${activeShopSummary.availableCount}/${activeShopSummary.totalRequired} món)`
+                    : `Tổng ${BUILDER_CATEGORIES.length} linh kiện trọn bộ (Ghép lẻ rẻ nhất)`}
                 </span>
                 <span
                   id="builder-total-price"
@@ -620,8 +624,8 @@ export function PcBuilderWorkspace({
               </div>
 
               <p className="mt-2 text-[11px] text-slate-400">
-                * Chưa gồm vỏ Case (~500k–1.5Tr) và tản nhiệt rời (nếu chọn CPU
-                Tray).
+                * Đã bao gồm Tản nhiệt CPU &amp; Vỏ Case (chưa gồm màn hình,
+                chuột, bàn phím).
               </p>
 
               <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -704,7 +708,7 @@ export function PcBuilderWorkspace({
               {analysis.bottleneckSummary.detail}
             </p>
 
-            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
+            <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {analysis.compatibility.map((issue, idx) => (
                 <div
                   key={`${issue.title}-${idx}`}

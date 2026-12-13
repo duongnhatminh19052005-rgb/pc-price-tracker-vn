@@ -9,7 +9,7 @@ import {
   Store,
 } from "lucide-react";
 import { formatVND } from "@/lib/format";
-import type { SingleShopComparison } from "@/lib/pc-builder";
+import { BUILDER_CATEGORIES, type SingleShopComparison } from "@/lib/pc-builder";
 
 interface SingleShopComparisonCardProps {
   comparison: SingleShopComparison;
@@ -84,8 +84,9 @@ export function SingleShopComparisonCard({
               Build Trọn Bộ Tại 1 Cửa Hàng
             </h2>
             <p className="mt-0.5 text-xs text-[#9BA3B0]">
-              Đối chiếu mua ghép lẻ rẻ nhất vs gom cả 6 món tại 1 shop (tiện
-              lắp ráp &amp; bảo hành 1 nơi).
+              Đối chiếu mua ghép lẻ rẻ nhất vs gom cả{" "}
+              {BUILDER_CATEGORIES.length} món tại 1 shop (tiện lắp ráp &amp;
+              bảo hành 1 nơi).
             </p>
           </div>
         </div>
@@ -224,7 +225,10 @@ export function SingleShopComparisonCard({
           <span className="font-semibold tracking-wide text-slate-300 uppercase">
             Xếp hạng {comparison.shops.length} cửa hàng
           </span>
-          <span>Ưu tiên đủ 6/6 món &amp; rẻ nhất</span>
+          <span>
+            Ưu tiên đủ {BUILDER_CATEGORIES.length}/{BUILDER_CATEGORIES.length}{" "}
+            món &amp; rẻ nhất
+          </span>
         </div>
 
         <div className="space-y-2">

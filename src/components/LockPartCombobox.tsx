@@ -18,11 +18,24 @@ interface LockPartComboboxProps {
 
 const CATEGORY_BADGE_CLASSES: Record<ComponentCategory, string> = {
   CPU: "border-sky-500/25 bg-sky-500/10 text-sky-300",
-  VGA: "border-emerald-500/25 bg-emerald-500/10 text-emerald-300",
   Mainboard: "border-amber-500/25 bg-amber-500/10 text-amber-300",
   RAM: "border-cyan-500/25 bg-cyan-500/10 text-cyan-300",
+  VGA: "border-emerald-500/25 bg-emerald-500/10 text-emerald-300",
   SSD: "border-teal-500/25 bg-teal-500/10 text-teal-300",
   PSU: "border-slate-400/25 bg-slate-400/10 text-slate-300",
+  Cooler: "border-orange-500/25 bg-orange-500/10 text-orange-300",
+  Case: "border-blue-500/25 bg-blue-500/10 text-blue-300",
+};
+
+const CATEGORY_SEARCH_ALIASES: Record<ComponentCategory, string> = {
+  CPU: "cpu vi xu ly chip",
+  Mainboard: "mainboard bo mach chu",
+  RAM: "ram bo nho ddr4 ddr5",
+  VGA: "vga card man hinh card do hoa gpu",
+  SSD: "ssd o cung nvme",
+  PSU: "psu nguon may tinh",
+  Cooler: "cooler tan nhiet tan khi tan nuoc aio air",
+  Case: "case vo case vo may thung may chassis",
 };
 
 function normalizeSearch(text: string): string {
@@ -104,6 +117,7 @@ export function LockPartCombobox({
         [
           item.name,
           item.category,
+          CATEGORY_SEARCH_ALIASES[item.category] ?? "",
           item.cheapest_product_name ?? "",
           item.cheapest_shop ?? "",
           item.spec_note,
@@ -257,12 +271,13 @@ export function LockPartCombobox({
     }
   }
 
+  const totalCategories = BUILDER_CATEGORIES.length;
   const placeholderText =
     selectedItems.length === 0
-      ? "Gõ tên linh kiện muốn khóa cứng (VD: RTX 5070, 7800X3D, DDR5...)"
-      : selectedItems.length < 6
-        ? "Gõ thêm linh kiện khác để khóa cùng (VD: 7800X3D, B650, DDR5, 850W...)"
-        : "Đã khóa đủ 6 nhóm — gõ tên món mới để thay thế nhóm tương ứng...";
+      ? "Gõ tên linh kiện muốn khóa cứng (VD: 5070, 7800X3D, tản nước, Thermalright, Montech...)"
+      : selectedItems.length < totalCategories
+        ? "Gõ thêm linh kiện khác để khóa cùng (VD: 7800X3D, B650, DDR5, AIO, Case...)"
+        : `Đã khóa đủ ${totalCategories} nhóm — gõ tên món mới để thay thế nhóm tương ứng...`;
 
   const activeDescendantId =
     isOpen && activeIndex >= 0 && filteredItems[activeIndex]
@@ -277,7 +292,7 @@ export function LockPartCombobox({
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
             <div className="flex flex-wrap items-center gap-2 text-[#9BA3B0]">
               <span className="font-medium text-sky-200">
-                Đã khóa {selectedItems.length}/6 linh kiện
+                Đã khóa {selectedItems.length}/{totalCategories} linh kiện
               </span>
               <span className="text-slate-600">•</span>
               <span>
@@ -360,6 +375,7 @@ export function LockPartCombobox({
           autoComplete="off"
           value={searchText}
           placeholder={placeholderText}
+          onClick={() => setIsOpen(true)}
           onFocus={() => {
             setIsOpen(true);
             const firstUnselected = filteredItems.findIndex(
@@ -373,7 +389,7 @@ export function LockPartCombobox({
             setHighlightedIndex(0);
           }}
           onKeyDown={handleKeyDown}
-          className="h-9 w-full rounded-lg border border-white/[0.12] bg-[#0D1016] pr-14 pl-8.5 text-xs font-medium text-[#F3F5F8] placeholder:text-slate-500 outline-none transition-colors focus:border-sky-500/60"
+          className="h-9 w-full rounded-lg border border-white/[0.12] bg-[#0D1016] pr-14 pl-9 text-xs font-medium text-[#F3F5F8] placeholder:text-slate-500 outline-none transition-colors focus:border-sky-500/60"
         />
 
         <div className="absolute right-1.5 flex items-center gap-0.5">

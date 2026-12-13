@@ -28,17 +28,21 @@ const CATEGORIES: Array<"Tất cả" | ComponentCategory> = [
   "RAM",
   "SSD",
   "PSU",
+  "Cooler",
+  "Case",
 ];
 
 type SortOption = "default" | "price-asc" | "price-desc" | "drop-desc";
 
 const CATEGORY_BADGE_STYLES: Record<ComponentCategory, string> = {
   CPU: "bg-sky-500/10 text-sky-300 border-sky-500/20",
-  VGA: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
   Mainboard: "bg-amber-500/10 text-amber-300 border-amber-500/20",
   RAM: "bg-cyan-500/10 text-cyan-300 border-cyan-500/20",
+  VGA: "bg-emerald-500/10 text-emerald-300 border-emerald-500/20",
   SSD: "bg-teal-500/10 text-teal-300 border-teal-500/20",
   PSU: "bg-slate-400/10 text-slate-300 border-slate-400/20",
+  Cooler: "bg-orange-500/10 text-orange-300 border-orange-500/20",
+  Case: "bg-blue-500/10 text-blue-300 border-blue-500/20",
 };
 
 function PriceDiffBadge({

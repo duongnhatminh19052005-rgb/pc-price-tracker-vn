@@ -20,6 +20,7 @@ import html
 import json
 import re
 import threading
+import unicodedata
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
@@ -89,15 +90,12 @@ GLOBAL_EXCLUDE_PHRASES = [
     "đã qua sử dụng",
     "qua sử dụng",
     " qsd",
-    "vỏ case",
-    "case máy tính",
     "màn hình gaming",
     "màn hình máy tính",
     "màn hình cong",
     "màn hình đồ họa",
     "màn hình văn phòng",
     "màn hình lcd",
-    "tản nhiệt",
     "balo",
     "ghế",
     "chuột",
@@ -123,27 +121,88 @@ GLOBAL_EXCLUDE_PHRASES = [
 CATEGORY_RULES: dict[str, dict[str, list[str]]] = {
     "CPU": {
         "require_any": ["cpu", "vi xử lý", "ryzen", "core i", "core ultra", "pentium", "celeron"],
-        "forbid_any": ["mainboard", "bo mạch chủ", "card màn hình", "vga ", "nguồn"],
+        "forbid_any": ["mainboard", "bo mạch chủ", "card màn hình", "vga ", "nguồn", "vỏ case", "case máy tính", "thùng máy", "tản nhiệt"],
     },
     "VGA": {
         "require_any": ["card màn hình", "vga", "card đồ họa", "geforce", "radeon", "rtx", "rx "],
-        "forbid_any": ["mainboard", "bo mạch chủ", "nguồn", "psu"],
+        "forbid_any": ["mainboard", "bo mạch chủ", "nguồn", "psu", "vỏ case", "case máy tính", "thùng máy", "tản nhiệt"],
     },
     "Mainboard": {
         "require_any": ["mainboard", "bo mạch chủ", "main "],
-        "forbid_any": ["card màn hình", "vga "],
+        "forbid_any": ["card màn hình", "vga ", "vỏ case", "case máy tính", "thùng máy", "tản nhiệt"],
     },
     "RAM": {
         "require_any": ["ram"],
-        "forbid_any": ["vga", "card màn hình", "ssd", "hdd", "sodimm", "so-dimm", "macbook"],
+        "forbid_any": ["vga", "card màn hình", "ssd", "hdd", "sodimm", "so-dimm", "macbook", "vỏ case", "case máy tính", "thùng máy", "tản nhiệt"],
     },
     "SSD": {
         "require_any": ["ssd", "ổ cứng"],
-        "forbid_any": ["hdd", "card màn hình", "màn hình"],
+        "forbid_any": ["hdd", "card màn hình", "màn hình", "vỏ case", "case máy tính", "thùng máy", "tản nhiệt"],
     },
     "PSU": {
         "require_any": ["nguồn", "psu"],
-        "forbid_any": ["dây nguồn", "cáp nguồn", "sạc", "adapter", "ups", "màn hình"],
+        "forbid_any": ["dây nguồn", "cáp nguồn", "sạc", "adapter", "ups", "màn hình", "vỏ case", "case máy tính", "thùng máy", "tản nhiệt"],
+    },
+    "Cooler": {
+        "require_any": [
+            "tản nhiệt",
+            "cooler",
+            "aio",
+            "liquid",
+            "water",
+            "tản khí",
+            "tản nước",
+            "assassin",
+            "ak400",
+            "ak620",
+            "frozn",
+            "notte",
+            "ls520",
+            "lt720",
+            "nautilus",
+        ],
+        "forbid_any": [
+            "mainboard",
+            "bo mạch chủ",
+            "vga",
+            "card màn hình",
+            "nguồn",
+            "psu",
+            "vỏ case",
+            "vỏ máy",
+            "thùng máy",
+            "case máy tính",
+            "keo tản nhiệt",
+            "kem tản nhiệt",
+            "thermal paste",
+            "pad tản nhiệt",
+            "quạt tản nhiệt",
+            "fan case",
+            "ram ",
+        ],
+    },
+    "Case": {
+        "require_any": ["case", "vỏ máy", "vỏ case", "thùng máy", "chassis"],
+        "forbid_any": [
+            "nút custom",
+            "pixel",
+            "quạt",
+            "fan case",
+            "tản nhiệt",
+            "aio",
+            "mainboard",
+            "bo mạch chủ",
+            "vga",
+            "card màn hình",
+            "nguồn",
+            "psu",
+            "tai nghe",
+            "bàn phím",
+            "chuột",
+            "giá đỡ",
+            "dây riser",
+            "phụ kiện",
+        ],
     },
 }
 
@@ -163,6 +222,12 @@ def parse_vnd_price(raw_text: str | int | float | None) -> int:
         return 0
     if isinstance(raw_text, (int, float)):
         return int(raw_text)
+    chunks = re.findall(r"\d{1,3}(?:[.,]\d{3})+", raw_text)
+    if chunks:
+        parsed = [int(re.sub(r"[.,]", "", chunk)) for chunk in chunks]
+        valid = [p for p in parsed if p > 0]
+        if valid:
+            return min(valid)
     digits = re.sub(r"[^\d]", "", raw_text)
     if not digits:
         return 0
@@ -549,7 +614,7 @@ def token_matches(title_lower: str, title_compact: str, token: str) -> bool:
 
 
 def is_valid_candidate(candidate: dict[str, Any], item: dict[str, Any]) -> bool:
-    title = candidate["product_name"]
+    title = unicodedata.normalize("NFC", candidate["product_name"])
     price = candidate["price"]
     title_lower = title.lower()
     title_compact = normalize_compact(title)

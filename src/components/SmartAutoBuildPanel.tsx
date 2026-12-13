@@ -47,17 +47,6 @@ export function SmartAutoBuildPanel({
   components,
   onApplyBuild,
 }: SmartAutoBuildPanelProps) {
-  const defaultLockId = useMemo(() => {
-    return (
-      components.find(
-        (c) => c.id === "vga-rtx-5070-12gb" && c.cheapest_price
-      )?.id ??
-      components.find((c) => c.category === "VGA" && c.cheapest_price)?.id ??
-      components.find((c) => c.cheapest_price)?.id ??
-      ""
-    );
-  }, [components]);
-
   const componentsById = useMemo(
     () => new Map(components.map((c) => [c.id, c])),
     [components]
@@ -65,9 +54,7 @@ export function SmartAutoBuildPanel({
 
   const [budgetText, setBudgetText] = useState("25.000.000");
   const [priority, setPriority] = useState<AutoBuildPriority>("balanced");
-  const [lockedPartIds, setLockedPartIds] = useState<string[]>(() =>
-    defaultLockId ? [defaultLockId] : []
-  );
+  const [lockedPartIds, setLockedPartIds] = useState<string[]>([]);
   const [replaceNotice, setReplaceNotice] = useState<string | null>(null);
   const [result, setResult] = useState<AutoBuildResult | null>(null);
 
@@ -85,7 +72,7 @@ export function SmartAutoBuildPanel({
       {
         budgetVnd: nextBudgetVnd,
         priority: nextPriority,
-        lockedParts: nextPriority === "lock" ? nextLockedIds : undefined,
+        lockedParts: nextLockedIds,
       },
       components
     );
@@ -103,6 +90,9 @@ export function SmartAutoBuildPanel({
   function handlePrioritySelect(nextPriority: AutoBuildPriority) {
     setPriority(nextPriority);
     setReplaceNotice(null);
+    if (nextPriority === "lock") {
+      document.getElementById("auto-lock-part-input")?.focus();
+    }
     if (parsedBudget > 0) {
       runAutoBuild(parsedBudget, nextPriority, lockedPartIds);
     }
@@ -135,7 +125,7 @@ export function SmartAutoBuildPanel({
 
     setLockedPartIds(nextIds);
     if (parsedBudget > 0) {
-      runAutoBuild(parsedBudget, "lock", nextIds);
+      runAutoBuild(parsedBudget, priority, nextIds);
     }
   }
 
@@ -144,7 +134,7 @@ export function SmartAutoBuildPanel({
     setLockedPartIds(nextIds);
     setReplaceNotice(null);
     if (parsedBudget > 0) {
-      runAutoBuild(parsedBudget, "lock", nextIds);
+      runAutoBuild(parsedBudget, priority, nextIds);
     }
   }
 
@@ -152,7 +142,7 @@ export function SmartAutoBuildPanel({
     setLockedPartIds([]);
     setReplaceNotice(null);
     if (parsedBudget > 0) {
-      runAutoBuild(parsedBudget, "lock", []);
+      runAutoBuild(parsedBudget, priority, []);
     }
   }
 
@@ -171,6 +161,7 @@ export function SmartAutoBuildPanel({
   }
 
   function handleUnlockAndBuild() {
+    setLockedPartIds([]);
     setPriority("balanced");
     setReplaceNotice(null);
     runAutoBuild(parsedBudget, "balanced", []);
@@ -305,33 +296,47 @@ export function SmartAutoBuildPanel({
                 );
               })}
             </div>
-
-            {priority === "lock" && (
-              <div className="mt-2.5 flex flex-col gap-2.5 rounded-lg border border-sky-500/25 bg-sky-500/[0.06] p-3">
-                <label
-                  htmlFor="auto-lock-part-input"
-                  className="inline-flex items-center gap-1.5 text-xs font-medium text-sky-200"
-                >
-                  <Lock className="h-3.5 w-3.5 shrink-0 text-sky-400" />
-                  Khóa cứng linh kiện (chọn 1 hoặc nhiều món — tối đa 1 món mỗi
-                  nhóm):
-                </label>
-                <LockPartCombobox
-                  components={components}
-                  selectedIds={lockedPartIds}
-                  onAddPart={handleAddLockedPart}
-                  onRemovePart={handleRemoveLockedPart}
-                  onClearAll={handleClearAllLockedParts}
-                  replaceNotice={replaceNotice}
-                  conflictingPartIds={
-                    result && !result.ok && result.reason === "conflict"
-                      ? result.conflictingPartIds
-                      : undefined
-                  }
-                />
-              </div>
-            )}
           </div>
+        </div>
+
+        {/* Always-Visible Multi-Select Lock Component Box */}
+        <div
+          id="always-visible-lock-box"
+          className={`flex flex-col gap-2.5 rounded-xl border p-3.5 transition-colors ${
+            priority === "lock" || lockedPartIds.length > 0
+              ? "border-sky-500/30 bg-sky-500/[0.06]"
+              : "border-white/[0.08] bg-[#0D1016]/75"
+          }`}
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor="auto-lock-part-input"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-sky-200"
+            >
+              <Lock className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+              Khóa cứng linh kiện (gõ tìm nhanh trên cả 8 nhóm — luôn giữ khi
+              tối ưu mọi chế độ):
+            </label>
+            <span className="rounded border border-white/[0.1] bg-[#0D1016] px-2 py-0.5 font-mono text-[10px] font-medium text-slate-300">
+              {lockedPartIds.length > 0
+                ? `Đang khóa ${lockedPartIds.length}/8 món`
+                : "Tùy chọn · Chưa khóa món nào"}
+            </span>
+          </div>
+
+          <LockPartCombobox
+            components={components}
+            selectedIds={lockedPartIds}
+            onAddPart={handleAddLockedPart}
+            onRemovePart={handleRemoveLockedPart}
+            onClearAll={handleClearAllLockedParts}
+            replaceNotice={replaceNotice}
+            conflictingPartIds={
+              result && !result.ok && result.reason === "conflict"
+                ? result.conflictingPartIds
+                : undefined
+            }
+          />
         </div>
       </form>
 

@@ -23,7 +23,7 @@ export function MarketSummaryBar({ data }: MarketSummaryBarProps) {
             </span>
           </p>
           <p className="mt-0.5 text-[11px] text-slate-500">
-            6 nhóm: CPU, VGA, Main, RAM, SSD, PSU
+            8 nhóm: CPU, VGA, Main, RAM, SSD, PSU, Cooler, Case
           </p>
         </div>
 

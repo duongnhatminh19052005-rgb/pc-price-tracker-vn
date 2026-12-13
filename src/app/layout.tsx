@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s | PCGiá.vn",
   },
   description:
-    "Hệ thống tự động cập nhật giá linh kiện PC (CPU, VGA, Mainboard, RAM, SSD, PSU) từ các shop lớn tại Việt Nam và tổng hợp tin tức phần cứng mới nhất trong 24h.",
+    "Hệ thống tự động cập nhật giá linh kiện PC (CPU, VGA, Mainboard, RAM, SSD, PSU, Tản nhiệt, Vỏ Case) từ các shop lớn tại Việt Nam và tổng hợp tin tức phần cứng mới nhất trong 24h.",
   openGraph: {
     title: "PCGiá.vn — Giá Linh Kiện PC & Tin Phần Cứng Hằng Ngày",
     description:

@@ -1,10 +1,12 @@
 export type ComponentCategory =
   | "CPU"
-  | "VGA"
   | "Mainboard"
   | "RAM"
+  | "VGA"
   | "SSD"
-  | "PSU";
+  | "PSU"
+  | "Cooler"
+  | "Case";
 
 export interface ShopOffer {
   shop: string;

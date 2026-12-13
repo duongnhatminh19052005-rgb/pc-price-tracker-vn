@@ -2,11 +2,13 @@ import type { ComponentCategory, ShopOffer, TrackedComponent } from "./types";
 
 export const BUILDER_CATEGORIES: ComponentCategory[] = [
   "CPU",
-  "VGA",
   "Mainboard",
   "RAM",
+  "VGA",
   "SSD",
   "PSU",
+  "Cooler",
+  "Case",
 ];
 
 export type BuildSelection = Record<ComponentCategory, string>;
@@ -110,6 +112,7 @@ export interface GpuProfile {
   vramGb: number;
   bandwidthGbps: number;
   tdpW: number;
+  lengthMm: number;
   gamingScore: number; // 0-100
   blenderOptixScore: number; // OpenData-style relative score
   upscaler: string;
@@ -119,6 +122,7 @@ export interface GpuProfile {
 export interface MbProfile {
   socket: "AM5" | "LGA1700";
   ramSupport: "DDR5" | "DDR4_OR_DDR5";
+  formFactor: "mATX" | "ATX";
   tier: "Entry" | "Mainstream" | "High-End";
 }
 
@@ -136,6 +140,23 @@ export interface SsdProfile {
 export interface PsuProfile {
   watts: number;
   efficiency: "Gold" | "Bronze";
+}
+
+export interface CoolerProfile {
+  type: "air-single" | "air-dual" | "aio-240" | "aio-360";
+  maxTdpW: number;
+  radiatorMm: 0 | 240 | 360;
+  heightMm: number;
+  coolingScore: number;
+}
+
+export interface CaseProfile {
+  maxFormFactor: "mATX" | "ATX";
+  maxRadiatorMm: 240 | 360;
+  maxGpuLengthMm: number;
+  maxCoolerHeightMm: number;
+  airflowScore: number;
+  includedFans: number;
 }
 
 const CPU_PROFILES: Record<string, CpuProfile> = {
@@ -197,6 +218,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     vramGb: 8,
     bandwidthGbps: 272,
     tdpW: 115,
+    lengthMm: 250,
     gamingScore: 54,
     blenderOptixScore: 3100,
     upscaler: "DLSS 3 Frame Gen",
@@ -207,6 +229,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     vramGb: 16,
     bandwidthGbps: 288,
     tdpW: 165,
+    lengthMm: 295,
     gamingScore: 63,
     blenderOptixScore: 3900,
     upscaler: "DLSS 3 Frame Gen",
@@ -217,6 +240,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     vramGb: 8,
     bandwidthGbps: 448,
     tdpW: 150,
+    lengthMm: 250,
     gamingScore: 67,
     blenderOptixScore: 4400,
     upscaler: "DLSS 4 Multi Frame Gen",
@@ -227,6 +251,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     vramGb: 16,
     bandwidthGbps: 448,
     tdpW: 180,
+    lengthMm: 295,
     gamingScore: 76,
     blenderOptixScore: 5600,
     upscaler: "DLSS 4 Multi Frame Gen",
@@ -237,6 +262,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     vramGb: 12,
     bandwidthGbps: 504,
     tdpW: 220,
+    lengthMm: 295,
     gamingScore: 78,
     blenderOptixScore: 6300,
     upscaler: "DLSS 3.5 Ray Reconstruction",
@@ -247,6 +273,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     vramGb: 12,
     bandwidthGbps: 672,
     tdpW: 250,
+    lengthMm: 295,
     gamingScore: 84,
     blenderOptixScore: 7600,
     upscaler: "DLSS 4 Multi Frame Gen",
@@ -257,6 +284,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     vramGb: 16,
     bandwidthGbps: 672,
     tdpW: 285,
+    lengthMm: 325,
     gamingScore: 86,
     blenderOptixScore: 7500,
     upscaler: "DLSS 3.5 Ray Reconstruction",
@@ -267,6 +295,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     vramGb: 16,
     bandwidthGbps: 640,
     tdpW: 304,
+    lengthMm: 325,
     gamingScore: 88,
     blenderOptixScore: 3400,
     upscaler: "FSR 4 Upscaling",
@@ -277,6 +306,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     vramGb: 16,
     bandwidthGbps: 896,
     tdpW: 300,
+    lengthMm: 325,
     gamingScore: 91,
     blenderOptixScore: 9300,
     upscaler: "DLSS 4 Multi Frame Gen",
@@ -287,6 +317,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     vramGb: 16,
     bandwidthGbps: 960,
     tdpW: 360,
+    lengthMm: 345,
     gamingScore: 97,
     blenderOptixScore: 11800,
     upscaler: "DLSS 4 Multi Frame Gen",
@@ -295,9 +326,24 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
 };
 
 const MB_PROFILES: Record<string, MbProfile> = {
-  "mb-b650m": { socket: "AM5", ramSupport: "DDR5", tier: "Mainstream" },
-  "mb-x870": { socket: "AM5", ramSupport: "DDR5", tier: "High-End" },
-  "mb-b760m": { socket: "LGA1700", ramSupport: "DDR4_OR_DDR5", tier: "Mainstream" },
+  "mb-b650m": {
+    socket: "AM5",
+    ramSupport: "DDR5",
+    formFactor: "mATX",
+    tier: "Mainstream",
+  },
+  "mb-x870": {
+    socket: "AM5",
+    ramSupport: "DDR5",
+    formFactor: "ATX",
+    tier: "High-End",
+  },
+  "mb-b760m": {
+    socket: "LGA1700",
+    ramSupport: "DDR4_OR_DDR5",
+    formFactor: "mATX",
+    tier: "Mainstream",
+  },
 };
 
 const RAM_PROFILES: Record<string, RamProfile> = {
@@ -319,6 +365,154 @@ const PSU_PROFILES: Record<string, PsuProfile> = {
   "psu-1000w-gold": { watts: 1000, efficiency: "Gold" },
 };
 
+const COOLER_PROFILES: Record<string, CoolerProfile> = {
+  "cooler-deepcool-ak400": {
+    type: "air-single",
+    maxTdpW: 220,
+    radiatorMm: 0,
+    heightMm: 155,
+    coolingScore: 55,
+  },
+  "cooler-thermalright-pa120-se": {
+    type: "air-dual",
+    maxTdpW: 265,
+    radiatorMm: 0,
+    heightMm: 155,
+    coolingScore: 76,
+  },
+  "cooler-idcooling-frozn-a620": {
+    type: "air-dual",
+    maxTdpW: 270,
+    radiatorMm: 0,
+    heightMm: 154,
+    coolingScore: 78,
+  },
+  "cooler-deepcool-ak620": {
+    type: "air-dual",
+    maxTdpW: 260,
+    radiatorMm: 0,
+    heightMm: 160,
+    coolingScore: 79,
+  },
+  "cooler-thermalright-frozen-notte-240": {
+    type: "aio-240",
+    maxTdpW: 280,
+    radiatorMm: 240,
+    heightMm: 53,
+    coolingScore: 84,
+  },
+  "cooler-deepcool-ls520": {
+    type: "aio-240",
+    maxTdpW: 280,
+    radiatorMm: 240,
+    heightMm: 52,
+    coolingScore: 85,
+  },
+  "cooler-corsair-nautilus-240": {
+    type: "aio-240",
+    maxTdpW: 280,
+    radiatorMm: 240,
+    heightMm: 55,
+    coolingScore: 86,
+  },
+  "cooler-thermalright-frozen-notte-360": {
+    type: "aio-360",
+    maxTdpW: 320,
+    radiatorMm: 360,
+    heightMm: 53,
+    coolingScore: 95,
+  },
+  "cooler-deepcool-lt720": {
+    type: "aio-360",
+    maxTdpW: 320,
+    radiatorMm: 360,
+    heightMm: 52,
+    coolingScore: 96,
+  },
+  "cooler-corsair-nautilus-360": {
+    type: "aio-360",
+    maxTdpW: 340,
+    radiatorMm: 360,
+    heightMm: 55,
+    coolingScore: 98,
+  },
+};
+
+const CASE_PROFILES: Record<string, CaseProfile> = {
+  "case-xigmatek-aqua-m": {
+    maxFormFactor: "mATX",
+    maxRadiatorMm: 240,
+    maxGpuLengthMm: 320,
+    maxCoolerHeightMm: 160,
+    airflowScore: 68,
+    includedFans: 3,
+  },
+  "case-xigmatek-gaming-x": {
+    maxFormFactor: "ATX",
+    maxRadiatorMm: 240,
+    maxGpuLengthMm: 320,
+    maxCoolerHeightMm: 160,
+    airflowScore: 70,
+    includedFans: 3,
+  },
+  "case-deepcool-ch370": {
+    maxFormFactor: "mATX",
+    maxRadiatorMm: 360,
+    maxGpuLengthMm: 320,
+    maxCoolerHeightMm: 165,
+    airflowScore: 76,
+    includedFans: 1,
+  },
+  "case-montech-air-100": {
+    maxFormFactor: "mATX",
+    maxRadiatorMm: 240,
+    maxGpuLengthMm: 330,
+    maxCoolerHeightMm: 161,
+    airflowScore: 82,
+    includedFans: 4,
+  },
+  "case-montech-air-903-max": {
+    maxFormFactor: "ATX",
+    maxRadiatorMm: 360,
+    maxGpuLengthMm: 400,
+    maxCoolerHeightMm: 180,
+    airflowScore: 94,
+    includedFans: 4,
+  },
+  "case-deepcool-ch560": {
+    maxFormFactor: "ATX",
+    maxRadiatorMm: 360,
+    maxGpuLengthMm: 380,
+    maxCoolerHeightMm: 175,
+    airflowScore: 92,
+    includedFans: 4,
+  },
+  "case-nzxt-h5-flow": {
+    maxFormFactor: "ATX",
+    maxRadiatorMm: 240,
+    maxGpuLengthMm: 365,
+    maxCoolerHeightMm: 165,
+    airflowScore: 86,
+    includedFans: 2,
+  },
+  "case-nzxt-h6-flow": {
+    maxFormFactor: "ATX",
+    maxRadiatorMm: 360,
+    maxGpuLengthMm: 365,
+    maxCoolerHeightMm: 163,
+    airflowScore: 93,
+    includedFans: 3,
+  },
+  "case-lianli-lancool-216": {
+    maxFormFactor: "ATX",
+    maxRadiatorMm: 360,
+    maxGpuLengthMm: 392,
+    maxCoolerHeightMm: 180,
+    airflowScore: 98,
+    includedFans: 3,
+  },
+};
+
 export const PRESET_BUILDS: PresetBuild[] = [
   {
     id: "budget-1080p",
@@ -329,11 +523,13 @@ export const PRESET_BUILDS: PresetBuild[] = [
     highlightUseCase: "eSports 240Hz · AAA 1080p · Dev cơ bản",
     parts: {
       CPU: "cpu-core-i5-12400f",
-      VGA: "vga-rtx-4060-8gb",
       Mainboard: "mb-b760m",
       RAM: "ram-ddr4-16gb-3200",
+      VGA: "vga-rtx-4060-8gb",
       SSD: "ssd-nvme-gen4-1tb",
       PSU: "psu-650w-bronze",
+      Cooler: "cooler-deepcool-ak400",
+      Case: "case-xigmatek-gaming-x",
     },
   },
   {
@@ -345,11 +541,13 @@ export const PRESET_BUILDS: PresetBuild[] = [
     highlightUseCase: "Gaming 2K · Ollama 14B · ComfyUI SDXL",
     parts: {
       CPU: "cpu-ryzen-5-7500f",
-      VGA: "vga-rtx-5060-ti-16gb",
       Mainboard: "mb-b650m",
       RAM: "ram-ddr5-32gb-6000",
+      VGA: "vga-rtx-5060-ti-16gb",
       SSD: "ssd-nvme-gen4-1tb",
       PSU: "psu-750w-gold",
+      Cooler: "cooler-idcooling-frozn-a620",
+      Case: "case-deepcool-ch370",
     },
   },
   {
@@ -361,11 +559,13 @@ export const PRESET_BUILDS: PresetBuild[] = [
     highlightUseCase: "Valorant 500+ FPS · AAA 2K Ultra",
     parts: {
       CPU: "cpu-ryzen-7-7800x3d",
-      VGA: "vga-rx-9070-xt-16gb",
       Mainboard: "mb-b650m",
       RAM: "ram-ddr5-32gb-6000",
+      VGA: "vga-rx-9070-xt-16gb",
       SSD: "ssd-nvme-gen4-1tb",
       PSU: "psu-850w-gold",
+      Cooler: "cooler-thermalright-frozen-notte-240",
+      Case: "case-deepcool-ch560",
     },
   },
   {
@@ -377,11 +577,13 @@ export const PRESET_BUILDS: PresetBuild[] = [
     highlightUseCase: "Cycles OptiX · Ollama 14B/32B · Flux.1",
     parts: {
       CPU: "cpu-core-i5-14600kf",
-      VGA: "vga-rtx-5070-ti-16gb",
       Mainboard: "mb-b760m",
       RAM: "ram-ddr5-64gb-6000",
+      VGA: "vga-rtx-5070-ti-16gb",
       SSD: "ssd-nvme-gen4-2tb",
       PSU: "psu-850w-gold",
+      Cooler: "cooler-corsair-nautilus-360",
+      Case: "case-deepcool-ch560",
     },
   },
   {
@@ -393,11 +595,13 @@ export const PRESET_BUILDS: PresetBuild[] = [
     highlightUseCase: "4K Ray Tracing · Blender Pro · 3D Gen AI",
     parts: {
       CPU: "cpu-ryzen-9-9950x",
-      VGA: "vga-rtx-5080-16gb",
       Mainboard: "mb-x870",
       RAM: "ram-ddr5-64gb-6000",
+      VGA: "vga-rtx-5080-16gb",
       SSD: "ssd-nvme-gen4-2tb",
       PSU: "psu-1000w-gold",
+      Cooler: "cooler-corsair-nautilus-360",
+      Case: "case-nzxt-h6-flow",
     },
   },
 ];
@@ -405,7 +609,11 @@ export const PRESET_BUILDS: PresetBuild[] = [
 export function inferCpuProfile(comp?: TrackedComponent): CpuProfile {
   if (comp && CPU_PROFILES[comp.id]) return CPU_PROFILES[comp.id];
   const name = (comp?.name ?? "").toLowerCase();
-  const isAm5 = name.includes("ryzen") || name.includes("7500") || name.includes("7800") || name.includes("9950");
+  const isAm5 =
+    name.includes("ryzen") ||
+    name.includes("7500") ||
+    name.includes("7800") ||
+    name.includes("9950");
   return {
     socket: isAm5 ? "AM5" : "LGA1700",
     cores: name.includes("9950") ? 16 : name.includes("14600") ? 14 : 8,
@@ -428,6 +636,7 @@ export function inferGpuProfile(comp?: TrackedComponent): GpuProfile {
     vramGb,
     bandwidthGbps: vramGb >= 16 ? 500 : 320,
     tdpW: 200,
+    lengthMm: vramGb >= 16 ? 320 : 260,
     gamingScore: 70,
     blenderOptixScore: isAmd ? 3000 : 5000,
     upscaler: isAmd ? "FSR" : "DLSS",
@@ -438,10 +647,12 @@ export function inferGpuProfile(comp?: TrackedComponent): GpuProfile {
 export function inferMbProfile(comp?: TrackedComponent): MbProfile {
   if (comp && MB_PROFILES[comp.id]) return MB_PROFILES[comp.id];
   const name = (comp?.name ?? "").toLowerCase();
-  const isAm5 = name.includes("b650") || name.includes("x870") || name.includes("am5");
+  const isAm5 =
+    name.includes("b650") || name.includes("x870") || name.includes("am5");
   return {
     socket: isAm5 ? "AM5" : "LGA1700",
     ramSupport: isAm5 ? "DDR5" : "DDR4_OR_DDR5",
+    formFactor: name.includes("x870") ? "ATX" : "mATX",
     tier: name.includes("x870") ? "High-End" : "Mainstream",
   };
 }
@@ -450,7 +661,11 @@ export function inferRamProfile(comp?: TrackedComponent): RamProfile {
   if (comp && RAM_PROFILES[comp.id]) return RAM_PROFILES[comp.id];
   const name = (comp?.name ?? "").toLowerCase();
   const isDdr4 = name.includes("ddr4");
-  const capacityGb = name.includes("64gb") ? 64 : name.includes("32gb") ? 32 : 16;
+  const capacityGb = name.includes("64gb")
+    ? 64
+    : name.includes("32gb")
+      ? 32
+      : 16;
   return {
     type: isDdr4 ? "DDR4" : "DDR5",
     capacityGb,
@@ -476,6 +691,119 @@ export function inferPsuProfile(comp?: TrackedComponent): PsuProfile {
     watts,
     efficiency: name.includes("bronze") ? "Bronze" : "Gold",
   };
+}
+
+export function inferCoolerProfile(comp?: TrackedComponent): CoolerProfile {
+  if (comp && COOLER_PROFILES[comp.id]) return COOLER_PROFILES[comp.id];
+  const name = `${comp?.name ?? ""} ${comp?.spec_note ?? ""}`.toLowerCase();
+  if (name.includes("360") || name.includes("lt720")) {
+    return {
+      type: "aio-360",
+      maxTdpW: 320,
+      radiatorMm: 360,
+      heightMm: 54,
+      coolingScore: 95,
+    };
+  }
+  if (
+    name.includes("240") ||
+    name.includes("ls520") ||
+    name.includes("aio") ||
+    name.includes("tản nhiệt nước")
+  ) {
+    return {
+      type: "aio-240",
+      maxTdpW: 280,
+      radiatorMm: 240,
+      heightMm: 54,
+      coolingScore: 84,
+    };
+  }
+  if (
+    name.includes("tháp đôi") ||
+    name.includes("pa120") ||
+    name.includes("ak620") ||
+    name.includes("a620") ||
+    name.includes("assassin")
+  ) {
+    return {
+      type: "air-dual",
+      maxTdpW: 265,
+      radiatorMm: 0,
+      heightMm: 158,
+      coolingScore: 76,
+    };
+  }
+  return {
+    type: "air-single",
+    maxTdpW: 220,
+    radiatorMm: 0,
+    heightMm: 155,
+    coolingScore: 55,
+  };
+}
+
+export function inferCaseProfile(comp?: TrackedComponent): CaseProfile {
+  if (comp && CASE_PROFILES[comp.id]) return CASE_PROFILES[comp.id];
+  const name = `${comp?.name ?? ""} ${comp?.spec_note ?? ""}`.toLowerCase();
+  const isMatxOnly =
+    name.includes("ch370") ||
+    name.includes("aqua m") ||
+    (name.includes("micro-atx") && !name.includes("/ atx"));
+  const supports360 = name.includes("360");
+  return {
+    maxFormFactor: isMatxOnly ? "mATX" : "ATX",
+    maxRadiatorMm: supports360 ? 360 : 240,
+    maxGpuLengthMm: isMatxOnly ? 320 : 370,
+    maxCoolerHeightMm: 162,
+    airflowScore: 75,
+    includedFans: 3,
+  };
+}
+
+export function isCoolerAdequateForCpu(
+  cpu: CpuProfile,
+  cooler: CoolerProfile
+): boolean {
+  if (cpu.tdpW >= 150) {
+    return cooler.type !== "air-single" && cooler.maxTdpW >= 240;
+  }
+  if (cpu.tdpW >= 115) {
+    return cooler.type !== "air-single" && cooler.maxTdpW >= 220;
+  }
+  return cooler.maxTdpW >= cpu.tdpW;
+}
+
+export function isCaseCompatibleWithParts(
+  pcCase: CaseProfile,
+  mb: MbProfile,
+  gpu: GpuProfile,
+  cooler: CoolerProfile
+): { ok: boolean; reasons: string[] } {
+  const reasons: string[] = [];
+
+  if (mb.formFactor === "ATX" && pcCase.maxFormFactor !== "ATX") {
+    reasons.push(
+      `Mainboard chuẩn ATX lớn hơn kích thước tối đa (${pcCase.maxFormFactor}) của vỏ Case.`
+    );
+  }
+  if (cooler.radiatorMm > 0 && pcCase.maxRadiatorMm < cooler.radiatorMm) {
+    reasons.push(
+      `Tản nhiệt AIO ${cooler.radiatorMm}mm không vừa khung radiator tối đa ${pcCase.maxRadiatorMm}mm của vỏ Case.`
+    );
+  }
+  if (cooler.radiatorMm === 0 && pcCase.maxCoolerHeightMm < cooler.heightMm) {
+    reasons.push(
+      `Tản khí cao ${cooler.heightMm}mm vượt trần ${pcCase.maxCoolerHeightMm}mm của vỏ Case.`
+    );
+  }
+  if (pcCase.maxGpuLengthMm < gpu.lengthMm) {
+    reasons.push(
+      `VGA dài ~${gpu.lengthMm}mm vượt giới hạn ${pcCase.maxGpuLengthMm}mm của vỏ Case.`
+    );
+  }
+
+  return { ok: reasons.length === 0, reasons };
 }
 
 export function resolveSelection(
@@ -538,9 +866,11 @@ export function analyzeBuild(
   const ram = inferRamProfile(resolved.RAM);
   const ssd = inferSsdProfile(resolved.SSD);
   const psu = inferPsuProfile(resolved.PSU);
+  const cooler = inferCoolerProfile(resolved.Cooler);
+  const pcCase = inferCaseProfile(resolved.Case);
 
   // 1. Power & Compatibility checks
-  const platformOverheadW = 100;
+  const platformOverheadW = cooler.radiatorMm > 0 ? 115 : 100;
   const estimatedWatts = cpu.tdpW + gpu.tdpW + platformOverheadW;
   const rawRec = Math.ceil((estimatedWatts * 1.35) / 50) * 50;
   const recommendedPsuWatts = Math.max(550, rawRec);
@@ -598,6 +928,39 @@ export function analyzeBuild(
       level: "ok",
       title: `Nguồn ${psu.watts}W (${psu.efficiency}) dư tải an toàn`,
       detail: `Ước tính tiêu thụ ~${estimatedWatts}W, còn dư ${psu.watts - estimatedWatts}W headroom.`,
+    });
+  }
+
+  if (!isCoolerAdequateForCpu(cpu, cooler)) {
+    compatibility.push({
+      level: cooler.maxTdpW < cpu.tdpW ? "error" : "warning",
+      title: `Tản nhiệt hơi mỏng cho ${resolved.CPU?.name ?? "CPU"} (${cpu.tdpW}W TDP)`,
+      detail: `${resolved.Cooler?.name ?? "Tản nhiệt"} thuộc loại tháp đơn; với CPU hiệu năng cao (${cpu.tdpW}W TDP base, boost >180W) nên dùng tản khí tháp đôi hoặc tản nước AIO 240/360mm để tránh giảm xung nhiệt.`,
+    });
+  } else {
+    compatibility.push({
+      level: "ok",
+      title: `Tản nhiệt đủ giải nhiệt TDP ${cpu.tdpW}W+`,
+      detail: `${resolved.Cooler?.name ?? "Tản nhiệt"} (công suất tản tối đa ~${cooler.maxTdpW}W) giữ nhiệt độ ổn định khi full-load.`,
+    });
+  }
+
+  const caseCompat = isCaseCompatibleWithParts(pcCase, mb, gpu, cooler);
+  if (!caseCompat.ok) {
+    compatibility.push({
+      level: "error",
+      title: `Không vừa vỏ Case ${resolved.Case?.name ?? ""}`,
+      detail: caseCompat.reasons.join(" "),
+    });
+  } else {
+    compatibility.push({
+      level: "ok",
+      title: `Khớp kích thước vỏ Case (${pcCase.maxFormFactor} · Rad ${pcCase.maxRadiatorMm}mm)`,
+      detail: `Vỏ Case hỗ trợ Mainboard ${mb.formFactor}, VGA ~${gpu.lengthMm}mm/${pcCase.maxGpuLengthMm}mm và ${
+        cooler.radiatorMm > 0
+          ? `AIO ${cooler.radiatorMm}mm`
+          : `tản khí ${cooler.heightMm}mm`
+      }.`,
     });
   }
 
@@ -971,11 +1334,13 @@ export function compareSingleShopBuilds(
   for (const shopName of allShopNamesSet) {
     const partsRecord: Record<ComponentCategory, SingleShopPartQuote | null> = {
       CPU: null,
-      VGA: null,
       Mainboard: null,
       RAM: null,
+      VGA: null,
       SSD: null,
       PSU: null,
+      Cooler: null,
+      Case: null,
     };
 
     let availableCount = 0;
@@ -1080,7 +1445,7 @@ export function generateQuoteText(
   if (singleShop) {
     const lines: string[] = [
       `=== BÁO GIÁ BUILD TRỌN BỘ TẠI ${singleShop.shopName.toUpperCase()} (${snapshotDate}) - PCGiá.vn ===`,
-      `Chào shop ${singleShop.shopName}, mình muốn chốt báo giá & lắp ráp cấu hình PC sau:`,
+      `Chào shop ${singleShop.shopName}, mình muốn chốt báo giá & lắp ráp cấu hình PC đầy đủ 8 món sau:`,
       "",
     ];
 
@@ -1140,7 +1505,7 @@ export function generateQuoteText(
       `Local AI: ${analysis.localAi.vramGb}GB VRAM · ${analysis.localAi.bandwidthGbps} GB/s (${analysis.localAi.ecosystem})`
     );
     lines.push(
-      `Lưu ý: Giá chưa bao gồm Vỏ Case và Tản nhiệt CPU (nếu chọn CPU Tray).`
+      `Lưu ý: Đã bao gồm Tản nhiệt CPU & Vỏ Case (chưa gồm màn hình, chuột, bàn phím).`
     );
 
     return lines.join("\n");
@@ -1170,7 +1535,7 @@ export function generateQuoteText(
 
   lines.push("");
   lines.push(
-    `TỔNG CỘNG (6 linh kiện chính): ${vnd.format(analysis.totalPrice)} ₫`
+    `TỔNG CỘNG (8 linh kiện trọn bộ): ${vnd.format(analysis.totalPrice)} ₫`
   );
   lines.push(
     `Công suất ước tính: ~${analysis.estimatedWatts}W | Nguồn đang chọn: ${analysis.selectedPsuWatts}W`
@@ -1185,7 +1550,7 @@ export function generateQuoteText(
     `Local AI: ${analysis.localAi.vramGb}GB VRAM · ${analysis.localAi.bandwidthGbps} GB/s (${analysis.localAi.ecosystem})`
   );
   lines.push(
-    `Lưu ý: Giá chưa bao gồm Vỏ Case và Tản nhiệt CPU (nếu chọn CPU Tray).`
+    `Lưu ý: Đã bao gồm Tản nhiệt CPU & Vỏ Case (chưa gồm màn hình, chuột, bàn phím).`
   );
 
   return lines.join("\n");
