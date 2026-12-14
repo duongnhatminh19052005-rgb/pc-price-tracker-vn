@@ -327,6 +327,62 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     requiresGold750Psu: true,
     requiresDualTowerOrAio: true,
   },
+  "cpu-core-ultra-7-270k-plus": {
+    socket: "LGA1851",
+    cores: 24,
+    threads: 24,
+    tdpW: 125,
+    gamingIndex: 92,
+    multiCoreIndex: 97,
+    supportsDdr4: false,
+    supportsDdr5: true,
+    vrmTierRequired: "mid",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
+  },
+  "cpu-core-ultra-5-250k-plus": {
+    socket: "LGA1851",
+    cores: 18,
+    threads: 18,
+    tdpW: 125,
+    gamingIndex: 88,
+    multiCoreIndex: 86,
+    supportsDdr4: false,
+    supportsDdr5: true,
+    vrmTierRequired: "mid",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
+  },
+  "cpu-ryzen-9-9950x3d": {
+    socket: "AM5",
+    cores: 16,
+    threads: 32,
+    tdpW: 170,
+    gamingIndex: 100,
+    multiCoreIndex: 100,
+    supportsDdr4: false,
+    supportsDdr5: true,
+    vrmTierRequired: "high",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
+  },
+  "cpu-ryzen-9-9900x3d": {
+    socket: "AM5",
+    cores: 12,
+    threads: 24,
+    tdpW: 120,
+    gamingIndex: 98,
+    multiCoreIndex: 92,
+    supportsDdr4: false,
+    supportsDdr5: true,
+    vrmTierRequired: "high",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
+  },
   "cpu-core-ultra-9-285k": {
     socket: "LGA1851",
     cores: 24,
@@ -887,6 +943,45 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     upscaler: "FSR 4 Upscaling",
     aiEcosystem: "ROCm / Vulkan llama.cpp (16GB)",
   },
+  "vga-rtx-5050-8gb": {
+    vendor: "NVIDIA",
+    vramGb: 8,
+    bandwidthGbps: 320,
+    tdpW: 130,
+    lengthMm: 230,
+    gamingScore: 52,
+    blenderOptixScore: 3300,
+    hasRtCores: true,
+    minPsuWatts: 550,
+    upscaler: "DLSS 4 Multi Frame Gen",
+    aiEcosystem: "CUDA Blackwell (8GB)",
+  },
+  "vga-rx-9060-xt-8gb": {
+    vendor: "AMD",
+    vramGb: 8,
+    bandwidthGbps: 288,
+    tdpW: 150,
+    lengthMm: 250,
+    gamingScore: 66,
+    blenderOptixScore: 1700,
+    hasRtCores: true,
+    minPsuWatts: 550,
+    upscaler: "FSR 4 Upscaling",
+    aiEcosystem: "ROCm / Vulkan llama.cpp (8GB)",
+  },
+  "vga-rx-9060-xt-16gb": {
+    vendor: "AMD",
+    vramGb: 16,
+    bandwidthGbps: 320,
+    tdpW: 160,
+    lengthMm: 260,
+    gamingScore: 70,
+    blenderOptixScore: 1800,
+    hasRtCores: true,
+    minPsuWatts: 650,
+    upscaler: "FSR 4 Upscaling",
+    aiEcosystem: "ROCm / Vulkan llama.cpp (16GB)",
+  },
   "vga-rx-9070-xt-16gb": {
     vendor: "AMD",
     vramGb: 16,
@@ -1320,7 +1415,9 @@ export function inferCpuProfile(comp?: TrackedComponent): CpuProfile {
     name.includes("ultra") ||
     name.includes("245k") ||
     name.includes("265k") ||
-    name.includes("285k");
+    name.includes("285k") ||
+    name.includes("270k") ||
+    name.includes("250k");
   const isAm4 =
     name.includes("5500") ||
     name.includes("5600") ||
@@ -1335,6 +1432,8 @@ export function inferCpuProfile(comp?: TrackedComponent): CpuProfile {
       name.includes("7800") ||
       name.includes("9700") ||
       name.includes("9800") ||
+      name.includes("9900") ||
+      name.includes("9600") ||
       name.includes("7950") ||
       name.includes("9950") ||
       name.includes("am5"));
@@ -1351,12 +1450,15 @@ export function inferCpuProfile(comp?: TrackedComponent): CpuProfile {
     name.includes("14700k") ||
     name.includes("285k") ||
     name.includes("7950") ||
-    name.includes("9950");
+    name.includes("9950") ||
+    name.includes("9900x");
   const isMidVrm =
     isHighVrm ||
     name.includes("14600") ||
     name.includes("245k") ||
     name.includes("265k") ||
+    name.includes("270k") ||
+    name.includes("250k") ||
     name.includes("5700") ||
     name.includes("7700") ||
     name.includes("7800") ||
@@ -1381,7 +1483,7 @@ export function inferCpuProfile(comp?: TrackedComponent): CpuProfile {
     name.includes("ultra") ||
     name.includes("x3d");
 
-  return {
+  const profile: CpuProfile = {
     socket,
     cores: name.includes("9950") || name.includes("7950")
       ? 16
@@ -1406,7 +1508,7 @@ export function inferCpuProfile(comp?: TrackedComponent): CpuProfile {
               ? 8
               : 16,
     tdpW,
-    gamingIndex: isAm4 ? 62 : 75,
+    gamingIndex: isAm4 ? 62 : name.includes("x3d") ? 96 : name.includes("ultra") ? 85 : 75,
     multiCoreIndex: isAm4 ? 54 : 70,
     supportsDdr4: socket === "AM4" || socket === "LGA1700",
     supportsDdr5: socket !== "AM4",
@@ -1415,14 +1517,27 @@ export function inferCpuProfile(comp?: TrackedComponent): CpuProfile {
     requiresGold750Psu,
     requiresDualTowerOrAio: requiresGold750Psu || tdpW >= 105,
   };
+  // Auto-Discovery: suy luận số nhân/luồng từ spec_note ("24 nhân / 24 luồng")
+  const note = (comp?.spec_note ?? "").toLowerCase();
+  const coreMatch = note.match(/(\d+)\s*nhân/);
+  const threadMatch = note.match(/(\d+)\s*luồng/);
+  if (coreMatch) profile.cores = Number(coreMatch[1]);
+  if (threadMatch) profile.threads = Number(threadMatch[1]);
+  else if (coreMatch && socket !== "LGA1851") profile.threads = profile.cores * 2;
+  else if (coreMatch) profile.threads = profile.cores;
+  return profile;
 }
 
 export function inferGpuProfile(comp?: TrackedComponent): GpuProfile {
   if (comp && GPU_PROFILES[comp.id]) return GPU_PROFILES[comp.id];
-  const name = (comp?.name ?? "").toLowerCase();
+  const name = `${comp?.name ?? ""} ${comp?.spec_note ?? ""}`.toLowerCase();
   const isAmd = name.includes("rx ") || name.includes("radeon");
   const isGtx = name.includes("gtx");
-  const vramGb = name.includes("32gb")
+  const vramGb = name.includes("5090")
+    ? 32
+    : name.includes("5080") || name.includes("9070")
+      ? 16
+      : name.includes("32gb")
     ? 32
     : name.includes("16gb")
       ? 16

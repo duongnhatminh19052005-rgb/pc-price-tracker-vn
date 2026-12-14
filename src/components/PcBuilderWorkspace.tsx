@@ -21,6 +21,7 @@ import {
   Zap,
 } from "lucide-react";
 import { SingleShopComparisonCard } from "./SingleShopComparisonCard";
+import { PcAdvisorChat } from "./PcAdvisorChat";
 import { SmartAutoBuildPanel } from "./SmartAutoBuildPanel";
 import {
   CLOUDFLARE_PROTECTED_SHOPS,
@@ -230,6 +231,8 @@ export function PcBuilderWorkspace({
 
   return (
     <div className="space-y-8">
+      <PcAdvisorChat onApplyBuild={handleApplyAutoBuild} />
+
       {/* 0. Smart Budget & Priority Auto-Build */}
       <SmartAutoBuildPanel
         components={components}

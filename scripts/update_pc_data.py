@@ -1547,6 +1547,168 @@ def scrape_shop_for_watchlist(
     return shop_name, matched_by_item, ok, first_error
 
 
+# ---------------------------------------------------------------------------
+# Auto-Discovery: tự phát hiện CPU/VGA/Mainboard thế hệ mới trên các shop
+# ---------------------------------------------------------------------------
+DISCOVERY_QUERIES: dict[str, list[str]] = {
+    "CPU": ["core ultra 200", "core ultra plus", "ryzen 9000", "ryzen 9000x3d"],
+    "VGA": ["rtx 50", "rtx 5090", "rx 9070", "rx 9060"],
+    "Mainboard": ["z890", "b860", "x870", "b850"],
+}
+DISCOVERY_MIN_SHOPS = 2
+DISCOVERY_MAX_SPREAD = 1.5
+DISCOVERY_PRICE_BOUNDS = {
+    "CPU": (2_000_000, 40_000_000),
+    "VGA": (3_000_000, 90_000_000),
+    "Mainboard": (1_500_000, 30_000_000),
+}
+DISCOVERY_REJECT_RE = re.compile(
+    r"laptop|notebook|\bcũ\b|\b2nd\b|used|like ?new|secondhand|"
+    r"\bpc\b|combo|bundle|tản|water ?block|backplate|bracket|giá đỡ|"
+    r"\bcáp\b|\bfan\b|ốp|sleeve|\bkit\b|mô hình|tem |decal|thùng máy"
+)
+
+
+def classify_new_part(title: str) -> dict[str, Any] | None:
+    """Return a watchlist item template for a new-gen CPU/VGA/Mainboard title."""
+    t = unicodedata.normalize("NFC", title).lower()
+    if DISCOVERY_REJECT_RE.search(t):
+        return None
+
+    m = re.search(r"core\s*ultra\s*([3579])\s*(2\d{2}[a-z]{0,2})(\s+plus)?", t)
+    if m:
+        tier, model, plus = m.group(1), m.group(2), bool(m.group(3))
+        suffix = " Plus" if plus else ""
+        must_inc = ["ultra", model] + (["plus"] if plus else [])
+        return {
+            "id": f"cpu-core-ultra-{tier}-{model}{'-plus' if plus else ''}",
+            "name": f"Intel Core Ultra {tier} {model.upper()}{suffix}",
+            "category": "CPU",
+            "spec_note": "LGA 1851 · DDR5 · Intel Core Ultra (Auto-Discovery)",
+            "query": f"ultra {tier} {model}{' plus' if plus else ''}",
+            "must_include": must_inc,
+            "must_exclude": [] if plus else ["plus"],
+        }
+    m = re.search(r"ryzen\s*([3579])\s*(9\d{3}(?:x3d|x|f|g|xt)?)\b", t)
+    if m:
+        tier, model = m.group(1), m.group(2)
+        return {
+            "id": f"cpu-ryzen-{tier}-{model}",
+            "name": f"AMD Ryzen {tier} {model.upper()}",
+            "category": "CPU",
+            "spec_note": "Socket AM5 · DDR5 · Zen 5 (Auto-Discovery)",
+            "query": f"ryzen {tier} {model}",
+            "must_include": ["ryzen", model],
+            "must_exclude": [],
+        }
+    m = re.search(r"rtx\s*(50[5-9]0)\s*(ti|super)?", t)
+    if m:
+        model, suf = m.group(1), m.group(2) or ""
+        vm = re.search(r"(\d{1,2})\s*gb", t)
+        vram = int(vm.group(1)) if vm else 0
+        if vram < 6 or vram > 48:
+            return None
+        sfx_id = f"-{suf}" if suf else ""
+        return {
+            "id": f"vga-rtx-{model}{sfx_id}-{vram}gb",
+            "name": f"NVIDIA GeForce RTX {model}{' ' + suf.capitalize() if suf else ''} {vram}GB",
+            "category": "VGA",
+            "spec_note": f"{vram}GB · Blackwell · DLSS 4 (Auto-Discovery)",
+            "query": f"rtx {model}{' ' + suf if suf else ''} {vram}gb",
+            "must_include": [model, f"{vram}gb"] + ([suf] if suf else []),
+            "must_exclude": [x for x in ("ti", "super") if x != suf] if not suf else [x for x in ("ti", "super") if x != suf],
+        }
+    m = re.search(r"rx\s*(9[0-9]{2}0)\s*(xt|gre)?", t)
+    if m:
+        model, suf = m.group(1), m.group(2) or ""
+        vm = re.search(r"(\d{1,2})\s*gb", t)
+        vram = int(vm.group(1)) if vm else 0
+        if vram < 6 or vram > 48:
+            return None
+        sfx_id = f"-{suf}" if suf else ""
+        return {
+            "id": f"vga-rx-{model}{sfx_id}-{vram}gb",
+            "name": f"AMD Radeon RX {model}{' ' + suf.upper() if suf else ''} {vram}GB",
+            "category": "VGA",
+            "spec_note": f"{vram}GB · RDNA 4 · FSR 4 (Auto-Discovery)",
+            "query": f"rx {model}{' ' + suf if suf else ''} {vram}gb",
+            "must_include": [model, f"{vram}gb"] + ([suf] if suf else []),
+            "must_exclude": [x for x in ("xt", "gre") if x != suf],
+        }
+    m = re.search(r"\b(z890|b860|h810|x870e|x870|b850|b840)(?:m|i)?\b", t)
+    if m and re.search(r"mainboard|bo mạch chủ|main\b", t):
+        chip = m.group(1)
+        return {
+            "id": f"mb-discovered-{chip}",
+            "name": f"Mainboard chipset {chip.upper()} (giá rẻ nhất)",
+            "category": "Mainboard",
+            "spec_note": f"Chipset {chip.upper()} · Auto-Discovery",
+            "query": chip,
+            "must_include": [chip],
+            "must_exclude": [],
+        }
+    return None
+
+
+def discover_new_components(
+    watchlist: list[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """Scan new-product listings of all shops; return new watchlist items
+    listed with real prices by >= DISCOVERY_MIN_SHOPS distinct shops."""
+    jobs = [
+        (shop, fn, cat, q)
+        for shop, fn in SHOPS
+        for cat, qs in DISCOVERY_QUERIES.items()
+        for q in qs
+    ]
+
+    def run(job):
+        shop, fn, cat, q = job
+        try:
+            return cat, fn(q)
+        except Exception:
+            return cat, []
+
+    found: dict[str, dict[str, Any]] = {}
+    offers_by_key: dict[str, dict[str, dict[str, Any]]] = {}
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        for cat, cands in pool.map(run, jobs):
+            for cand in cands:
+                tpl = classify_new_part(cand["product_name"])
+                if not tpl or tpl["category"] != cat:
+                    continue
+                lo, hi = DISCOVERY_PRICE_BOUNDS[cat]
+                if not lo <= cand["price"] <= hi:
+                    continue
+                probe = {**tpl, "min_price_vnd": lo, "max_price_vnd": hi}
+                if not is_valid_candidate(cand, probe):
+                    continue
+                # Skip anything already tracked in the watchlist
+                if any(is_valid_candidate(cand, w) for w in watchlist):
+                    continue
+                found[tpl["id"]] = tpl
+                shop_map = offers_by_key.setdefault(tpl["id"], {})
+                cur = shop_map.get(cand["shop"])
+                if cur is None or cand["price"] < cur["price"]:
+                    shop_map[cand["shop"]] = cand
+
+    known_ids = {w["id"] for w in watchlist}
+    new_items: list[dict[str, Any]] = []
+    for key, tpl in found.items():
+        if key in known_ids:
+            continue
+        prices = sorted(c["price"] for c in offers_by_key[key].values())
+        if len(prices) < DISCOVERY_MIN_SHOPS:
+            continue
+        if prices[-1] / prices[0] > DISCOVERY_MAX_SPREAD:
+            continue
+        median = prices[len(prices) // 2]
+        tpl["min_price_vnd"] = int(median * 0.6 // 100_000 * 100_000)
+        tpl["max_price_vnd"] = int(median * 1.6 // 100_000 * 100_000)
+        new_items.append(tpl)
+    return new_items
+
+
 def main() -> None:
     if not WATCHLIST_PATH.exists():
         raise FileNotFoundError(f"Watchlist not found at {WATCHLIST_PATH}")
@@ -1554,6 +1716,23 @@ def main() -> None:
     watchlist: list[dict[str, Any]] = json.loads(
         WATCHLIST_PATH.read_text(encoding="utf-8")
     )
+
+    # 0. Auto-Discovery: tự thêm linh kiện thế hệ mới có >= 2 shop niêm yết
+    try:
+        discovered = discover_new_components(watchlist)
+    except Exception as exc:  # never break the daily run
+        print(f"Auto-Discovery failed: {exc}")
+        discovered = []
+    if discovered:
+        watchlist.extend(discovered)
+        WATCHLIST_PATH.write_text(
+            json.dumps(watchlist, ensure_ascii=False, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        print(
+            "Auto-Discovery added: "
+            + ", ".join(d["name"] for d in discovered)
+        )
 
     now_vn = datetime.now(VN_TZ)
     today_str = now_vn.strftime("%Y-%m-%d")
