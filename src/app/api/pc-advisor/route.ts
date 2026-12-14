@@ -17,7 +17,99 @@ import type { ComponentCategory, TrackedComponent } from "@/lib/types";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MODELS = ["gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const MODELS = [
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+  "gemini-flash-latest",
+  "gemma-3-27b-it",
+];
+
+interface GeminiCall {
+  ok: boolean;
+  status: number;
+  text?: string;
+  message: string;
+}
+
+/** Gọi 1 model Gemini/Gemma, trả về cả lý do lỗi chi tiết từ Google. */
+async function geminiRequest(
+  key: string,
+  model: string,
+  opts: {
+    system?: string;
+    contents: { role: string; parts: { text: string }[] }[];
+    json?: boolean;
+    maxOutputTokens?: number;
+    timeoutMs: number;
+  }
+): Promise<GeminiCall> {
+  const isGemma = model.startsWith("gemma");
+  let contents = opts.contents;
+  const generationConfig: Record<string, unknown> = { temperature: 0.4 };
+  if (opts.maxOutputTokens) generationConfig.maxOutputTokens = opts.maxOutputTokens;
+  const body: Record<string, unknown> = { contents, generationConfig };
+  if (opts.system) {
+    if (isGemma) {
+      // Gemma không hỗ trợ systemInstruction: gộp vào đầu tin nhắn user đầu tiên
+      contents = contents.map((c, i) =>
+        i === 0
+          ? { ...c, parts: [{ text: `${opts.system}\n\n---\nYÊU CẦU NGƯỜI DÙNG:\n${c.parts[0].text}` }] }
+          : c
+      );
+      body.contents = contents;
+    } else {
+      body.systemInstruction = { parts: [{ text: opts.system }] };
+    }
+  }
+  if (opts.json && !isGemma) generationConfig.responseMimeType = "application/json";
+  try {
+    const r = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(opts.timeoutMs),
+      }
+    );
+    const j = await r.json().catch(() => null);
+    if (!r.ok) {
+      return {
+        ok: false,
+        status: r.status,
+        message: String(j?.error?.message ?? `HTTP ${r.status}`),
+      };
+    }
+    const parts = j?.candidates?.[0]?.content?.parts;
+    const text = Array.isArray(parts)
+      ? parts.map((p: { text?: string }) => p.text ?? "").join("")
+      : "";
+    return { ok: true, status: r.status, text, message: "OK" };
+  } catch (e) {
+    return { ok: false, status: 0, message: e instanceof Error ? e.message : "Lỗi mạng" };
+  }
+}
+
+function diagnose(failures: { model: string; call: GeminiCall }[]): string {
+  const msgs = failures.map((f) => f.call.message.toLowerCase());
+  const detail = failures
+    .map((f) => `${f.model}: [${f.call.status}] ${f.call.message}`.slice(0, 220))
+    .join(" | ");
+  if (failures.every((f) => f.call.status === 400 || f.call.status === 403) &&
+      msgs.some((m) => m.includes("api key") || m.includes("api_key_invalid"))) {
+    return `Key không hợp lệ (Google từ chối key). Hãy copy lại key từ AI Studio, không thừa ký tự. Chi tiết: ${detail}`;
+  }
+  if (failures.some((f) => f.call.status === 429 && /limit:\s*0|quota/i.test(f.call.message))) {
+    return `Key đúng nhưng Google đang đặt Free Tier quota = 0 hoặc đã hết quota cho project này — cần bật Billing hoặc đổi tài khoản Gmail / tạo project mới. Chi tiết: ${detail}`;
+  }
+  if (failures.every((f) => f.call.status === 404)) {
+    return `Các model đều không khả dụng cho key này. Chi tiết: ${detail}`;
+  }
+  if (failures.some((f) => f.call.status === 403)) {
+    return `Key bị từ chối quyền truy cập (403) — kiểm tra Generative Language API đã bật và key không bị giới hạn. Chi tiết: ${detail}`;
+  }
+  return `Không kết nối được tới Gemini. Chi tiết: ${detail}`;
+}
 
 function extractBudget(text: string): number | null {
   const lower = text.toLowerCase();
@@ -130,28 +222,15 @@ async function callGemini(
     role: m.role === "assistant" ? "model" : "user",
     parts: [{ text: m.content.slice(0, 2000) }],
   }));
+  const system = buildPrompt(components);
   for (const model of MODELS) {
-    try {
-      const r = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: buildPrompt(components) }] },
-            contents,
-            generationConfig: { responseMimeType: "application/json", temperature: 0.4 },
-          }),
-          signal: AbortSignal.timeout(45_000),
-        }
-      );
-      if (!r.ok) continue;
-      const j = await r.json();
-      const raw = j?.candidates?.[0]?.content?.parts?.[0]?.text;
-      if (typeof raw === "string") return { raw, model };
-    } catch {
-      continue;
-    }
+    const r = await geminiRequest(apiKey, model, {
+      system,
+      contents,
+      json: true,
+      timeoutMs: 45_000,
+    });
+    if (r.ok && r.text) return { raw: r.text, model };
   }
   return null;
 }
@@ -162,7 +241,10 @@ function parseGemini(
   components: TrackedComponent[]
 ): AdvisorResponse | null {
   try {
-    const data = JSON.parse(raw.replace(/^```json\s*|```$/g, ""));
+    const start = raw.indexOf("{");
+    const end = raw.lastIndexOf("}");
+    if (start < 0 || end <= start) return null;
+    const data = JSON.parse(raw.slice(start, end + 1));
     const ids: unknown = data.selected_part_ids;
     if (!Array.isArray(ids) || ids.length !== 8) return null;
     const byId = new Map(components.map((c) => [c.id, c]));
@@ -220,29 +302,22 @@ export async function POST(req: Request) {
       if (!key) {
         return NextResponse.json({ ok: false, error: "Chưa có API key nào." });
       }
+      const failures: { model: string; call: GeminiCall }[] = [];
       for (const model of MODELS) {
-        try {
-          const r = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json", "x-goog-api-key": key },
-              body: JSON.stringify({
-                contents: [{ role: "user", parts: [{ text: "ping" }] }],
-                generationConfig: { maxOutputTokens: 8 },
-              }),
-              signal: AbortSignal.timeout(20_000),
-            }
-          );
-          if (r.ok) return NextResponse.json({ ok: true, model });
-        } catch {
-          /* thử model kế tiếp */
+        const call = await geminiRequest(key, model, {
+          contents: [{ role: "user", parts: [{ text: "ping" }] }],
+          maxOutputTokens: 16,
+          timeoutMs: 20_000,
+        });
+        if (call.ok) {
+          const note = failures.length
+            ? `Model ${failures.map((f) => f.model).join(", ")} không khả dụng, đã kết nối thành công qua model ${model}.`
+            : undefined;
+          return NextResponse.json({ ok: true, model, note });
         }
+        failures.push({ model, call });
       }
-      return NextResponse.json({
-        ok: false,
-        error: "Key không hợp lệ hoặc đã hết quota Free Tier.",
-      });
+      return NextResponse.json({ ok: false, error: diagnose(failures) });
     }
     messages = (Array.isArray(body.messages) ? body.messages : [])
       .filter(

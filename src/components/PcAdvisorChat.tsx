@@ -66,7 +66,7 @@ export function PcAdvisorChat({ onApplyBuild }: Props) {
       });
       const j = await res.json();
       setKeyStatus(
-        j.ok ? `Kết nối OK (${j.model})` : (j.error ?? "Không kết nối được.")
+        j.ok ? `Kết nối OK (${j.model})${j.note ? ` — ${j.note}` : ""}` : (j.error ?? "Không kết nối được.")
       );
     } catch {
       setKeyStatus("Lỗi mạng.");
