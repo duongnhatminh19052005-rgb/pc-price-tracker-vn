@@ -1,6 +1,6 @@
 {
   "date": "2026-12-14",
-  "updated_at": "2026-12-14T00:38:52+07:00",
+  "updated_at": "2026-12-14T18:56:02+07:00",
   "timezone": "Asia/Ho_Chi_Minh",
   "summary": {
     "total_components": 47,
@@ -27,7 +27,7 @@
     {
       "name": "Tin Học Ngôi Sao",
       "ok": true,
-      "matched_items": 26,
+      "matched_items": 27,
       "error": null
     },
     {
@@ -63,7 +63,7 @@
     {
       "name": "TNC Store",
       "ok": true,
-      "matched_items": 34,
+      "matched_items": 35,
       "error": null
     },
     {
@@ -83,7 +83,7 @@
     {
       "name": "TechPowerUp",
       "ok": true,
-      "count": 143,
+      "count": 135,
       "error": null
     }
   ],
@@ -185,7 +185,7 @@
         {
           "shop": "Tin Học Ngôi Sao",
           "product_name": "CPU Intel Core i5 14600KF Tray | LGA 1700, 14 nhân/20 luồng, Max 5.3 GHz",
-          "price": 4790000,
+          "price": 4890000,
           "url": "https://tinhocngoisao.com/products/cpu-intel-core-i5-14600kf-tr"
         },
         {
@@ -272,7 +272,7 @@
         {
           "shop": "Tin Học Ngôi Sao",
           "product_name": "CPU AMD Ryzen 7 7800X3D Tray -",
-          "price": 7790000,
+          "price": 7690000,
           "url": "https://tinhocngoisao.com/products/cpu-amd-ryzen-7-7800x3d-tray-new"
         },
         {
@@ -301,9 +301,9 @@
         },
         {
           "shop": "GearVN",
-          "product_name": "Bộ vi xử lý AMD Ryzen 7 7800X3D / 4.2GHz Boost 5.0GHz / 8 nhân 16 luồng / 104MB / AM5 (Tray)",
-          "price": 9990000,
-          "url": "https://gearvn.com/products/bo-vi-xu-ly-amd-ryzen-7-7800x3d-4-2ghz-boost-5-0ghz-8-nhan-16-luong-104mb-am5-tray"
+          "product_name": "Bộ vi xử lý AMD Ryzen 7 7800X3D / 4.2GHz Boost 5.0GHz / 8 nhân 16 luồng / 104MB / AM5",
+          "price": 11990000,
+          "url": "https://gearvn.com/products/amd-ryzen-7-7800x3d"
         }
       ]
     },
@@ -549,12 +549,6 @@
           "url": "https://titekvn.com/products/card-man-hinh-asus-prime-rtx-5070-white-oc-edition-12gb-gddr7-prime-rtx5070-o12g-white"
         },
         {
-          "shop": "KCCShop",
-          "product_name": "VGA Palit GeForce RTX 5070 White OC GDDR7 (NE75070U19K9-GB2050W)",
-          "price": 25010000,
-          "url": "https://kccshop.vn/vga-palit-geforce-rtx-5070-white-oc-gddr7/"
-        },
-        {
           "shop": "TNC Store",
           "product_name": "Card Màn Hình Gigabyte GeForce RTX 5070 EAGLE OC SFF 12G (GV-N5070EAGLE OC-12GD)",
           "price": 25369000,
@@ -577,6 +571,12 @@
           "product_name": "VGA MSI GeForce RTX 5070 VENTUS 2X OC 12GB GDDR7",
           "price": 26390000,
           "url": "https://memoryzone.com.vn/vga-msi-geforce-rtx-5070-ventus-2x-oc-12gb-gddr7"
+        },
+        {
+          "shop": "KCCShop",
+          "product_name": "VGA ASUS Dual GeForce RTX 5070 12GB GDDR7 OC Edition (DUAL-RTX5070-O12G)",
+          "price": 27290000,
+          "url": "https://kccshop.vn/vga-asus-dual-geforce-rtx-5070-12gb-gddr7-oc-edition-dual-rtx5070-o12g/"
         },
         {
           "shop": "GearVN",
@@ -630,16 +630,22 @@
           "url": "https://www.tncstore.vn/products/card-man-hinh-colorful-igame-rtx-5070-ti-advanced-oc-16gb"
         },
         {
-          "shop": "KCCShop",
-          "product_name": "Card màn hình ZOTAC GAMING GeForce RTX 5070 Ti SOLID CORE OC (ZT-B50710J2-10P)",
-          "price": 38190000,
-          "url": "https://kccshop.vn/card-man-hinh-zotac-gaming-geforce-rtx-5070-ti-solid-core-oc-zt-b50710j2-10p/"
-        },
-        {
           "shop": "GearVN",
           "product_name": "Card màn hình MSI GeForce RTX 5070 Ti 16GB Shadow 3X OC",
           "price": 39190000,
           "url": "https://gearvn.com/products/card-man-hinh-msi-geforce-rtx-5070-ti-16gb-shadow-3x-oc"
+        },
+        {
+          "shop": "KCCShop",
+          "product_name": "VGA Colorful GeForce RTX 5070 Ti NB EX 16GB-V (VGA Colorful GeForce RTX 5070 Ti Battle AX 16GB-V)",
+          "price": 39990000,
+          "url": "https://kccshop.vn/vga-colorful-geforce-rtx-5070-ti-nb-ex-16gb-v/"
+        },
+        {
+          "shop": "Tin Học Ngôi Sao",
+          "product_name": "Card màn hình ZOTAC GAMING GeForce RTX 5070 Ti SOLID CORE OC | 16GB GDDR7, 8960 CUDA, 750W",
+          "price": 40390000,
+          "url": "https://tinhocngoisao.com/products/card-man-hinh-zotac-gaming-geforce-rtx-5070-ti-solid-oc-gddr7-16gb-gddr7-8960-cuda-750w"
         },
         {
           "shop": "MemoryZone",
@@ -677,14 +683,14 @@
       "price_diff": 0,
       "price_diff_percent": 0.0,
       "cheapest_shop": "MemoryZone",
-      "cheapest_product_name": "VGA Gigabyte Radeon RX 9070 XT GAMING OC 16GB GDDR6",
-      "cheapest_url": "https://memoryzone.com.vn/vga-gigabyte-radeon-rx-9070-xt-gaming-oc-16gb-gddr6",
+      "cheapest_product_name": "VGA ASUS PRIME Radeon RX 9070 XT OC Edition 16GB GDDR6",
+      "cheapest_url": "https://memoryzone.com.vn/vga-asus-prime-radeon-rx-9070-xt-oc-edition-16gb-gddr6",
       "offers": [
         {
           "shop": "MemoryZone",
-          "product_name": "VGA Gigabyte Radeon RX 9070 XT GAMING OC 16GB GDDR6",
+          "product_name": "VGA ASUS PRIME Radeon RX 9070 XT OC Edition 16GB GDDR6",
           "price": 25500000,
-          "url": "https://memoryzone.com.vn/vga-gigabyte-radeon-rx-9070-xt-gaming-oc-16gb-gddr6"
+          "url": "https://memoryzone.com.vn/vga-asus-prime-radeon-rx-9070-xt-oc-edition-16gb-gddr6"
         },
         {
           "shop": "Tin Học Ngôi Sao",
@@ -754,6 +760,12 @@
           "product_name": "Mainboard Gigabyte B650M D2HP DDR5",
           "price": 2849000,
           "url": "https://www.anphatpc.com.vn/mainboard-gigabyte-b650m-d2hp-ddr5.html"
+        },
+        {
+          "shop": "Tin Học Ngôi Sao",
+          "product_name": "Mainboard Colorful Battle-AX B650M Plus V15 Wifi DDR5 | AM5, mATX, 4 khe RAM",
+          "price": 2950000,
+          "url": "https://tinhocngoisao.com/products/mainboard-colorful-battle-ax-b650m-plus-wifi-v15"
         },
         {
           "shop": "TITEK",
@@ -1000,9 +1012,9 @@
         },
         {
           "shop": "Phong Vũ",
-          "product_name": "RAM PC ADATA XPG D50 RGB 16GB (1x16GB) DDR4 3200MHz Grey",
-          "price": 2390000,
-          "url": "https://phongvu.vn/ram-pc-adata-xpg-d50-rgb-16gb-ddr4-3200mhz-grey--s230202050"
+          "product_name": "RAM PC Patriot Signature Premium 16GB (1 x 16GB) DDR4 3200MHz",
+          "price": 2690000,
+          "url": "https://phongvu.vn/ram-pc-patriot-signature-premium-16gb-ddr4-3200mhz--s251111506"
         },
         {
           "shop": "TNC Store",
@@ -1285,6 +1297,12 @@
           "product_name": "Nguồn Thermaltake Toughpower GT 850W Snow ATX 3.1 (80 Plus Gold/ Full Modular) - Thanh lý",
           "price": 1990000,
           "url": "https://hoanghapc.vn/nguon-thermaltake-toughpower-gt-850w-snow-thanh-ly"
+        },
+        {
+          "shop": "TNC Store",
+          "product_name": "Nguồn Gigabyte P850GM 850W - 80 Plus Gold",
+          "price": 2169000,
+          "url": "https://www.tncstore.vn/products/nguon-gigabyte-p850gm-80-plus-gold"
         },
         {
           "shop": "Phong Vũ",
@@ -2116,7 +2134,7 @@
         },
         {
           "shop": "An Phát PC",
-          "product_name": "Tản Nhiệt Khí Deepcool AK620 DIGITAL SE",
+          "product_name": "Tản Nhiệt Khí Deepcool AK620 DIGITAL SE (LGA1851/1700/1200 AMD AM5/AM4)",
           "price": 1359000,
           "url": "https://www.anphatpc.com.vn/tan-nhiet-khi-deepcool-ak620-digital-se.html"
         },
@@ -2325,12 +2343,6 @@
           "url": "https://memoryzone.com.vn/tan-nhiet-nuoc-aio-corsair-nautilus-360-argb-white-cw-9060095-ww"
         },
         {
-          "shop": "Tin Học Ngôi Sao",
-          "product_name": "Tản nhiệt nước Corsair Nautilus 360 RS White | ARGB, Trắng",
-          "price": 2199000,
-          "url": "https://tinhocngoisao.com/products/tan-nhiet-nuoc-corsair-nautilus-360-rs-argb-trang"
-        },
-        {
           "shop": "GearVN",
           "product_name": "Tản nhiệt AIO Corsair NAUTILUS 360 ARGB White",
           "price": 2490000,
@@ -2344,9 +2356,9 @@
         },
         {
           "shop": "Phong Vũ",
-          "product_name": "Tản nhiệt nước Corsair NAUTILUS 360 ARGB (Trắng)",
+          "product_name": "Tản nhiệt nước Corsair NAUTILUS 360 ARGB ARGB (Đen)",
           "price": 2490000,
-          "url": "https://phongvu.vn/tan-nhiet-nuoc-corsair-nautilus-360-argb-white-cw-9060095-ww--s241201698"
+          "url": "https://phongvu.vn/tan-nhiet-nuoc-corsair-nautilus-360-argb-cw-9060093-ww--s241201705"
         },
         {
           "shop": "An Phát PC",
@@ -2728,84 +2740,48 @@
   ],
   "news": [
     {
-      "id": "f288584ae26c",
-      "title": "Alienware teases ultra-slim Intel Nova Lake gaming laptop ahead of CES 2027",
-      "summary": "Alienware's 17mm gaming laptop series could debut at CES 2027 Alienware has released a teaser for its upcoming thin-and-light gaming laptop at The Game Awards 2026. The company confirms that...",
+      "id": "84cbd5ad30a2",
+      "title": "ZOTAC is giving away a GeForce RTX 5080 20th Anniversary Edition for Christmas",
+      "summary": "ZOTAC holiday giveaway features 15 prizes ZOTAC has launched a Christmas giveaway featuring its GeForce RTX 5080 SOLID CORE OC 20th Anniversary Edition graphics card as the grand prize. The...",
       "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/alienware-teases-ultra-slim-intel-nova-lake-gaming-laptop-ahead-of-ces-2027",
-      "published_at": "2026-12-13T16:49:17+00:00",
+      "url": "https://videocardz.com/newz/zotac-is-giving-away-a-geforce-rtx-5080-20th-anniversary-edition-for-christmas",
+      "published_at": "2026-12-14T11:39:21+00:00",
       "within_24h": true
     },
     {
-      "id": "988f4551b4ce",
-      "title": "PowerColor’s triple-fan Radeon RX 9050 Low Profile showcased in Japan",
-      "summary": "PowerColor's Radeon RX 9050 Low Profile makes its public debut through Crowxis Crowxis confirms December launch for triple-fan RX 9050 Low Profile Last week, we reported on PowerColor's first low-profile...",
+      "id": "9c0a1c5bb851",
+      "title": "MINIX launches $8,350 Max+ 495 Mini-PC with 192GB RAM and a 3.8-inch display",
+      "summary": "MINIX ER949-AI Ultra features Gorgon Halo APU and a 3.8-inch screen MINIX has announced its ER949-AI Ultra mini workstation based on AMD's Ryzen AI Max+ PRO 495 processor. The system...",
       "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/powercolors-triple-fan-radeon-rx-9050-low-profile-showcased-in-japan",
-      "published_at": "2026-12-13T15:26:01+00:00",
+      "url": "https://videocardz.com/newz/minix-launches-8350-max-495-mini-pc-with-192gb-ram-and-a-3-8-inch-display",
+      "published_at": "2026-12-14T10:38:16+00:00",
       "within_24h": true
     },
     {
-      "id": "1d4dde93ebec",
-      "title": "Valve’s original Portal beta from 2006 reportedly leaks alongside early Half-Life 2 maps",
-      "summary": "Full Portal beta build surfaces nearly 20 years later Valve is reportedly dealing with another leak involving its older Source engine games. This time, the files include a development build...",
-      "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/valves-original-portal-beta-from-2006-reportedly-leaks-alongside-early-half-life-2-maps",
-      "published_at": "2026-12-13T14:08:08+00:00",
-      "within_24h": true
-    },
-    {
-      "id": "1bc243937acc",
-      "title": "Thermal Grizzly launches WireBalance 12V-2×6 cable to reduce current imbalance, unveils WireInspector cable tester",
-      "summary": "Der8auer takes the opposite approach to ASUS ROG Equalizer Thermal Grizzly has introduced WireBalance, a new 75 cm 12V-2x6 power cable designed to reduce current imbalance across the six +12V...",
-      "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/thermal-grizzly-launches-wirebalance-12v-2x6-cable-to-reduce-current-imbalance-unveils-wireinspector-cable-tester",
-      "published_at": "2026-12-13T12:49:25+00:00",
-      "within_24h": true
-    },
-    {
-      "id": "1b4e3425016c",
-      "title": "Amazon shopper reportedly buys three RTX 5070 gaming PCs for just $155 each",
-      "summary": "ASUS ROG NUC gaming PCs reportedly shipped despite pricing error A Redditor has reported buying three ASUS ROG NUC gaming PCs for just $155 each through Amazon. The systems would...",
-      "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/amazon-shopper-reportedly-buys-three-rtx-5070-gaming-pcs-for-just-155-each",
-      "published_at": "2026-12-13T11:40:00+00:00",
-      "within_24h": true
-    },
-    {
-      "id": "f2f849fcfbdb",
-      "title": "This Week in Gaming (Week 51)",
-      "summary": "Welcome to the second to last full week of this year and what is likely to be the last week of anything interesting being released this year. We kick off with this week's major release as always, which is a…",
+      "id": "327dea0cad49",
+      "title": "(PR) ESGAMING Introduces ENKIDO NEO High-Airflow ATX PC Case",
+      "summary": "ESGAMING introduces the ENKIDO NEO, a panoramic ATX PC case designed with airflow in mind. Its standout feature is a full-mesh PSU shroud with a 360° ventilation grille, offering a fresh approach to chassis…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355766/this-week-in-gaming-week-51",
-      "published_at": "2026-12-13T11:19:52+00:00",
+      "url": "https://www.techpowerup.com/355787/esgaming-introduces-enkido-neo-high-airflow-atx-pc-case",
+      "published_at": "2026-12-14T10:30:06+00:00",
       "within_24h": true
     },
     {
-      "id": "d385ed573bd0",
-      "title": "Intel Nova Lake-S motherboard confirms DDR5-8000 support and Q970 chipset",
-      "summary": "ADLINK lists its first Nova Lake-S motherboard ADLINK has published a product page for its upcoming AmITX-NVL-WV motherboard based on the Intel Q970 chipset. The industrial Mini-ITX motherboard explicitly lists...",
-      "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/intel-nova-lake-s-motherboard-confirms-ddr5-8000-support-and-q970-chipset",
-      "published_at": "2026-12-13T10:38:58+00:00",
-      "within_24h": true
-    },
-    {
-      "id": "c58679bf9c42",
-      "title": "Thermal Grizzly launches $280 WireView Pro II Wired Noctua Edition",
-      "summary": "Noctua's GPU power monitoring device now comes with a 40cm cable Thermal Grizzly and Noctua have announced a Wired version of the WireView Pro II Noctua Edition. The new model...",
-      "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/thermal-grizzly-launches-280-wireview-pro-ii-wired-noctua-edition",
-      "published_at": "2026-12-13T09:23:42+00:00",
-      "within_24h": true
-    },
-    {
-      "id": "e968d5ac7c42",
-      "title": "NVIDIA Reflex 2 Frame Warp Arrives in Cyberpunk 2077 via an Open-Source ReShade Mod",
-      "summary": "Roughly a day after NVIDIA launched Reflex 2 , a modder going by chasmlol published an open-source ReShade add-on on GitHub that runs Frame Warp in Cyberpunk 2077. That's the same modder who's behind the SkyCraft…",
+      "id": "e84fbbec4ce4",
+      "title": "Intel \"Arrow Lake\" Sales Jump 578.9% in November, Shows Amazon Data",
+      "summary": "Intel's current generation \"Arrow Lake\" and \"Arrow Lake Refresh\" processors have experienced a significant increase in month-over-month sales on Amazon's United States storefront. Sales jumped from just 950 units…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355763/nvidia-reflex-2-frame-warp-arrives-in-cyberpunk-2077-via-an-open-source-reshade-mod",
-      "published_at": "2026-12-13T01:55:35+00:00",
+      "url": "https://www.techpowerup.com/355786/intel-arrow-lake-sales-jump-578-9-in-november-shows-amazon-data",
+      "published_at": "2026-12-14T10:12:21+00:00",
+      "within_24h": true
+    },
+    {
+      "id": "22a9e5e3368c",
+      "title": "HDCP 2.x copy protection bypassed, researcher demonstrates 4K Netflix capture",
+      "summary": "AI-assisted research uncovers HDCP private keys across 31 monitor brands A security researcher has successfully bypassed HDCP 2.x copy protection using private keys recovered from publicly available monitor…",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/hdcp-2-x-copy-protection-bypassed-researcher-demonstrates-4k-netflix-capture",
+      "published_at": "2026-12-14T09:40:00+00:00",
       "within_24h": true
     },
     {
@@ -2814,34 +2790,52 @@
       "summary": "Most AI tools bill per seat, so giving a small team chat, writing, and image tools means paying for several accounts every month. A cheaper way to equip everyone is 1min.AI, a single workspace for AI chat…",
       "source": "TechPowerUp",
       "url": "https://www.techpowerup.com/355728/replace-per-seat-ai-subscriptions-with-a-usd-69-97-lifetime-plan-to-1min-ai",
-      "published_at": "2026-12-13T01:32:47+00:00",
+      "published_at": "2026-12-14T09:03:37+00:00",
       "within_24h": true
     },
     {
-      "id": "d59fc8bd3faf",
-      "title": "Open-Source Browser Extension Claims Your Free Epic and Steam Games for You",
-      "summary": "Someone has built a free browser extension that does your weekly free game hunting for you. It's called Free Game Claimer , built by a developer who goes by spin311 on GitHub. It costs absolutely nothing, is open…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355762/open-source-browser-extension-claims-your-free-epic-and-steam-games-for-you",
-      "published_at": "2026-12-13T01:09:59+00:00",
+      "id": "059670bb3bd6",
+      "title": "Sapphire tells gamers not to wait too long to buy Radeon GPUs",
+      "summary": "Sapphire's cryptic message suggests another Radeon GPU price increase is coming Sapphire's Japanese division has shared an unusual message with gamers considering a Radeon graphics card upgrade. The AMD board...",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/sapphire-tells-gamers-not-to-wait-too-long-to-buy-radeon-gpus",
+      "published_at": "2026-12-14T08:52:29+00:00",
       "within_24h": true
     },
     {
-      "id": "e0da2c36b6c0",
-      "title": "Windows 11 Update Freezes Task Manager CPU Clocks",
-      "summary": "If you recently checked Task Manager and spotted your CPU sitting at its base clock for a long time, don't worry. Microsoft has confirmed a known issue on its Windows release health page where Task Manager…",
+      "id": "06fcc366bad0",
+      "title": "Seagate Sold Out Its 2027 HDD Production, Sees Room for Higher Prices",
+      "summary": "According to Seagate, one of the largest hard disk drive (HDD) manufacturers, the company has already sold out its production run for next year as demand for \"spinning rust\" remains strong. Seagate CFO Gianluca…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355761/windows-11-update-freezes-task-manager-cpu-clocks",
-      "published_at": "2026-12-13T00:44:31+00:00",
+      "url": "https://www.techpowerup.com/355785/seagate-sold-out-its-2027-hdd-production-sees-room-for-higher-prices",
+      "published_at": "2026-12-14T07:54:53+00:00",
       "within_24h": true
     },
     {
-      "id": "040e404444e0",
-      "title": "ASRock Makes Triple 8-Pin CPU Power Connectors Standard Across Its Z990 ATX Lineup",
-      "summary": "ASRock has confirmed on X that every ATX motherboard in its Z990 lineup will come standard with three 8-pin CPU power connectors. That's one more than most enthusiast boards carry today. The company says the extra…",
+      "id": "7c879714c6f3",
+      "title": "Xbox admits it banned GTA VI players for earning an achievement with profanity",
+      "summary": "Microsoft is reversing incorrect Xbox account suspensions Microsoft has confirmed that its Xbox moderation system incorrectly suspended players after they earned in-game achievements containing profanity. The…",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/xbox-admits-it-banned-gta-vi-players-for-earning-an-achievement-with-profanity",
+      "published_at": "2026-12-14T07:46:57+00:00",
+      "within_24h": true
+    },
+    {
+      "id": "1895cef61967",
+      "title": "Colorful iGame X870E VULCAN X OC Brings DDR5-10600+ Support to the Black Vulcan",
+      "summary": "Colorful has launched the iGame X870E VULCAN X OC V14 without much fanfare, and it is a revised take on the original VULCAN OC V14 . That one is the AM5 overclocking flagship board Colorful first showed off late…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355760/asrock-makes-triple-8-pin-cpu-power-connectors-standard-across-its-z990-atx-lineup",
-      "published_at": "2026-12-12T23:56:47+00:00",
+      "url": "https://www.techpowerup.com/355783/colorful-igame-x870e-vulcan-x-oc-brings-ddr5-10600-support-to-the-black-vulcan",
+      "published_at": "2026-12-14T01:56:19+00:00",
+      "within_24h": true
+    },
+    {
+      "id": "7ce45874de97",
+      "title": "Sega Lets Fans Vote on Which Classics Return to the Spotlight in 2027",
+      "summary": "Sega is now letting fans decide which of its classic series get some attention next year. The SEGA Universe 2027 SELECTED Titles Vote puts 36 classic games and series on the ballot. The 10 with the most votes will…",
+      "source": "TechPowerUp",
+      "url": "https://www.techpowerup.com/355782/sega-lets-fans-vote-on-which-classics-return-to-the-spotlight-in-2027",
+      "published_at": "2026-12-14T01:06:08+00:00",
       "within_24h": true
     },
     {
@@ -2850,16 +2844,34 @@
       "summary": "Microsoft sells its current Office apps through Microsoft 365, a subscription you renew to keep the apps working. One way to avoid the renewal is Microsoft Office Professional 2021 for Windows. A lifetime license…",
       "source": "TechPowerUp",
       "url": "https://www.techpowerup.com/355729/own-word-excel-and-access-on-your-pc-with-a-lifetime-office-license-for-usd-29-97",
-      "published_at": "2026-12-12T23:42:48+00:00",
+      "published_at": "2026-12-14T00:32:06+00:00",
       "within_24h": true
     },
     {
-      "id": "ebda69074fe2",
-      "title": "CD Projekt Red Insists Nothing in The Witcher 4's Latest Trailer Is \"Artificial\"",
-      "summary": "Many fans were a bit disappointed that CD Projekt Red went with another cinematic trailer at The Game Awards , instead of showing real gameplay for The Witcher 4. However, CDPR has since defended the trailer in…",
+      "id": "1ab209e84d80",
+      "title": "Alienware Teases New Thin-and-Light Gaming Laptop, Full Reveal in January",
+      "summary": "Alienware used The Game Awards 2026 to tease a new thin-and-light gaming laptop, and the 10-second clip is now up on its YouTube channel. The description simply calls it an upcoming laptop, with more details…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355758/cd-projekt-red-insists-nothing-in-the-witcher-4s-latest-trailer-is-artificial",
-      "published_at": "2026-12-12T23:28:48+00:00",
+      "url": "https://www.techpowerup.com/355781/alienware-teases-new-thin-and-light-gaming-laptop-full-reveal-in-january",
+      "published_at": "2026-12-13T23:58:04+00:00",
+      "within_24h": true
+    },
+    {
+      "id": "dc24dacce3aa",
+      "title": "Fenris Creations Confirms EVE Online and EVE Vanguard Account Data Breach",
+      "summary": "It looks like account data breaches are becoming a weekly occurrence now. The latest victim is EVE Online from Fenris Creations , the studio formerly known as CCP Games. It says someone got hold of a login-service…",
+      "source": "TechPowerUp",
+      "url": "https://www.techpowerup.com/355779/fenris-creations-confirms-eve-online-and-eve-vanguard-account-data-breach",
+      "published_at": "2026-12-13T23:28:57+00:00",
+      "within_24h": true
+    },
+    {
+      "id": "162fc472c49b",
+      "title": "FIA Lets F1 Teams Bring GPUs Into Aero Simulations From 2028",
+      "summary": "The FIA's World Motor Sport Council has made a big change to Formula 1 rules, as teams will now be allowed to run aerodynamic simulations on GPUs. The Council approved this change on December 10 as part of the…",
+      "source": "TechPowerUp",
+      "url": "https://www.techpowerup.com/355777/fia-lets-f1-teams-bring-gpus-into-aero-simulations-from-2028",
+      "published_at": "2026-12-13T22:20:47+00:00",
       "within_24h": true
     }
   ]
