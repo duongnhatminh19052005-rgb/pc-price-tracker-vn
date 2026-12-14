@@ -96,8 +96,10 @@ export interface BuildAnalysis {
   };
 }
 
+export type SocketType = "AM4" | "AM5" | "LGA1700" | "LGA1851";
+
 export interface CpuProfile {
-  socket: "AM5" | "LGA1700";
+  socket: SocketType;
   cores: number;
   threads: number;
   tdpW: number;
@@ -115,13 +117,14 @@ export interface GpuProfile {
   lengthMm: number;
   gamingScore: number; // 0-100
   blenderOptixScore: number; // OpenData-style relative score
+  hasRtCores?: boolean;
   upscaler: string;
   aiEcosystem: string;
 }
 
 export interface MbProfile {
-  socket: "AM5" | "LGA1700";
-  ramSupport: "DDR5" | "DDR4_OR_DDR5";
+  socket: SocketType;
+  ramSupport: "DDR4" | "DDR5" | "DDR4_OR_DDR5";
   formFactor: "mATX" | "ATX";
   tier: "Entry" | "Mainstream" | "High-End";
 }
@@ -160,6 +163,17 @@ export interface CaseProfile {
 }
 
 const CPU_PROFILES: Record<string, CpuProfile> = {
+  // Intel LGA1700 (Gen 12/13/14)
+  "cpu-core-i3-12100f": {
+    socket: "LGA1700",
+    cores: 4,
+    threads: 8,
+    tdpW: 58,
+    gamingIndex: 56,
+    multiCoreIndex: 36,
+    supportsDdr4: true,
+    supportsDdr5: true,
+  },
   "cpu-core-i5-12400f": {
     socket: "LGA1700",
     cores: 6,
@@ -170,14 +184,24 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     supportsDdr4: true,
     supportsDdr5: true,
   },
-  "cpu-ryzen-5-7500f": {
-    socket: "AM5",
-    cores: 6,
-    threads: 12,
+  "cpu-core-i5-13400f": {
+    socket: "LGA1700",
+    cores: 10,
+    threads: 16,
     tdpW: 65,
-    gamingIndex: 80,
-    multiCoreIndex: 66,
-    supportsDdr4: false,
+    gamingIndex: 72,
+    multiCoreIndex: 67,
+    supportsDdr4: true,
+    supportsDdr5: true,
+  },
+  "cpu-core-i5-14400f": {
+    socket: "LGA1700",
+    cores: 10,
+    threads: 16,
+    tdpW: 65,
+    gamingIndex: 75,
+    multiCoreIndex: 70,
+    supportsDdr4: true,
     supportsDdr5: true,
   },
   "cpu-core-i5-14600kf": {
@@ -190,6 +214,152 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     supportsDdr4: true,
     supportsDdr5: true,
   },
+  "cpu-core-i7-13700k": {
+    socket: "LGA1700",
+    cores: 16,
+    threads: 24,
+    tdpW: 125,
+    gamingIndex: 88,
+    multiCoreIndex: 90,
+    supportsDdr4: true,
+    supportsDdr5: true,
+  },
+  "cpu-core-i7-14700k": {
+    socket: "LGA1700",
+    cores: 20,
+    threads: 28,
+    tdpW: 125,
+    gamingIndex: 91,
+    multiCoreIndex: 95,
+    supportsDdr4: true,
+    supportsDdr5: true,
+  },
+
+  // Intel LGA1851 (Core Ultra Series 2)
+  "cpu-core-ultra-5-245kf": {
+    socket: "LGA1851",
+    cores: 14,
+    threads: 14,
+    tdpW: 125,
+    gamingIndex: 84,
+    multiCoreIndex: 86,
+    supportsDdr4: false,
+    supportsDdr5: true,
+  },
+  "cpu-core-ultra-5-245k": {
+    socket: "LGA1851",
+    cores: 14,
+    threads: 14,
+    tdpW: 125,
+    gamingIndex: 84,
+    multiCoreIndex: 86,
+    supportsDdr4: false,
+    supportsDdr5: true,
+  },
+  "cpu-core-ultra-7-265kf": {
+    socket: "LGA1851",
+    cores: 20,
+    threads: 20,
+    tdpW: 125,
+    gamingIndex: 89,
+    multiCoreIndex: 94,
+    supportsDdr4: false,
+    supportsDdr5: true,
+  },
+  "cpu-core-ultra-7-265k": {
+    socket: "LGA1851",
+    cores: 20,
+    threads: 20,
+    tdpW: 125,
+    gamingIndex: 89,
+    multiCoreIndex: 94,
+    supportsDdr4: false,
+    supportsDdr5: true,
+  },
+  "cpu-core-ultra-9-285k": {
+    socket: "LGA1851",
+    cores: 24,
+    threads: 24,
+    tdpW: 125,
+    gamingIndex: 92,
+    multiCoreIndex: 99,
+    supportsDdr4: false,
+    supportsDdr5: true,
+  },
+
+  // AMD AM4
+  "cpu-ryzen-5-5500": {
+    socket: "AM4",
+    cores: 6,
+    threads: 12,
+    tdpW: 65,
+    gamingIndex: 54,
+    multiCoreIndex: 46,
+    supportsDdr4: true,
+    supportsDdr5: false,
+  },
+  "cpu-ryzen-5-5600": {
+    socket: "AM4",
+    cores: 6,
+    threads: 12,
+    tdpW: 65,
+    gamingIndex: 63,
+    multiCoreIndex: 52,
+    supportsDdr4: true,
+    supportsDdr5: false,
+  },
+  "cpu-ryzen-7-5700x": {
+    socket: "AM4",
+    cores: 8,
+    threads: 16,
+    tdpW: 65,
+    gamingIndex: 66,
+    multiCoreIndex: 62,
+    supportsDdr4: true,
+    supportsDdr5: false,
+  },
+  "cpu-ryzen-7-5700x3d": {
+    socket: "AM4",
+    cores: 8,
+    threads: 16,
+    tdpW: 105,
+    gamingIndex: 82,
+    multiCoreIndex: 62,
+    supportsDdr4: true,
+    supportsDdr5: false,
+  },
+
+  // AMD AM5 (Ryzen 7000 / 9000)
+  "cpu-ryzen-5-7500f": {
+    socket: "AM5",
+    cores: 6,
+    threads: 12,
+    tdpW: 65,
+    gamingIndex: 80,
+    multiCoreIndex: 66,
+    supportsDdr4: false,
+    supportsDdr5: true,
+  },
+  "cpu-ryzen-5-7600": {
+    socket: "AM5",
+    cores: 6,
+    threads: 12,
+    tdpW: 65,
+    gamingIndex: 81,
+    multiCoreIndex: 67,
+    supportsDdr4: false,
+    supportsDdr5: true,
+  },
+  "cpu-ryzen-7-7700": {
+    socket: "AM5",
+    cores: 8,
+    threads: 16,
+    tdpW: 65,
+    gamingIndex: 84,
+    multiCoreIndex: 78,
+    supportsDdr4: false,
+    supportsDdr5: true,
+  },
   "cpu-ryzen-7-7800x3d": {
     socket: "AM5",
     cores: 8,
@@ -197,6 +367,36 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     tdpW: 120,
     gamingIndex: 96,
     multiCoreIndex: 78,
+    supportsDdr4: false,
+    supportsDdr5: true,
+  },
+  "cpu-ryzen-7-9700x": {
+    socket: "AM5",
+    cores: 8,
+    threads: 16,
+    tdpW: 65,
+    gamingIndex: 88,
+    multiCoreIndex: 84,
+    supportsDdr4: false,
+    supportsDdr5: true,
+  },
+  "cpu-ryzen-7-9800x3d": {
+    socket: "AM5",
+    cores: 8,
+    threads: 16,
+    tdpW: 120,
+    gamingIndex: 99,
+    multiCoreIndex: 85,
+    supportsDdr4: false,
+    supportsDdr5: true,
+  },
+  "cpu-ryzen-9-7950x": {
+    socket: "AM5",
+    cores: 16,
+    threads: 32,
+    tdpW: 170,
+    gamingIndex: 90,
+    multiCoreIndex: 96,
     supportsDdr4: false,
     supportsDdr5: true,
   },
@@ -213,6 +413,105 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
 };
 
 const GPU_PROFILES: Record<string, GpuProfile> = {
+  // NVIDIA Legacy & Budget
+  "vga-gtx-1650-4gb": {
+    vendor: "NVIDIA",
+    vramGb: 4,
+    bandwidthGbps: 192,
+    tdpW: 75,
+    lengthMm: 210,
+    gamingScore: 24,
+    blenderOptixScore: 450,
+    hasRtCores: false,
+    upscaler: "FSR 2 / NIS (Không có DLSS)",
+    aiEcosystem: "CUDA 4GB VRAM (Chỉ chạy model rất nhỏ)",
+  },
+  "vga-rtx-2060-6gb": {
+    vendor: "NVIDIA",
+    vramGb: 6,
+    bandwidthGbps: 336,
+    tdpW: 160,
+    lengthMm: 240,
+    gamingScore: 35,
+    blenderOptixScore: 1250,
+    hasRtCores: true,
+    upscaler: "DLSS 2/3.5 Super Resolution",
+    aiEcosystem: "CUDA 6GB VRAM (Native)",
+  },
+  "vga-rtx-2060-super-8gb": {
+    vendor: "NVIDIA",
+    vramGb: 8,
+    bandwidthGbps: 448,
+    tdpW: 175,
+    lengthMm: 245,
+    gamingScore: 42,
+    blenderOptixScore: 1600,
+    hasRtCores: true,
+    upscaler: "DLSS 2/3.5 Super Resolution",
+    aiEcosystem: "CUDA 8GB VRAM (448 GB/s)",
+  },
+  "vga-rtx-3050-6gb": {
+    vendor: "NVIDIA",
+    vramGb: 6,
+    bandwidthGbps: 168,
+    tdpW: 70,
+    lengthMm: 200,
+    gamingScore: 29,
+    blenderOptixScore: 1100,
+    hasRtCores: true,
+    upscaler: "DLSS 2/3.5 Super Resolution",
+    aiEcosystem: "CUDA 6GB VRAM (Tiết kiệm điện 70W)",
+  },
+  "vga-rtx-3050-8gb": {
+    vendor: "NVIDIA",
+    vramGb: 8,
+    bandwidthGbps: 224,
+    tdpW: 130,
+    lengthMm: 235,
+    gamingScore: 36,
+    blenderOptixScore: 1500,
+    hasRtCores: true,
+    upscaler: "DLSS 2/3.5 Super Resolution",
+    aiEcosystem: "CUDA 8GB VRAM (Native)",
+  },
+  "vga-rtx-3060-12gb": {
+    vendor: "NVIDIA",
+    vramGb: 12,
+    bandwidthGbps: 360,
+    tdpW: 170,
+    lengthMm: 245,
+    gamingScore: 48,
+    blenderOptixScore: 2450,
+    hasRtCores: true,
+    upscaler: "DLSS 2/3.5 Super Resolution",
+    aiEcosystem: "CUDA 12GB VRAM (Quốc dân AI giá rẻ)",
+  },
+  "vga-rtx-3060-ti-8gb": {
+    vendor: "NVIDIA",
+    vramGb: 8,
+    bandwidthGbps: 448,
+    tdpW: 200,
+    lengthMm: 260,
+    gamingScore: 56,
+    blenderOptixScore: 3150,
+    hasRtCores: true,
+    upscaler: "DLSS 2/3.5 Super Resolution",
+    aiEcosystem: "CUDA 8GB VRAM (448 GB/s)",
+  },
+  "vga-rtx-3070-8gb": {
+    vendor: "NVIDIA",
+    vramGb: 8,
+    bandwidthGbps: 448,
+    tdpW: 220,
+    lengthMm: 275,
+    gamingScore: 62,
+    blenderOptixScore: 3600,
+    hasRtCores: true,
+    upscaler: "DLSS 2/3.5 Super Resolution",
+    aiEcosystem: "CUDA 8GB VRAM (448 GB/s)",
+  },
+
+  // NVIDIA RTX 40 Series
   "vga-rtx-4060-8gb": {
     vendor: "NVIDIA",
     vramGb: 8,
@@ -221,8 +520,21 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     lengthMm: 250,
     gamingScore: 54,
     blenderOptixScore: 3100,
+    hasRtCores: true,
     upscaler: "DLSS 3 Frame Gen",
     aiEcosystem: "CUDA + TensorRT (Native)",
+  },
+  "vga-rtx-4060-ti-8gb": {
+    vendor: "NVIDIA",
+    vramGb: 8,
+    bandwidthGbps: 288,
+    tdpW: 160,
+    lengthMm: 270,
+    gamingScore: 62,
+    blenderOptixScore: 3850,
+    hasRtCores: true,
+    upscaler: "DLSS 3 Frame Gen",
+    aiEcosystem: "CUDA 8GB VRAM (Native)",
   },
   "vga-rtx-4060-ti-16gb": {
     vendor: "NVIDIA",
@@ -232,9 +544,60 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     lengthMm: 295,
     gamingScore: 63,
     blenderOptixScore: 3900,
+    hasRtCores: true,
     upscaler: "DLSS 3 Frame Gen",
     aiEcosystem: "CUDA 16GB VRAM (Native)",
   },
+  "vga-rtx-4070-12gb": {
+    vendor: "NVIDIA",
+    vramGb: 12,
+    bandwidthGbps: 504,
+    tdpW: 200,
+    lengthMm: 280,
+    gamingScore: 72,
+    blenderOptixScore: 5400,
+    hasRtCores: true,
+    upscaler: "DLSS 3 Frame Gen",
+    aiEcosystem: "CUDA 12GB VRAM (Native)",
+  },
+  "vga-rtx-4070-super-12gb": {
+    vendor: "NVIDIA",
+    vramGb: 12,
+    bandwidthGbps: 504,
+    tdpW: 220,
+    lengthMm: 295,
+    gamingScore: 78,
+    blenderOptixScore: 6300,
+    hasRtCores: true,
+    upscaler: "DLSS 3.5 Ray Reconstruction",
+    aiEcosystem: "CUDA 12GB VRAM (Native)",
+  },
+  "vga-rtx-4070-ti-super": {
+    vendor: "NVIDIA",
+    vramGb: 16,
+    bandwidthGbps: 672,
+    tdpW: 285,
+    lengthMm: 325,
+    gamingScore: 86,
+    blenderOptixScore: 7500,
+    hasRtCores: true,
+    upscaler: "DLSS 3.5 Ray Reconstruction",
+    aiEcosystem: "CUDA 16GB VRAM (256-bit)",
+  },
+  "vga-rtx-4080-super-16gb": {
+    vendor: "NVIDIA",
+    vramGb: 16,
+    bandwidthGbps: 736,
+    tdpW: 320,
+    lengthMm: 335,
+    gamingScore: 93,
+    blenderOptixScore: 9200,
+    hasRtCores: true,
+    upscaler: "DLSS 3.5 Ray Reconstruction",
+    aiEcosystem: "CUDA 16GB VRAM (736 GB/s)",
+  },
+
+  // NVIDIA RTX 50 Series
   "vga-rtx-5060-8gb": {
     vendor: "NVIDIA",
     vramGb: 8,
@@ -243,6 +606,19 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     lengthMm: 250,
     gamingScore: 67,
     blenderOptixScore: 4400,
+    hasRtCores: true,
+    upscaler: "DLSS 4 Multi Frame Gen",
+    aiEcosystem: "CUDA Blackwell FP4 (8GB)",
+  },
+  "vga-rtx-5060-ti-8gb": {
+    vendor: "NVIDIA",
+    vramGb: 8,
+    bandwidthGbps: 448,
+    tdpW: 180,
+    lengthMm: 275,
+    gamingScore: 74,
+    blenderOptixScore: 5450,
+    hasRtCores: true,
     upscaler: "DLSS 4 Multi Frame Gen",
     aiEcosystem: "CUDA Blackwell FP4 (8GB)",
   },
@@ -254,19 +630,9 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     lengthMm: 295,
     gamingScore: 76,
     blenderOptixScore: 5600,
+    hasRtCores: true,
     upscaler: "DLSS 4 Multi Frame Gen",
     aiEcosystem: "CUDA Blackwell FP4 (16GB)",
-  },
-  "vga-rtx-4070-super-12gb": {
-    vendor: "NVIDIA",
-    vramGb: 12,
-    bandwidthGbps: 504,
-    tdpW: 220,
-    lengthMm: 295,
-    gamingScore: 78,
-    blenderOptixScore: 6300,
-    upscaler: "DLSS 3.5 Ray Reconstruction",
-    aiEcosystem: "CUDA 12GB VRAM (Native)",
   },
   "vga-rtx-5070-12gb": {
     vendor: "NVIDIA",
@@ -276,30 +642,9 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     lengthMm: 295,
     gamingScore: 84,
     blenderOptixScore: 7600,
+    hasRtCores: true,
     upscaler: "DLSS 4 Multi Frame Gen",
     aiEcosystem: "CUDA Blackwell FP4 (12GB)",
-  },
-  "vga-rtx-4070-ti-super": {
-    vendor: "NVIDIA",
-    vramGb: 16,
-    bandwidthGbps: 672,
-    tdpW: 285,
-    lengthMm: 325,
-    gamingScore: 86,
-    blenderOptixScore: 7500,
-    upscaler: "DLSS 3.5 Ray Reconstruction",
-    aiEcosystem: "CUDA 16GB VRAM (256-bit)",
-  },
-  "vga-rx-9070-xt-16gb": {
-    vendor: "AMD",
-    vramGb: 16,
-    bandwidthGbps: 640,
-    tdpW: 304,
-    lengthMm: 325,
-    gamingScore: 88,
-    blenderOptixScore: 3400,
-    upscaler: "FSR 4 Upscaling",
-    aiEcosystem: "ROCm / Vulkan llama.cpp (16GB)",
   },
   "vga-rtx-5070-ti-16gb": {
     vendor: "NVIDIA",
@@ -309,6 +654,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     lengthMm: 325,
     gamingScore: 91,
     blenderOptixScore: 9300,
+    hasRtCores: true,
     upscaler: "DLSS 4 Multi Frame Gen",
     aiEcosystem: "CUDA Blackwell FP4 (16GB · 896 GB/s)",
   },
@@ -318,18 +664,172 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     bandwidthGbps: 960,
     tdpW: 360,
     lengthMm: 345,
-    gamingScore: 97,
+    gamingScore: 96,
     blenderOptixScore: 11800,
+    hasRtCores: true,
     upscaler: "DLSS 4 Multi Frame Gen",
     aiEcosystem: "CUDA Blackwell FP4 (16GB · 960 GB/s)",
+  },
+  "vga-rtx-5090-32gb": {
+    vendor: "NVIDIA",
+    vramGb: 32,
+    bandwidthGbps: 1792,
+    tdpW: 575,
+    lengthMm: 355,
+    gamingScore: 100,
+    blenderOptixScore: 17500,
+    hasRtCores: true,
+    upscaler: "DLSS 4 Multi Frame Gen",
+    aiEcosystem: "CUDA Blackwell FP4 (32GB · 1.79 TB/s)",
+  },
+
+  // AMD Radeon
+  "vga-rx-6600-8gb": {
+    vendor: "AMD",
+    vramGb: 8,
+    bandwidthGbps: 224,
+    tdpW: 132,
+    lengthMm: 240,
+    gamingScore: 46,
+    blenderOptixScore: 1150,
+    hasRtCores: true,
+    upscaler: "FSR 2/3 Upscaling",
+    aiEcosystem: "Vulkan / ROCm (8GB VRAM)",
+  },
+  "vga-rx-6750-xt-12gb": {
+    vendor: "AMD",
+    vramGb: 12,
+    bandwidthGbps: 432,
+    tdpW: 250,
+    lengthMm: 290,
+    gamingScore: 62,
+    blenderOptixScore: 1750,
+    hasRtCores: true,
+    upscaler: "FSR 3 Upscaling",
+    aiEcosystem: "ROCm / Vulkan llama.cpp (12GB)",
+  },
+  "vga-rx-7600-8gb": {
+    vendor: "AMD",
+    vramGb: 8,
+    bandwidthGbps: 288,
+    tdpW: 165,
+    lengthMm: 250,
+    gamingScore: 53,
+    blenderOptixScore: 1500,
+    hasRtCores: true,
+    upscaler: "FSR 3 Upscaling",
+    aiEcosystem: "ROCm / Vulkan llama.cpp (8GB)",
+  },
+  "vga-rx-7700-xt-12gb": {
+    vendor: "AMD",
+    vramGb: 12,
+    bandwidthGbps: 432,
+    tdpW: 245,
+    lengthMm: 295,
+    gamingScore: 71,
+    blenderOptixScore: 2150,
+    hasRtCores: true,
+    upscaler: "FSR 3 Upscaling",
+    aiEcosystem: "ROCm / Vulkan llama.cpp (12GB)",
+  },
+  "vga-rx-7800-xt-16gb": {
+    vendor: "AMD",
+    vramGb: 16,
+    bandwidthGbps: 624,
+    tdpW: 263,
+    lengthMm: 310,
+    gamingScore: 78,
+    blenderOptixScore: 2650,
+    hasRtCores: true,
+    upscaler: "FSR 3 Upscaling",
+    aiEcosystem: "ROCm / Vulkan llama.cpp (16GB)",
+  },
+  "vga-rx-9070-16gb": {
+    vendor: "AMD",
+    vramGb: 16,
+    bandwidthGbps: 640,
+    tdpW: 220,
+    lengthMm: 305,
+    gamingScore: 82,
+    blenderOptixScore: 3000,
+    hasRtCores: true,
+    upscaler: "FSR 4 Upscaling",
+    aiEcosystem: "ROCm / Vulkan llama.cpp (16GB)",
+  },
+  "vga-rx-9070-xt-16gb": {
+    vendor: "AMD",
+    vramGb: 16,
+    bandwidthGbps: 640,
+    tdpW: 304,
+    lengthMm: 325,
+    gamingScore: 88,
+    blenderOptixScore: 3400,
+    hasRtCores: true,
+    upscaler: "FSR 4 Upscaling",
+    aiEcosystem: "ROCm / Vulkan llama.cpp (16GB)",
   },
 };
 
 const MB_PROFILES: Record<string, MbProfile> = {
+  "mb-a520m": {
+    socket: "AM4",
+    ramSupport: "DDR4",
+    formFactor: "mATX",
+    tier: "Entry",
+  },
+  "mb-b550m": {
+    socket: "AM4",
+    ramSupport: "DDR4",
+    formFactor: "mATX",
+    tier: "Mainstream",
+  },
+  "mb-h610m": {
+    socket: "LGA1700",
+    ramSupport: "DDR4",
+    formFactor: "mATX",
+    tier: "Entry",
+  },
+  "mb-b760m-ddr4": {
+    socket: "LGA1700",
+    ramSupport: "DDR4",
+    formFactor: "mATX",
+    tier: "Mainstream",
+  },
+  "mb-b760m-ddr5": {
+    socket: "LGA1700",
+    ramSupport: "DDR5",
+    formFactor: "mATX",
+    tier: "Mainstream",
+  },
+  // Legacy snapshot compatibility ID
+  "mb-b760m": {
+    socket: "LGA1700",
+    ramSupport: "DDR4_OR_DDR5",
+    formFactor: "mATX",
+    tier: "Mainstream",
+  },
+  "mb-z790": {
+    socket: "LGA1700",
+    ramSupport: "DDR5",
+    formFactor: "ATX",
+    tier: "High-End",
+  },
+  "mb-a620m": {
+    socket: "AM5",
+    ramSupport: "DDR5",
+    formFactor: "mATX",
+    tier: "Entry",
+  },
   "mb-b650m": {
     socket: "AM5",
     ramSupport: "DDR5",
     formFactor: "mATX",
+    tier: "Mainstream",
+  },
+  "mb-b850": {
+    socket: "AM5",
+    ramSupport: "DDR5",
+    formFactor: "ATX",
     tier: "Mainstream",
   },
   "mb-x870": {
@@ -338,27 +838,37 @@ const MB_PROFILES: Record<string, MbProfile> = {
     formFactor: "ATX",
     tier: "High-End",
   },
-  "mb-b760m": {
-    socket: "LGA1700",
-    ramSupport: "DDR4_OR_DDR5",
+  "mb-b860m": {
+    socket: "LGA1851",
+    ramSupport: "DDR5",
     formFactor: "mATX",
     tier: "Mainstream",
+  },
+  "mb-z890": {
+    socket: "LGA1851",
+    ramSupport: "DDR5",
+    formFactor: "ATX",
+    tier: "High-End",
   },
 };
 
 const RAM_PROFILES: Record<string, RamProfile> = {
   "ram-ddr4-16gb-3200": { type: "DDR4", capacityGb: 16, speedMhz: 3200 },
+  "ram-ddr4-32gb-3200": { type: "DDR4", capacityGb: 32, speedMhz: 3200 },
+  "ram-ddr5-16gb-5600": { type: "DDR5", capacityGb: 16, speedMhz: 5600 },
   "ram-ddr5-32gb-6000": { type: "DDR5", capacityGb: 32, speedMhz: 6000 },
   "ram-ddr5-64gb-6000": { type: "DDR5", capacityGb: 64, speedMhz: 6000 },
 };
 
 const SSD_PROFILES: Record<string, SsdProfile> = {
+  "ssd-nvme-500gb": { capacityTb: 0.5, gen4HighSpeed: false },
   "ssd-nvme-gen4-1tb": { capacityTb: 1, gen4HighSpeed: false },
   "ssd-samsung-990-pro-1tb": { capacityTb: 1, gen4HighSpeed: true },
   "ssd-nvme-gen4-2tb": { capacityTb: 2, gen4HighSpeed: true },
 };
 
 const PSU_PROFILES: Record<string, PsuProfile> = {
+  "psu-550w-bronze": { watts: 550, efficiency: "Bronze" },
   "psu-650w-bronze": { watts: 650, efficiency: "Bronze" },
   "psu-750w-gold": { watts: 750, efficiency: "Gold" },
   "psu-850w-gold": { watts: 850, efficiency: "Gold" },
@@ -366,6 +876,20 @@ const PSU_PROFILES: Record<string, PsuProfile> = {
 };
 
 const COOLER_PROFILES: Record<string, CoolerProfile> = {
+  "cooler-idcooling-se-214-xt": {
+    type: "air-single",
+    maxTdpW: 180,
+    radiatorMm: 0,
+    heightMm: 150,
+    coolingScore: 50,
+  },
+  "cooler-deepcool-ag400": {
+    type: "air-single",
+    maxTdpW: 220,
+    radiatorMm: 0,
+    heightMm: 150,
+    coolingScore: 53,
+  },
   "cooler-deepcool-ak400": {
     type: "air-single",
     maxTdpW: 220,
@@ -439,6 +963,14 @@ const COOLER_PROFILES: Record<string, CoolerProfile> = {
 };
 
 const CASE_PROFILES: Record<string, CaseProfile> = {
+  "case-centaur-matx": {
+    maxFormFactor: "mATX",
+    maxRadiatorMm: 240,
+    maxGpuLengthMm: 310,
+    maxCoolerHeightMm: 160,
+    airflowScore: 66,
+    includedFans: 3,
+  },
   "case-xigmatek-aqua-m": {
     maxFormFactor: "mATX",
     maxRadiatorMm: 240,
@@ -515,29 +1047,47 @@ const CASE_PROFILES: Record<string, CaseProfile> = {
 
 export const PRESET_BUILDS: PresetBuild[] = [
   {
+    id: "starter-8-12m",
+    name: "14–16 Triệu Phổ Thông (1080p)",
+    shortLabel: "Tiết kiệm 1080p",
+    budgetBadge: "14 – 16 Tr",
+    tagline: "Ryzen 5 5500 + RTX 3050 6GB + DDR4 16GB chiến mượt eSports & học tập",
+    highlightUseCase: "Valorant / LoL · Học tập · Làm văn phòng",
+    parts: {
+      CPU: "cpu-ryzen-5-5500",
+      Mainboard: "mb-a520m",
+      RAM: "ram-ddr4-16gb-3200",
+      VGA: "vga-rtx-3050-6gb",
+      SSD: "ssd-nvme-500gb",
+      PSU: "psu-550w-bronze",
+      Cooler: "cooler-idcooling-se-214-xt",
+      Case: "case-xigmatek-aqua-m",
+    },
+  },
+  {
     id: "budget-1080p",
-    name: "15–18 Triệu Quốc Dân",
+    name: "21–23 Triệu Quốc Dân 1080p",
     shortLabel: "Quốc dân 1080p",
-    budgetBadge: "15 – 18 Tr",
-    tagline: "Gaming 1080p High/Ultra, học tập & lập trình web",
-    highlightUseCase: "eSports 240Hz · AAA 1080p · Dev cơ bản",
+    budgetBadge: "21 – 23 Tr",
+    tagline: "Core i5-12400F + RTX 4060 8GB + B760M DDR4 chơi mượt AAA 1080p & lập trình",
+    highlightUseCase: "eSports 240Hz · AAA 1080p DLSS · Dev cơ bản",
     parts: {
       CPU: "cpu-core-i5-12400f",
-      Mainboard: "mb-b760m",
+      Mainboard: "mb-b760m-ddr4",
       RAM: "ram-ddr4-16gb-3200",
       VGA: "vga-rtx-4060-8gb",
       SSD: "ssd-nvme-gen4-1tb",
       PSU: "psu-650w-bronze",
-      Cooler: "cooler-deepcool-ak400",
+      Cooler: "cooler-deepcool-ag400",
       Case: "case-xigmatek-gaming-x",
     },
   },
   {
     id: "gaming-2k-ai",
-    name: "25–30 Triệu Gaming 2K & AI 16GB",
+    name: "45–48 Triệu Gaming 2K & AI 16GB",
     shortLabel: "2K + AI 16GB",
-    budgetBadge: "25 – 30 Tr",
-    tagline: "Sweet-spot tầm trung với 16GB VRAM GDDR7 & DDR5 32GB",
+    budgetBadge: "45 – 48 Tr",
+    tagline: "Ryzen 5 7500F + RTX 5060 Ti 16GB GDDR7 + 32GB DDR5 cân 2K & Ollama 14B",
     highlightUseCase: "Gaming 2K · Ollama 14B · ComfyUI SDXL",
     parts: {
       CPU: "cpu-ryzen-5-7500f",
@@ -552,50 +1102,32 @@ export const PRESET_BUILDS: PresetBuild[] = [
   },
   {
     id: "gaming-2k-amd",
-    name: "40–45 Triệu Gaming 2K Ultra (X3D)",
-    shortLabel: "Gaming X3D 2K",
-    budgetBadge: "40 – 45 Tr",
-    tagline: "Tối ưu FPS eSports & AAA 2K Max với 3D V-Cache + RX 9070 XT",
-    highlightUseCase: "Valorant 500+ FPS · AAA 2K Ultra",
+    name: "60–65 Triệu Gaming X3D 2K Ultra",
+    shortLabel: "Gaming 9800X3D",
+    budgetBadge: "60 – 65 Tr",
+    tagline: "Ryzen 7 9800X3D + RX 9070 XT 16GB + B850 + 32GB DDR5 tối đa FPS 2K",
+    highlightUseCase: "Valorant 600+ FPS · AAA 2K Ultra · Stream",
     parts: {
-      CPU: "cpu-ryzen-7-7800x3d",
-      Mainboard: "mb-b650m",
+      CPU: "cpu-ryzen-7-9800x3d",
+      Mainboard: "mb-b850",
       RAM: "ram-ddr5-32gb-6000",
       VGA: "vga-rx-9070-xt-16gb",
       SSD: "ssd-nvme-gen4-1tb",
       PSU: "psu-850w-gold",
       Cooler: "cooler-thermalright-frozen-notte-240",
-      Case: "case-deepcool-ch560",
-    },
-  },
-  {
-    id: "workstation-blender-ai",
-    name: "45–50 Triệu Blender 3D & Local AI",
-    shortLabel: "Blender & AI",
-    budgetBadge: "45 – 50 Tr",
-    tagline: "20 luồng + RTX 5070 Ti 16GB (896 GB/s) + 64GB RAM",
-    highlightUseCase: "Cycles OptiX · Ollama 14B/32B · Flux.1",
-    parts: {
-      CPU: "cpu-core-i5-14600kf",
-      Mainboard: "mb-b760m",
-      RAM: "ram-ddr5-64gb-6000",
-      VGA: "vga-rtx-5070-ti-16gb",
-      SSD: "ssd-nvme-gen4-2tb",
-      PSU: "psu-850w-gold",
-      Cooler: "cooler-corsair-nautilus-360",
-      Case: "case-deepcool-ch560",
+      Case: "case-montech-air-903-max",
     },
   },
   {
     id: "flagship-ai-4k",
-    name: "65+ Triệu High-End AI & 4K",
-    shortLabel: "Flagship 4K & AI",
-    budgetBadge: "65+ Tr",
-    tagline: "16 nhân 32 luồng + RTX 5080 16GB + X870 + 64GB DDR5",
-    highlightUseCase: "4K Ray Tracing · Blender Pro · 3D Gen AI",
+    name: "105+ Triệu Workstation AI & 4K",
+    shortLabel: "Ultra AI & 4K",
+    budgetBadge: "105+ Tr",
+    tagline: "Core Ultra 7 265K + RTX 5080 16GB + Z890 + 64GB DDR5 & SSD 2TB",
+    highlightUseCase: "4K Ray Tracing · Blender OptiX · Ollama 32B",
     parts: {
-      CPU: "cpu-ryzen-9-9950x",
-      Mainboard: "mb-x870",
+      CPU: "cpu-core-ultra-7-265k",
+      Mainboard: "mb-z890",
       RAM: "ram-ddr5-64gb-6000",
       VGA: "vga-rtx-5080-16gb",
       SSD: "ssd-nvme-gen4-2tb",
@@ -609,20 +1141,64 @@ export const PRESET_BUILDS: PresetBuild[] = [
 export function inferCpuProfile(comp?: TrackedComponent): CpuProfile {
   if (comp && CPU_PROFILES[comp.id]) return CPU_PROFILES[comp.id];
   const name = (comp?.name ?? "").toLowerCase();
+  const isLga1851 =
+    name.includes("ultra") ||
+    name.includes("245k") ||
+    name.includes("265k") ||
+    name.includes("285k");
+  const isAm4 =
+    name.includes("5500") ||
+    name.includes("5600") ||
+    name.includes("5700") ||
+    name.includes("am4");
   const isAm5 =
-    name.includes("ryzen") ||
-    name.includes("7500") ||
-    name.includes("7800") ||
-    name.includes("9950");
+    !isAm4 &&
+    (name.includes("ryzen") ||
+      name.includes("7500") ||
+      name.includes("7600") ||
+      name.includes("7700") ||
+      name.includes("7800") ||
+      name.includes("9700") ||
+      name.includes("9800") ||
+      name.includes("7950") ||
+      name.includes("9950") ||
+      name.includes("am5"));
+  const socket: SocketType = isLga1851
+    ? "LGA1851"
+    : isAm4
+      ? "AM4"
+      : isAm5
+        ? "AM5"
+        : "LGA1700";
   return {
-    socket: isAm5 ? "AM5" : "LGA1700",
-    cores: name.includes("9950") ? 16 : name.includes("14600") ? 14 : 8,
-    threads: name.includes("9950") ? 32 : name.includes("14600") ? 20 : 16,
-    tdpW: 105,
-    gamingIndex: 75,
-    multiCoreIndex: 70,
-    supportsDdr4: !isAm5,
-    supportsDdr5: true,
+    socket,
+    cores: name.includes("9950") || name.includes("7950")
+      ? 16
+      : name.includes("285k")
+        ? 24
+        : name.includes("265k") || name.includes("14700")
+          ? 20
+          : name.includes("14600") || name.includes("245k")
+            ? 14
+            : name.includes("12100")
+              ? 4
+              : 8,
+    threads: name.includes("9950") || name.includes("7950")
+      ? 32
+      : name.includes("14700")
+        ? 28
+        : name.includes("285k")
+          ? 24
+          : name.includes("14600") || name.includes("265k")
+            ? 20
+            : name.includes("12100")
+              ? 8
+              : 16,
+    tdpW: name.includes("9950") || name.includes("7950") ? 170 : isLga1851 ? 125 : 65,
+    gamingIndex: isAm4 ? 62 : 75,
+    multiCoreIndex: isAm4 ? 54 : 70,
+    supportsDdr4: socket === "AM4" || socket === "LGA1700",
+    supportsDdr5: socket !== "AM4",
   };
 }
 
@@ -630,30 +1206,90 @@ export function inferGpuProfile(comp?: TrackedComponent): GpuProfile {
   if (comp && GPU_PROFILES[comp.id]) return GPU_PROFILES[comp.id];
   const name = (comp?.name ?? "").toLowerCase();
   const isAmd = name.includes("rx ") || name.includes("radeon");
-  const vramGb = name.includes("16gb") ? 16 : name.includes("12gb") ? 12 : 8;
+  const isGtx = name.includes("gtx");
+  const vramGb = name.includes("32gb")
+    ? 32
+    : name.includes("16gb")
+      ? 16
+      : name.includes("12gb")
+        ? 12
+        : name.includes("6gb")
+          ? 6
+          : name.includes("4gb")
+            ? 4
+            : 8;
   return {
     vendor: isAmd ? "AMD" : "NVIDIA",
     vramGb,
-    bandwidthGbps: vramGb >= 16 ? 500 : 320,
-    tdpW: 200,
-    lengthMm: vramGb >= 16 ? 320 : 260,
-    gamingScore: 70,
-    blenderOptixScore: isAmd ? 3000 : 5000,
-    upscaler: isAmd ? "FSR" : "DLSS",
-    aiEcosystem: isAmd ? "ROCm / Vulkan" : "CUDA",
+    bandwidthGbps:
+      vramGb >= 32 ? 1792 : vramGb >= 16 ? 500 : vramGb >= 12 ? 432 : vramGb <= 6 ? 192 : 288,
+    tdpW: vramGb >= 32 ? 575 : vramGb >= 16 ? 260 : vramGb <= 6 ? 115 : 180,
+    lengthMm: vramGb >= 16 ? 320 : vramGb <= 6 ? 225 : 260,
+    gamingScore: vramGb >= 32 ? 99 : vramGb >= 16 ? 78 : vramGb <= 6 ? 30 : 58,
+    blenderOptixScore: isAmd
+      ? vramGb * 200
+      : isGtx
+        ? 450
+        : vramGb >= 32
+          ? 17500
+          : vramGb * 400,
+    hasRtCores: !isGtx,
+    upscaler: isAmd ? "FSR" : isGtx ? "FSR 2 / NIS (Không có DLSS)" : "DLSS",
+    aiEcosystem: isAmd ? "ROCm / Vulkan" : `CUDA ${vramGb}GB VRAM`,
   };
 }
 
 export function inferMbProfile(comp?: TrackedComponent): MbProfile {
   if (comp && MB_PROFILES[comp.id]) return MB_PROFILES[comp.id];
   const name = (comp?.name ?? "").toLowerCase();
+  const isLga1851 =
+    name.includes("b860") || name.includes("z890") || name.includes("1851");
+  const isAm4 =
+    name.includes("a520") || name.includes("b550") || name.includes("am4");
   const isAm5 =
-    name.includes("b650") || name.includes("x870") || name.includes("am5");
+    name.includes("a620") ||
+    name.includes("b650") ||
+    name.includes("b850") ||
+    name.includes("x870") ||
+    name.includes("am5");
+  const socket: SocketType = isLga1851
+    ? "LGA1851"
+    : isAm4
+      ? "AM4"
+      : isAm5
+        ? "AM5"
+        : "LGA1700";
+
+  let ramSupport: MbProfile["ramSupport"] = "DDR5";
+  if (isAm4 || name.includes("h610")) {
+    ramSupport = "DDR4";
+  } else if (name.includes("b760")) {
+    if (name.includes("ddr4") || name.includes("d4")) {
+      ramSupport = "DDR4";
+    } else if (name.includes("ddr5") || name.includes("d5")) {
+      ramSupport = "DDR5";
+    } else {
+      ramSupport = "DDR4_OR_DDR5";
+    }
+  }
+
+  const isAtx =
+    name.includes("z790") ||
+    name.includes("z890") ||
+    name.includes("x870") ||
+    (name.includes("b850") && !name.includes("b850m"));
+  const tier: MbProfile["tier"] =
+    name.includes("a520") || name.includes("h610") || name.includes("a620")
+      ? "Entry"
+      : name.includes("z790") || name.includes("z890") || name.includes("x870")
+        ? "High-End"
+        : "Mainstream";
+
   return {
-    socket: isAm5 ? "AM5" : "LGA1700",
-    ramSupport: isAm5 ? "DDR5" : "DDR4_OR_DDR5",
-    formFactor: name.includes("x870") ? "ATX" : "mATX",
-    tier: name.includes("x870") ? "High-End" : "Mainstream",
+    socket,
+    ramSupport,
+    formFactor: isAtx ? "ATX" : "mATX",
+    tier,
   };
 }
 
@@ -669,15 +1305,16 @@ export function inferRamProfile(comp?: TrackedComponent): RamProfile {
   return {
     type: isDdr4 ? "DDR4" : "DDR5",
     capacityGb,
-    speedMhz: isDdr4 ? 3200 : 6000,
+    speedMhz: isDdr4 ? 3200 : capacityGb === 16 ? 5600 : 6000,
   };
 }
 
 export function inferSsdProfile(comp?: TrackedComponent): SsdProfile {
   if (comp && SSD_PROFILES[comp.id]) return SSD_PROFILES[comp.id];
   const name = (comp?.name ?? "").toLowerCase();
+  const is500Gb = name.includes("500gb") || name.includes("512gb");
   return {
-    capacityTb: name.includes("2tb") ? 2 : 1,
+    capacityTb: is500Gb ? 0.5 : name.includes("2tb") ? 2 : 1,
     gen4HighSpeed: name.includes("990") || name.includes("2tb"),
   };
 }
@@ -746,10 +1383,14 @@ export function inferCoolerProfile(comp?: TrackedComponent): CoolerProfile {
 export function inferCaseProfile(comp?: TrackedComponent): CaseProfile {
   if (comp && CASE_PROFILES[comp.id]) return CASE_PROFILES[comp.id];
   const name = `${comp?.name ?? ""} ${comp?.spec_note ?? ""}`.toLowerCase();
+  const hasAtx = /\batx\b/.test(name);
   const isMatxOnly =
     name.includes("ch370") ||
     name.includes("aqua m") ||
-    (name.includes("micro-atx") && !name.includes("/ atx"));
+    name.includes("centaur") ||
+    name.includes("air 100") ||
+    (name.includes("micro-atx") && !name.includes("/ atx")) ||
+    ((/\bmatx\b/.test(name) || name.includes("(matx)")) && !hasAtx);
   const supports360 = name.includes("360");
   return {
     maxFormFactor: isMatxOnly ? "mATX" : "ATX",
@@ -895,7 +1536,22 @@ export function analyzeBuild(
     compatibility.push({
       level: "error",
       title: "Không tương thích RAM (DDR4 trên Mainboard DDR5)",
-      detail: `Mainboard ${mb.socket} chỉ hỗ trợ RAM DDR5. Vui lòng chọn bộ RAM DDR5 32GB hoặc 64GB.`,
+      detail: `Mainboard ${mb.socket} chỉ hỗ trợ RAM DDR5. Vui lòng chọn bộ RAM DDR5 16GB, 32GB hoặc 64GB.`,
+    });
+  } else if (mb.ramSupport === "DDR4" && ram.type === "DDR5") {
+    compatibility.push({
+      level: "error",
+      title: "Không tương thích RAM (DDR5 trên Mainboard DDR4)",
+      detail: `${resolved.Mainboard?.name ?? `Mainboard ${mb.socket}`} chỉ hỗ trợ RAM DDR4. Vui lòng chọn bộ RAM DDR4 16GB hoặc 32GB.`,
+    });
+  } else if (
+    (!cpu.supportsDdr4 && ram.type === "DDR4") ||
+    (!cpu.supportsDdr5 && ram.type === "DDR5")
+  ) {
+    compatibility.push({
+      level: "error",
+      title: `CPU ${cpu.socket} không hỗ trợ RAM ${ram.type}`,
+      detail: `${resolved.CPU?.name ?? "CPU"} không hỗ trợ chuẩn RAM ${ram.type}. Hãy đổi kit RAM hoặc nền tảng tương ứng.`,
     });
   } else if (mb.ramSupport === "DDR4_OR_DDR5") {
     compatibility.push({
@@ -907,7 +1563,7 @@ export function analyzeBuild(
     compatibility.push({
       level: "ok",
       title: `Chuẩn RAM ${ram.type} (${ram.capacityGb}GB) tương thích`,
-      detail: `Khớp chuẩn khe cắm DDR5 tốc độ ${ram.speedMhz}MHz.`,
+      detail: `Khớp chuẩn khe cắm ${ram.type} tốc độ ${ram.speedMhz}MHz.`,
     });
   }
 
@@ -1004,13 +1660,17 @@ export function analyzeBuild(
       ? "4K (2160p) High–Ultra"
       : gpu.gamingScore >= 72
         ? "2K (1440p) High–Ultra"
-        : "Full HD (1080p) High–Ultra";
+        : gpu.gamingScore >= 40
+          ? "Full HD (1080p) High–Ultra"
+          : "Full HD (1080p) Low–Medium";
   const gamingTier =
     gamingComposite >= 88
       ? "Flagship 4K / 2K 240Hz"
       : gamingComposite >= 75
         ? "2K Gaming Mượt Mà"
-        : "1080p Quốc Dân";
+        : gamingComposite >= 55
+          ? "1080p Quốc Dân"
+          : "Phổ thông / eSports 1080p";
 
   const esportsBase = 175 + cpu.gamingIndex * 3.1 + gpu.gamingScore * 1.1;
   const esportsLow = Math.round((esportsBase * 0.9) / 10) * 10;
@@ -1019,12 +1679,12 @@ export function analyzeBuild(
   const aaaTargetRes = gpu.gamingScore >= 88 ? "4K" : gpu.gamingScore >= 72 ? "2K" : "1080p";
   const resDivisor = aaaTargetRes === "4K" ? 1.55 : aaaTargetRes === "2K" ? 1.2 : 1.0;
   const aaaRaw = (gpu.gamingScore * 1.18 + cpu.gamingIndex * 0.16) / resDivisor;
-  const aaaLow = Math.max(45, Math.round(aaaRaw * 0.85));
-  const aaaHigh = Math.max(60, Math.round(aaaRaw * 1.12));
+  const aaaLow = Math.max(25, Math.round(aaaRaw * 0.85));
+  const aaaHigh = Math.max(35, Math.round(aaaRaw * 1.12));
 
   const actionRaw = (gpu.gamingScore * 1.35 + cpu.gamingIndex * 0.35) / resDivisor;
-  const actionLow = Math.max(60, Math.round((actionRaw * 0.9) / 5) * 5);
-  const actionHigh = Math.min(180, Math.round((actionRaw * 1.1) / 5) * 5);
+  const actionLow = Math.max(35, Math.round((actionRaw * 0.9) / 5) * 5);
+  const actionHigh = Math.min(180, Math.max(45, Math.round((actionRaw * 1.1) / 5) * 5));
 
   const games: GameFpsEstimate[] = [
     {
@@ -1035,14 +1695,17 @@ export function analyzeBuild(
     },
     {
       title: "Cyberpunk 2077 / Black Myth: Wukong",
-      category: "AAA Ray Tracing",
-      setting: `${aaaTargetRes} High + RT (${gpu.vendor === "NVIDIA" ? "DLSS Quality" : "FSR Quality"})`,
+      category: gpu.hasRtCores === false ? "AAA Gaming (Raster)" : "AAA Ray Tracing",
+      setting:
+        gpu.hasRtCores === false
+          ? "1080p Low–Medium (Raster · FSR Performance)"
+          : `${aaaTargetRes} High + RT (${gpu.vendor === "NVIDIA" ? "DLSS Quality" : "FSR Quality"})`,
       estimatedFps: `${aaaLow} – ${aaaHigh} FPS`,
     },
     {
       title: "GTA V Enhanced / Elden Ring",
       category: "Open World / Action",
-      setting: `${aaaTargetRes} Ultra`,
+      setting: `${gpu.gamingScore < 40 ? "1080p Medium" : `${aaaTargetRes} Ultra`}`,
       estimatedFps: `${actionLow} – ${actionHigh} FPS`,
     },
   ];
@@ -1051,14 +1714,16 @@ export function analyzeBuild(
   const blenderScore = Math.min(
     99,
     Math.round(
-      (gpu.blenderOptixScore / 11800) * 76 +
-        (gpu.vramGb >= 16 ? 12 : gpu.vramGb >= 12 ? 7 : 3) +
+      Math.min(76, (gpu.blenderOptixScore / 11800) * 76) +
+        (gpu.vramGb >= 16 ? 12 : gpu.vramGb >= 12 ? 7 : gpu.vramGb >= 8 ? 3 : 1) +
         (cpu.multiCoreIndex / 100) * 12
     )
   );
   const renderEngine =
     gpu.vendor === "NVIDIA"
-      ? `NVIDIA OptiX (RT + CUDA · ${gpu.vramGb}GB VRAM)`
+      ? gpu.hasRtCores === false
+        ? `NVIDIA CUDA (${gpu.vramGb}GB VRAM · Không có nhân RT/OptiX)`
+        : `NVIDIA OptiX (RT + CUDA · ${gpu.vramGb}GB VRAM)`
       : `AMD HIP (${gpu.vramGb}GB VRAM · Tối ưu raster hơn Cycles)`;
 
   const viewportRating =
@@ -1066,11 +1731,15 @@ export function analyzeBuild(
       ? "Chịu tải tốt scene nhiều triệu polygon, texture 4K/8K và mô phỏng mượt"
       : gpu.vramGb >= 12
         ? "Mượt với scene kiến trúc/nhân vật trung bình đến khá nặng"
-        : "Phù hợp model vừa, asset game; scene >8GB VRAM dễ tràn sang RAM hệ thống";
+        : gpu.vramGb >= 8
+          ? "Phù hợp model vừa, asset game; scene >8GB VRAM dễ tràn sang RAM hệ thống"
+          : `Với ${gpu.vramGb}GB VRAM, chỉ phù hợp model đơn giản/low-poly; mở scene lớn sẽ tràn VRAM rất nhanh`;
 
   const cyclesVerdict =
     gpu.vendor === "NVIDIA"
-      ? `Ước tính ~${gpu.blenderOptixScore.toLocaleString("vi-VN")} điểm Blender OpenData (OptiX) — tốc độ render nhanh gấp ~2.5–3x so với GPU không có OptiX cùng tầm.`
+      ? gpu.hasRtCores === false
+        ? `Ước tính ~${gpu.blenderOptixScore.toLocaleString("vi-VN")} điểm CUDA cơ bản (không có nhân RT/OptiX) — phù hợp học dựng hình căn bản hơn render Cycles nặng.`
+        : `Ước tính ~${gpu.blenderOptixScore.toLocaleString("vi-VN")} điểm Blender OpenData (OptiX) — tốc độ render nhanh gấp ~2.5–3x so với GPU không có OptiX cùng tầm.`
       : `Ước tính ~${gpu.blenderOptixScore.toLocaleString("vi-VN")} điểm Cycles HIP — đủ dùng render tĩnh, nhưng nếu làm 3D Cycles chuyên sâu, NVIDIA RTX cùng tầm giá sẽ nhanh hơn đáng kể.`;
 
   const ue5Verdict =
@@ -1078,11 +1747,14 @@ export function analyzeBuild(
       ? "Chạy tốt Unreal Engine 5 (Lumen + Nanite) với viewport ổn định và đủ VRAM cho lightmass/texture."
       : gpu.vramGb >= 12
         ? "Làm việc ổn trên UE5 mức High ở 1080p/2K; cần quản lý pool texture vừa phải."
-        : "Chạy được UE5 cơ bản nhưng dễ cảnh báo 'Video Memory Exhausted' nếu bật Lumen nặng.";
+        : gpu.vramGb >= 8
+          ? "Chạy được UE5 cơ bản nhưng dễ cảnh báo 'Video Memory Exhausted' nếu bật Lumen nặng."
+          : `Với ${gpu.vramGb}GB VRAM, chỉ chạy thử cảnh nhẹ ở mức Low–Medium; bật Lumen dễ thiếu bộ nhớ đồ họa.`;
 
   // 5. Local AI & VRAM Analysis
   const tokMultiplier = gpu.bandwidthGbps / 100;
   const fit14bOnGpu = gpu.vramGb >= 12;
+  const fit32bOnGpu = gpu.vramGb >= 24;
   const canOffload32b = gpu.vramGb >= 16 && ram.capacityGb >= 32;
 
   const llmModels: LocalLlmEstimate[] = [
@@ -1090,47 +1762,85 @@ export function analyzeBuild(
       model: "Llama 3.1 8B / Qwen 2.5 7B",
       quant: "Q4_K_M (~5.2 GB)",
       vramNeededGb: 5.2,
-      status: "Mượt 100% GPU",
-      tokPerSec: `${Math.round(tokMultiplier * 14)} – ${Math.round(tokMultiplier * 18)} tok/s`,
-      note: "Chạy hoàn toàn trong VRAM, phản hồi tức thì cho chat & code autocomplete.",
+      status:
+        gpu.vramGb >= 8
+          ? "Mượt 100% GPU"
+          : gpu.vramGb >= 6
+            ? "Chạy tốt"
+            : "Offload GPU+RAM",
+      tokPerSec:
+        gpu.vramGb >= 6
+          ? `${Math.round(tokMultiplier * 14)} – ${Math.round(tokMultiplier * 18)} tok/s`
+          : `${Math.round(tokMultiplier * 4)} – ${Math.round(tokMultiplier * 6.5)} tok/s`,
+      note:
+        gpu.vramGb >= 8
+          ? "Chạy hoàn toàn trong VRAM, phản hồi tức thì cho chat & code autocomplete."
+          : gpu.vramGb >= 6
+            ? `${gpu.vramGb}GB VRAM nạp vừa model Q4 với context 2K–4K, chat & code ổn.`
+            : `${gpu.vramGb}GB VRAM không chứa hết trọng số 5.2GB nên phải offload một phần sang CPU/RAM.`,
     },
     {
       model: "Qwen 2.5 Coder 7B",
       quant: "Q8_0 (~8.2 GB)",
       vramNeededGb: 8.2,
-      status: gpu.vramGb >= 12 ? "Mượt 100% GPU" : "Offload GPU+RAM",
+      status:
+        gpu.vramGb >= 12
+          ? "Mượt 100% GPU"
+          : gpu.vramGb >= 8
+            ? "Offload GPU+RAM"
+            : "Hạn chế",
       tokPerSec:
         gpu.vramGb >= 12
           ? `${Math.round(tokMultiplier * 9)} – ${Math.round(tokMultiplier * 12)} tok/s`
-          : `${Math.round(tokMultiplier * 3.5)} – ${Math.round(tokMultiplier * 5.5)} tok/s`,
+          : gpu.vramGb >= 8
+            ? `${Math.round(tokMultiplier * 3.5)} – ${Math.round(tokMultiplier * 5.5)} tok/s`
+            : `${Math.max(3, Math.round(tokMultiplier * 1.8))} – ${Math.max(6, Math.round(tokMultiplier * 3))} tok/s`,
       note:
         gpu.vramGb >= 12
           ? "Độ chính xác gần bản gốc FP16, chạy trọn vẹn trên GPU."
-          : "8GB VRAM hơi thiếu khi kèm context dài, tự tràn một phần sang RAM.",
+          : gpu.vramGb >= 8
+            ? "8GB VRAM hơi thiếu khi kèm context dài, tự tràn một phần sang RAM."
+            : `${gpu.vramGb}GB VRAM không đủ cho bản Q8; nên dùng bản lượng tử hóa Q4_K_M.`,
     },
     {
       model: "Qwen 2.5 Coder 14B / DeepSeek-R1 14B",
       quant: "Q4_K_M (~9.5 GB)",
       vramNeededGb: 9.5,
-      status: fit14bOnGpu ? "Mượt 100% GPU" : "Offload GPU+RAM",
+      status: fit14bOnGpu
+        ? "Mượt 100% GPU"
+        : gpu.vramGb >= 8
+          ? "Offload GPU+RAM"
+          : "Hạn chế",
       tokPerSec: fit14bOnGpu
         ? `${Math.round(tokMultiplier * 7.5)} – ${Math.round(tokMultiplier * 10)} tok/s`
-        : `${Math.round(tokMultiplier * 2.2)} – ${Math.round(tokMultiplier * 3.5)} tok/s`,
+        : gpu.vramGb >= 8
+          ? `${Math.round(tokMultiplier * 2.2)} – ${Math.round(tokMultiplier * 3.5)} tok/s`
+          : `2 – 4 tok/s (Tràn RAM)`,
       note: fit14bOnGpu
-        ? "Đủ VRAM 12–16GB giữ toàn bộ layer + context 8K–16K trên GPU."
-        : "Card 8GB phải offload ~30% layer sang CPU/RAM nên tốc độ giảm rõ rệt.",
+        ? `Đủ ${gpu.vramGb}GB VRAM giữ toàn bộ layer + context 8K–16K trên GPU.`
+        : gpu.vramGb >= 8
+          ? "Card 8GB phải offload ~30% layer sang CPU/RAM nên tốc độ giảm rõ rệt."
+          : `Card ${gpu.vramGb}GB VRAM quá ít cho model 14B, khuyến nghị chạy 3B–7B.`,
     },
     {
       model: "Qwen 2.5 Coder 32B / DeepSeek-R1 32B",
       quant: "Q4_K_M (~20 GB)",
       vramNeededGb: 20,
-      status: canOffload32b ? "Offload GPU+RAM" : "Hạn chế",
-      tokPerSec: canOffload32b
-        ? `6 – 11 tok/s (Hybrid)`
-        : `2 – 4 tok/s (Chậm)`,
-      note: canOffload32b
-        ? `Nạp ~75% layer vào ${gpu.vramGb}GB VRAM và phần còn lại lên ${ram.capacityGb}GB RAM, đọc tốt.`
-        : "Model 32B cần tối thiểu 16GB VRAM + 32GB RAM để chạy hybrid khả dụng.",
+      status: fit32bOnGpu
+        ? "Mượt 100% GPU"
+        : canOffload32b
+          ? "Offload GPU+RAM"
+          : "Hạn chế",
+      tokPerSec: fit32bOnGpu
+        ? `${Math.round(tokMultiplier * 3.5)} – ${Math.round(tokMultiplier * 5)} tok/s`
+        : canOffload32b
+          ? "6 – 11 tok/s (Hybrid)"
+          : "2 – 4 tok/s (Chậm)",
+      note: fit32bOnGpu
+        ? `${gpu.vramGb}GB VRAM ôm trọn model 32B Q4 + context rộng trực tiếp trên GPU cực nhanh.`
+        : canOffload32b
+          ? `Nạp ~75% layer vào ${gpu.vramGb}GB VRAM và phần còn lại lên ${ram.capacityGb}GB RAM, đọc tốt.`
+          : "Model 32B cần tối thiểu 16GB VRAM + 32GB RAM để chạy hybrid khả dụng.",
     },
   ];
 
@@ -1145,16 +1855,28 @@ export function analyzeBuild(
             ? "Chạy ổn"
             : "Hạn chế VRAM",
       note:
-        isNvidia && gpu.vramGb >= 16
-          ? "16GB VRAM chạy Flux.1 Dev FP8/NF4 và SDXL batch mượt, ít phải bật low-vram."
-          : isNvidia
-            ? "SDXL mượt, Flux.1 cần dùng bản Q4/NF4 và offload RAM để tránh OOM."
-            : "Chạy được qua ComfyUI ROCm/DirectML nhưng cần cấu hình phức tạp hơn CUDA.",
+        isNvidia && gpu.vramGb >= 24
+          ? `${gpu.vramGb}GB VRAM chạy mượt Flux.1 Dev FP16/BF16, batch lớn và nhiều LoRA không cần offload RAM.`
+          : isNvidia && gpu.vramGb >= 16
+            ? "16GB VRAM chạy Flux.1 Dev FP8/NF4 và SDXL batch mượt, ít phải bật low-vram."
+            : isNvidia && gpu.vramGb >= 8
+              ? "SDXL mượt ở mức cơ bản, Flux.1 cần dùng bản Q4/NF4 và offload RAM để tránh OOM."
+              : isNvidia
+                ? `Với ${gpu.vramGb}GB VRAM, chỉ phù hợp SD 1.5 hoặc SDXL chế độ --lowvram tốc độ chậm.`
+                : "Chạy được qua ComfyUI ROCm/DirectML nhưng cần cấu hình phức tạp hơn CUDA.",
     },
     {
       name: "Whisper Large-v3 (Speech-to-Text)",
-      status: isNvidia ? "Rất mượt" : "Chạy ổn",
-      note: "Chiếm ~3–4GB VRAM, phiên âm tiếng Việt/Anh nhanh gấp nhiều lần thời gian thực.",
+      status:
+        isNvidia && gpu.vramGb >= 6
+          ? "Rất mượt"
+          : gpu.vramGb >= 4
+            ? "Chạy ổn"
+            : "Hạn chế VRAM",
+      note:
+        gpu.vramGb >= 6
+          ? "Chiếm ~3–4GB VRAM, phiên âm tiếng Việt/Anh nhanh gấp nhiều lần thời gian thực."
+          : "Có thể dùng Whisper Medium/Small (int8) để tránh tràn bộ nhớ trên card 4GB.",
     },
     {
       name: "TripoSR / Hunyuan3D (Tạo Mesh 3D cục bộ)",
@@ -1166,28 +1888,46 @@ export function analyzeBuild(
             : "Hạn chế VRAM",
       note:
         gpu.vramGb >= 16
-          ? "Đủ 16GB VRAM để chạy pipeline image-to-3D (mesh + texture) trực tiếp tại máy."
+          ? `Đủ ${gpu.vramGb}GB VRAM để chạy pipeline image-to-3D (mesh + texture) trực tiếp tại máy.`
           : "TripoSR nhẹ chạy ổn; các model tạo 3D nặng (Hunyuan3D) cần 12–16GB VRAM.",
     },
   ];
 
+  const vramAiPoints =
+    gpu.vramGb >= 32
+      ? 54
+      : gpu.vramGb >= 16
+        ? 46
+        : gpu.vramGb >= 12
+          ? 34
+          : gpu.vramGb >= 8
+            ? 20
+            : gpu.vramGb >= 6
+              ? 12
+              : 6;
+
   const aiScore = Math.min(
     99,
     Math.round(
-      (gpu.vramGb >= 16 ? 48 : gpu.vramGb >= 12 ? 36 : 20) +
-        (gpu.bandwidthGbps / 960) * 28 +
+      vramAiPoints +
+        Math.min(28, (gpu.bandwidthGbps / 960) * 28) +
         (isNvidia ? 16 : 6) +
         (ram.capacityGb >= 64 ? 8 : ram.capacityGb >= 32 ? 5 : 2)
     )
   );
 
   // 6. Dev, Docker & Workstation
+  const ssdLabel =
+    ssd.capacityTb < 1
+      ? `${Math.round(ssd.capacityTb * 1000)}GB`
+      : `${ssd.capacityTb}TB`;
+
   const devScore = Math.min(
     99,
     Math.round(
       cpu.multiCoreIndex * 0.52 +
         (ram.capacityGb >= 64 ? 30 : ram.capacityGb >= 32 ? 22 : 12) +
-        (ssd.capacityTb >= 2 ? 12 : 8) +
+        (ssd.capacityTb >= 2 ? 12 : ssd.capacityTb >= 1 ? 8 : 5) +
         (ssd.gen4HighSpeed ? 6 : 3)
     )
   );
@@ -1202,11 +1942,11 @@ export function analyzeBuild(
   const compileVerdict =
     cpu.multiCoreIndex >= 82
       ? `${cpu.cores} nhân / ${cpu.threads} luồng build dự án C++/Rust/Unreal/Monorepo cực nhanh.`
-      : `6 nhân 12 luồng đáp ứng tốt biên dịch TypeScript, Go, Python và dự án quy mô vừa.`;
+      : `${cpu.cores} nhân / ${cpu.threads} luồng đáp ứng tốt biên dịch TypeScript, Go, Python và dự án quy mô vừa.`;
 
   const mlExperimentVerdict =
     isNvidia && gpu.vramGb >= 16
-      ? `Huấn luyện & fine-tune LoRA (QLoRA 7B–14B) cục bộ bằng PyTorch/Unsloth rất thuận tiện nhờ ${gpu.vramGb}GB VRAM và ${ssd.capacityTb}TB NVMe.`
+      ? `Huấn luyện & fine-tune LoRA (QLoRA 7B–32B) cục bộ bằng PyTorch/Unsloth rất thuận tiện nhờ ${gpu.vramGb}GB VRAM và ${ssdLabel} NVMe.`
       : `Chạy inference, RAG cục bộ và fine-tune model nhỏ ổn; train từ đầu hoặc LoRA lớn cần ≥16GB VRAM.`;
 
   return {
@@ -1243,7 +1983,7 @@ export function analyzeBuild(
     },
     devWorkstation: {
       score: devScore,
-      summarySpec: `${cpu.cores} nhân / ${cpu.threads} luồng · ${ram.capacityGb}GB ${ram.type} · SSD ${ssd.capacityTb}TB`,
+      summarySpec: `${cpu.cores} nhân / ${cpu.threads} luồng · ${ram.capacityGb}GB ${ram.type} · SSD ${ssdLabel}`,
       dockerVerdict,
       compileVerdict,
       mlExperimentVerdict,

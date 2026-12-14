@@ -16,7 +16,7 @@ import {
 } from "@/lib/external-shops";
 import { formatVND } from "@/lib/format";
 import { BUILDER_CATEGORIES, type SingleShopComparison } from "@/lib/pc-builder";
-import type { ComponentCategory } from "@/lib/types";
+import type { ComponentCategory, ShopOffer } from "@/lib/types";
 
 interface SingleShopComparisonCardProps {
   comparison: SingleShopComparison;
@@ -24,7 +24,11 @@ interface SingleShopComparisonCardProps {
   onSelectShop: (shopName: string | null) => void;
   onCopyShopQuote: (shopName: string) => void;
   copiedShop: string | null;
-  selectedParts?: Array<{ category: ComponentCategory; name: string }>;
+  selectedParts?: Array<{
+    category: ComponentCategory;
+    name: string;
+    offers?: ShopOffer[];
+  }>;
 }
 
 function formatDiffLabel(diff: number): {
@@ -373,7 +377,7 @@ export function SingleShopComparisonCard({
         </div>
       </div>
 
-      {/* Direct Browser Search for Cloudflare-Protected Shops */}
+      {/* Direct Browser Search / Synced Local Status for Cloudflare-Protected Shops */}
       <div
         id="cloudflare-shops-quick-search"
         className="mt-4 rounded-xl border border-white/[0.08] bg-[#0D1016] p-3.5"
@@ -382,51 +386,94 @@ export function SingleShopComparisonCard({
           <div className="flex items-center gap-1.5">
             <Globe className="h-3.5 w-3.5 text-sky-400" />
             <h3 className="text-xs font-semibold text-[#F3F5F8]">
-              Tra cứu thêm: Nguyễn Công PC &amp; HACOM
+              Tra cứu &amp; Đồng bộ: Nguyễn Công PC &amp; HACOM
             </h3>
           </div>
           <p className="text-[11px] text-[#9BA3B0]">
-            {CLOUDFLARE_SEARCH_NOTE} — bấm từng linh kiện bên dưới để mở thẳng
-            trang tìm kiếm trên shop:
+            Hiển thị giá thật nếu đã đồng bộ từ <code className="text-slate-300">data/latest.json</code>, hoặc bấm từng linh kiện để mở thẳng trang tìm kiếm trên shop:
           </p>
         </div>
 
         <div className="mt-3 space-y-3">
-          {CLOUDFLARE_PROTECTED_SHOPS.map((shop) => (
-            <div key={shop.id} className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-semibold text-slate-200">
-                  {shop.name}
-                </span>
-                <span className="rounded border border-white/[0.08] bg-white/[0.03] px-1.5 py-0.5 text-[10px] text-[#9BA3B0]">
-                  {CLOUDFLARE_SEARCH_NOTE}
-                </span>
-              </div>
+          {CLOUDFLARE_PROTECTED_SHOPS.map((shop) => {
+            const totalSelected = selectedParts?.length ?? 0;
+            const syncedCount =
+              selectedParts?.filter((part) =>
+                part.offers?.some((offer) => offer.shop === shop.name),
+              ).length ?? 0;
 
-              {selectedParts && selectedParts.length > 0 && (
-                <div className="flex flex-wrap gap-1.5">
-                  {selectedParts.map((part) => (
-                    <a
-                      key={`${shop.id}-${part.category}`}
-                      href={shop.buildSearchUrl(part.name)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      title={`${shop.buttonLabel}: ${part.name} — ${CLOUDFLARE_SEARCH_NOTE}`}
-                      className="inline-flex max-w-full items-center gap-1 rounded-md border border-white/[0.08] bg-[#11141B] px-2 py-1 text-[11px] text-[#9BA3B0] transition-colors hover:border-sky-500/35 hover:text-sky-200"
-                    >
-                      <span className="font-mono text-[10px] font-semibold text-slate-400">
-                        [{part.category}]
-                      </span>
-                      <span className="max-w-[165px] truncate">
-                        {part.name}
-                      </span>
-                      <ExternalLink className="h-2.5 w-2.5 shrink-0 text-sky-400" />
-                    </a>
-                  ))}
+            return (
+              <div key={shop.id} className="space-y-1.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold text-slate-200">
+                    {shop.name}
+                  </span>
+                  {syncedCount > 0 && syncedCount === totalSelected ? (
+                    <span className="rounded border border-emerald-500/25 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">
+                      Đã đồng bộ giá thực tế ({syncedCount}/{totalSelected} món)
+                    </span>
+                  ) : syncedCount > 0 ? (
+                    <span className="rounded border border-sky-500/25 bg-sky-500/10 px-1.5 py-0.5 text-[10px] font-medium text-sky-200">
+                      Đã đồng bộ {syncedCount}/{totalSelected} · còn lại tra cứu
+                    </span>
+                  ) : (
+                    <span className="rounded border border-white/[0.08] bg-white/[0.03] px-1.5 py-0.5 text-[10px] text-[#9BA3B0]">
+                      {CLOUDFLARE_SEARCH_NOTE}
+                    </span>
+                  )}
                 </div>
-              )}
-            </div>
-          ))}
+
+                {selectedParts && selectedParts.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {selectedParts.map((part) => {
+                      const matchedOffer = part.offers?.find(
+                        (offer) => offer.shop === shop.name,
+                      );
+                      if (matchedOffer) {
+                        return (
+                          <a
+                            key={`${shop.id}-${part.category}`}
+                            href={matchedOffer.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={matchedOffer.product_name}
+                            className="inline-flex max-w-full items-center gap-1 rounded-md border border-emerald-500/25 bg-emerald-500/10 px-2 py-1 text-[11px] text-emerald-300 transition-colors hover:border-emerald-500/45"
+                          >
+                            <span className="font-mono text-[10px] font-semibold">
+                              [{part.category}]
+                            </span>
+                            <span className="font-mono font-semibold tabular-nums">
+                              {formatVND(matchedOffer.price)}
+                            </span>
+                            <ExternalLink className="h-2.5 w-2.5 shrink-0" />
+                          </a>
+                        );
+                      }
+
+                      return (
+                        <a
+                          key={`${shop.id}-${part.category}`}
+                          href={shop.buildSearchUrl(part.name)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={`${shop.buttonLabel}: ${part.name} — ${CLOUDFLARE_SEARCH_NOTE}`}
+                          className="inline-flex max-w-full items-center gap-1 rounded-md border border-white/[0.08] bg-[#11141B] px-2 py-1 text-[11px] text-[#9BA3B0] transition-colors hover:border-sky-500/35 hover:text-sky-200"
+                        >
+                          <span className="font-mono text-[10px] font-semibold text-slate-400">
+                            [{part.category}]
+                          </span>
+                          <span className="max-w-[165px] truncate">
+                            {part.name}
+                          </span>
+                          <ExternalLink className="h-2.5 w-2.5 shrink-0 text-sky-400" />
+                        </a>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

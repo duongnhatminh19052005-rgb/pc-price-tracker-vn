@@ -33,12 +33,12 @@ export interface PriorityOption {
 }
 
 export const QUICK_BUDGETS = [
-  12_000_000,
-  18_000_000,
+  10_000_000,
+  15_000_000,
   25_000_000,
   35_000_000,
   50_000_000,
-  70_000_000,
+  75_000_000,
 ] as const;
 
 export const PRIORITY_OPTIONS: PriorityOption[] = [
@@ -211,14 +211,28 @@ function scoreTupleRaw(
 ): number {
   const gpuScore =
     gpuP.gamingScore * 0.5 +
-    (gpuP.vramGb / 16) * 25 +
-    Math.min(25, (gpuP.blenderOptixScore / 11800) * 25);
+    Math.min(32, (gpuP.vramGb / 16) * 25) +
+    Math.min(28, (gpuP.blenderOptixScore / 11800) * 25);
 
   const cpuScore = cpuP.gamingIndex * 0.5 + cpuP.multiCoreIndex * 0.5;
-  const mbScore = mbP.tier === "High-End" ? 95 : mbP.socket === "AM5" ? 78 : 70;
+  const mbScore =
+    mbP.tier === "High-End"
+      ? 95
+      : mbP.tier === "Mainstream"
+        ? mbP.socket === "AM5" || mbP.socket === "LGA1851"
+          ? 80
+          : 72
+        : 60;
   const ramScore =
     ramP.capacityGb >= 64 ? 100 : ramP.capacityGb >= 32 ? 78 : 42;
-  const ssdScore = ssdP.capacityTb >= 2 ? 100 : ssdP.gen4HighSpeed ? 84 : 62;
+  const ssdScore =
+    ssdP.capacityTb >= 2
+      ? 100
+      : ssdP.gen4HighSpeed
+        ? 84
+        : ssdP.capacityTb >= 1
+          ? 65
+          : 46;
   const psuScore = psuP.efficiency === "Gold" ? 90 : 65;
 
   const coolingBonus =
@@ -498,6 +512,9 @@ export function autoBuildPc(
       )
     : coolerCasePairs;
 
+  const minGlobalPairPrice = coolerCasePairs[0]?.pairPrice ?? 0;
+  const minFilteredPairPrice = filteredCoolerCasePairs[0]?.pairPrice ?? 0;
+
   for (const cpu of cpuEntries) {
     const cpuMatchesLock = !lockCpuId || cpu.comp.id === lockCpuId;
 
@@ -507,6 +524,9 @@ export function autoBuildPc(
 
       for (const ram of ramEntries) {
         if (mb.prof.ramSupport === "DDR5" && ram.prof.type === "DDR4") {
+          continue;
+        }
+        if (mb.prof.ramSupport === "DDR4" && ram.prof.type === "DDR5") {
           continue;
         }
         if (!cpu.prof.supportsDdr4 && ram.prof.type === "DDR4") {
@@ -540,7 +560,7 @@ export function autoBuildPc(
                 psuMatchesLock && (!lockSsdId || ssd.comp.id === lockSsdId);
 
               // Find globalMin fastest: first compatible cooler+case pair in price-sorted list
-              if (corePrice < globalMinPrice) {
+              if (corePrice + minGlobalPairPrice < globalMinPrice) {
                 for (const pair of coolerCasePairs) {
                   const totalPrice = corePrice + pair.pairPrice;
                   if (totalPrice >= globalMinPrice) break;
@@ -586,8 +606,18 @@ export function autoBuildPc(
               }
 
               if (!coreMatchesLock) continue;
+              if (
+                constraintMin !== null &&
+                corePrice + minFilteredPairPrice > budgetVnd
+              ) {
+                continue;
+              }
 
               for (const pair of filteredCoolerCasePairs) {
+                const totalPrice = corePrice + pair.pairPrice;
+                if (totalPrice > budgetVnd && totalPrice >= constraintMinPrice) {
+                  break;
+                }
                 if (
                   pair.cooler.prof.radiatorMm > 0 &&
                   psu.prof.watts < minBaseWatts + 15
@@ -604,8 +634,6 @@ export function autoBuildPc(
                   pair.cooler.prof
                 );
                 if (!caseCompat.ok) continue;
-
-                const totalPrice = corePrice + pair.pairPrice;
 
                 if (totalPrice < constraintMinPrice) {
                   constraintMinPrice = totalPrice;
@@ -748,6 +776,21 @@ export function autoBuildPc(
     ) {
       conflicts.push(
         `${lockedMb.name} chỉ hỗ trợ chuẩn RAM DDR5, không khớp với ${lockedRam.name} (${ramP.type}).`
+      );
+      conflictingIds.add(lockedMb.id);
+      conflictingIds.add(lockedRam.id);
+    }
+
+    if (
+      lockedMb &&
+      lockedRam &&
+      mbP &&
+      ramP &&
+      mbP.ramSupport === "DDR4" &&
+      ramP.type === "DDR5"
+    ) {
+      conflicts.push(
+        `${lockedMb.name} chỉ hỗ trợ chuẩn RAM DDR4, không khớp với ${lockedRam.name} (${ramP.type}).`
       );
       conflictingIds.add(lockedMb.id);
       conflictingIds.add(lockedRam.id);

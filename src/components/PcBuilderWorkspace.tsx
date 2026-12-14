@@ -553,29 +553,66 @@ export function PcBuilderWorkspace({
                       </div>
                     )}
 
-                    {picked && (
-                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-white/[0.06] pt-2">
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          {CLOUDFLARE_PROTECTED_SHOPS.map((shop) => (
-                            <a
-                              key={`${category}-${shop.id}`}
-                              href={shop.buildSearchUrl(picked.name)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              title={`${shop.buttonLabel}: ${picked.name} — ${CLOUDFLARE_SEARCH_NOTE}`}
-                              className="inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#11141B] px-2 py-0.5 text-[10px] font-medium text-[#9BA3B0] transition-colors hover:border-sky-500/35 hover:text-sky-200"
-                            >
-                              <Search className="h-2.5 w-2.5 text-sky-400" />
-                              {shop.buttonLabel}
-                              <ExternalLink className="h-2.5 w-2.5" />
-                            </a>
-                          ))}
+                    {picked && (() => {
+                      const syncedCfOffers = CLOUDFLARE_PROTECTED_SHOPS.map((shop) => {
+                        const match = picked.offers.find(
+                          (offer) => offer.shop === shop.name,
+                        );
+                        return match ? { shop, offer: match } : null;
+                      }).filter(
+                        (
+                          entry,
+                        ): entry is {
+                          shop: (typeof CLOUDFLARE_PROTECTED_SHOPS)[number];
+                          offer: (typeof picked.offers)[number];
+                        } => entry !== null,
+                      );
+                      const pendingCfShops = CLOUDFLARE_PROTECTED_SHOPS.filter(
+                        (shop) =>
+                          !picked.offers.some((offer) => offer.shop === shop.name),
+                      );
+                      return (
+                        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 border-t border-white/[0.06] pt-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {syncedCfOffers.map(({ shop, offer }) => (
+                              <a
+                                key={`${category}-${shop.id}-synced`}
+                                href={offer.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title={offer.product_name}
+                                className="inline-flex items-center gap-1 rounded border border-emerald-500/25 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300 transition-colors hover:border-emerald-500/45"
+                              >
+                                <span>{shop.name}:</span>
+                                <span className="font-mono font-semibold tabular-nums">
+                                  {formatVND(offer.price)}
+                                </span>
+                                <ExternalLink className="h-2.5 w-2.5" />
+                              </a>
+                            ))}
+                            {pendingCfShops.map((shop) => (
+                              <a
+                                key={`${category}-${shop.id}`}
+                                href={shop.buildSearchUrl(picked.name)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title={`${shop.buttonLabel}: ${picked.name} — ${CLOUDFLARE_SEARCH_NOTE}`}
+                                className="inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#11141B] px-2 py-0.5 text-[10px] font-medium text-[#9BA3B0] transition-colors hover:border-sky-500/35 hover:text-sky-200"
+                              >
+                                <Search className="h-2.5 w-2.5 text-sky-400" />
+                                {shop.buttonLabel}
+                                <ExternalLink className="h-2.5 w-2.5" />
+                              </a>
+                            ))}
+                          </div>
+                          <span className="text-[10px] text-slate-500">
+                            {pendingCfShops.length > 0
+                              ? CLOUDFLARE_SEARCH_NOTE
+                              : "Đã đồng bộ giá local"}
+                          </span>
                         </div>
-                        <span className="text-[10px] text-slate-500">
-                          {CLOUDFLARE_SEARCH_NOTE}
-                        </span>
-                      </div>
-                    )}
+                      );
+                    })()}
                   </div>
                 );
               })}
@@ -709,6 +746,7 @@ export function PcBuilderWorkspace({
             selectedParts={BUILDER_CATEGORIES.map((category) => ({
               category,
               name: resolvedParts[category]?.name ?? category,
+              offers: resolvedParts[category]?.offers ?? [],
             }))}
           />
         </section>

@@ -292,6 +292,15 @@ export function PriceTrackerBoard({ components }: PriceTrackerBoardProps) {
                   {filteredComponents.map((comp) => {
                     const isExpanded = Boolean(expandedIds[comp.id]);
                     const hasMultipleOffers = comp.offers.length > 0;
+                    const syncedShopNames = new Set(
+                      comp.offers.map((offer) => offer.shop),
+                    );
+                    const pendingExternalShops =
+                      CLOUDFLARE_PROTECTED_SHOPS.filter(
+                        (shop) => !syncedShopNames.has(shop.name),
+                      );
+                    const canExpandRow =
+                      hasMultipleOffers || pendingExternalShops.length > 0;
 
                     return (
                       <Fragment key={comp.id}>
@@ -368,9 +377,27 @@ export function PriceTrackerBoard({ components }: PriceTrackerBoardProps) {
                                 )}
                               </div>
                             ) : (
-                              <span className="text-xs text-slate-500">
-                                Tạm hết hàng
-                              </span>
+                              <div className="flex items-center gap-2">
+                                <span className="text-xs text-slate-500">
+                                  Tạm hết hàng
+                                </span>
+                                {pendingExternalShops.length > 0 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => toggleExpand(comp.id)}
+                                    aria-expanded={isExpanded}
+                                    aria-label={`Tra cứu Nguyễn Công PC và HACOM cho ${comp.name}`}
+                                    className="inline-flex items-center gap-1 rounded border border-sky-500/25 bg-sky-500/10 px-1.5 py-0.5 text-[11px] font-medium text-sky-200 transition-colors hover:border-sky-500/40"
+                                  >
+                                    <span>Tra cứu thêm</span>
+                                    {isExpanded ? (
+                                      <ChevronUp className="h-3 w-3" />
+                                    ) : (
+                                      <ChevronDown className="h-3 w-3" />
+                                    )}
+                                  </button>
+                                )}
+                              </div>
                             )}
                           </td>
 
@@ -391,95 +418,107 @@ export function PriceTrackerBoard({ components }: PriceTrackerBoardProps) {
                           </td>
                         </tr>
 
-                        {isExpanded && comp.offers.length > 0 && (
+                        {isExpanded && canExpandRow && (
                           <tr className="bg-[#0D1016]">
                             <td colSpan={5} className="px-4 py-3">
                               <div className="rounded-lg border border-white/[0.06] bg-[#11141B] p-3">
-                                <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-[#9BA3B0]">
-                                  <Store className="h-3.5 w-3.5 text-slate-400" />
-                                  So sánh giá theo từng shop (
-                                  {comp.offers.length} kết quả khớp)
-                                </div>
-                                <div className="divide-y divide-white/[0.05]">
-                                  {comp.offers.map((offer, idx) => {
-                                    const gap =
-                                      comp.cheapest_price !== null
-                                        ? offer.price - comp.cheapest_price
-                                        : 0;
-                                    return (
-                                      <div
-                                        key={`${comp.id}-${offer.shop}`}
-                                        className="flex items-center justify-between gap-4 py-2 first:pt-0 last:pb-0"
-                                      >
-                                        <div className="min-w-0 flex-1">
-                                          <div className="flex items-center gap-2">
-                                            <span className="text-xs font-semibold text-[#F3F5F8]">
-                                              {offer.shop}
-                                            </span>
-                                            {idx === 0 && (
-                                              <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">
-                                                Rẻ nhất
-                                              </span>
-                                            )}
-                                          </div>
-                                          <p
-                                            className="mt-0.5 truncate text-xs text-slate-400"
-                                            title={offer.product_name}
+                                {comp.offers.length > 0 && (
+                                  <>
+                                    <div className="mb-2 flex items-center gap-1.5 text-xs font-medium text-[#9BA3B0]">
+                                      <Store className="h-3.5 w-3.5 text-slate-400" />
+                                      So sánh giá theo từng shop (
+                                      {comp.offers.length} kết quả khớp)
+                                    </div>
+                                    <div className="divide-y divide-white/[0.05]">
+                                      {comp.offers.map((offer, idx) => {
+                                        const gap =
+                                          comp.cheapest_price !== null
+                                            ? offer.price - comp.cheapest_price
+                                            : 0;
+                                        return (
+                                          <div
+                                            key={`${comp.id}-${offer.shop}`}
+                                            className="flex items-center justify-between gap-4 py-2 first:pt-0 last:pb-0"
                                           >
-                                            {offer.product_name}
-                                          </p>
-                                        </div>
-
-                                        <div className="flex shrink-0 items-center gap-4">
-                                          <div className="text-right">
-                                            <p className="font-mono text-xs font-semibold text-[#F3F5F8] tabular-nums">
-                                              {formatVND(offer.price)}
-                                            </p>
-                                            {gap > 0 && (
-                                              <p className="font-mono text-[11px] text-slate-500 tabular-nums">
-                                                +{formatVND(gap)}
+                                            <div className="min-w-0 flex-1">
+                                              <div className="flex items-center gap-2">
+                                                <span className="text-xs font-semibold text-[#F3F5F8]">
+                                                  {offer.shop}
+                                                </span>
+                                                {idx === 0 && (
+                                                  <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-300">
+                                                    Rẻ nhất
+                                                  </span>
+                                                )}
+                                              </div>
+                                              <p
+                                                className="mt-0.5 truncate text-xs text-slate-400"
+                                                title={offer.product_name}
+                                              >
+                                                {offer.product_name}
                                               </p>
-                                            )}
-                                          </div>
-                                          <a
-                                            href={offer.url}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-1 rounded border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-xs text-[#F3F5F8] transition-colors hover:border-white/[0.2] hover:bg-white/[0.08]"
-                                          >
-                                            Mở shop
-                                            <ExternalLink className="h-3 w-3" />
-                                          </a>
-                                        </div>
-                                      </div>
-                                    );
-                                  })}
-                                </div>
+                                            </div>
 
-                                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5">
-                                  <span className="text-[11px] text-[#9BA3B0]">
-                                    Tra cứu thêm —{" "}
-                                    <span className="text-slate-400">
-                                      {CLOUDFLARE_SEARCH_NOTE}:
+                                            <div className="flex shrink-0 items-center gap-4">
+                                              <div className="text-right">
+                                                <p className="font-mono text-xs font-semibold text-[#F3F5F8] tabular-nums">
+                                                  {formatVND(offer.price)}
+                                                </p>
+                                                {gap > 0 && (
+                                                  <p className="font-mono text-[11px] text-slate-500 tabular-nums">
+                                                    +{formatVND(gap)}
+                                                  </p>
+                                                )}
+                                              </div>
+                                              <a
+                                                href={offer.url}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex items-center gap-1 rounded border border-white/[0.1] bg-white/[0.04] px-2.5 py-1 text-xs text-[#F3F5F8] transition-colors hover:border-white/[0.2] hover:bg-white/[0.08]"
+                                              >
+                                                Mở shop
+                                                <ExternalLink className="h-3 w-3" />
+                                              </a>
+                                            </div>
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  </>
+                                )}
+
+                                {pendingExternalShops.length > 0 && (
+                                  <div
+                                    className={
+                                      comp.offers.length > 0
+                                        ? "mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-white/[0.06] pt-2.5"
+                                        : "flex flex-wrap items-center justify-between gap-2"
+                                    }
+                                  >
+                                    <span className="text-[11px] text-[#9BA3B0]">
+                                      Tra cứu thêm —{" "}
+                                      <span className="text-slate-400">
+                                        {CLOUDFLARE_SEARCH_NOTE}:
+                                      </span>
                                     </span>
-                                  </span>
-                                  <div className="flex flex-wrap items-center gap-2">
-                                    {CLOUDFLARE_PROTECTED_SHOPS.map((shop) => (
-                                      <a
-                                        key={`${comp.id}-${shop.id}`}
-                                        href={shop.buildSearchUrl(comp.name)}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        title={`${shop.buttonLabel} (${CLOUDFLARE_SEARCH_NOTE})`}
-                                        className="inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#0D1016] px-2.5 py-1 text-[11px] font-medium text-sky-200 transition-colors hover:border-sky-500/40 hover:bg-sky-500/10"
-                                      >
-                                        <Search className="h-3 w-3 text-sky-400" />
-                                        {shop.buttonLabel}
-                                        <ExternalLink className="h-2.5 w-2.5" />
-                                      </a>
-                                    ))}
+                                    <div className="flex flex-wrap items-center gap-2">
+                                      {pendingExternalShops.map((shop) => (
+                                        <a
+                                          key={`${comp.id}-${shop.id}`}
+                                          href={shop.buildSearchUrl(comp.name)}
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          title={`${shop.buttonLabel} (${CLOUDFLARE_SEARCH_NOTE})`}
+                                          className="inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#0D1016] px-2.5 py-1 text-[11px] font-medium text-sky-200 transition-colors hover:border-sky-500/40 hover:bg-sky-500/10"
+                                        >
+                                          <Search className="h-3 w-3 text-sky-400" />
+                                          {shop.buttonLabel}
+                                          <ExternalLink className="h-2.5 w-2.5" />
+                                        </a>
+                                      ))}
+                                    </div>
                                   </div>
-                                </div>
+                                )}
                               </div>
                             </td>
                           </tr>
@@ -496,6 +535,15 @@ export function PriceTrackerBoard({ components }: PriceTrackerBoardProps) {
           <div className="space-y-2.5 md:hidden">
             {filteredComponents.map((comp) => {
               const isExpanded = Boolean(expandedIds[comp.id]);
+              const syncedShopNames = new Set(
+                comp.offers.map((offer) => offer.shop),
+              );
+              const pendingExternalShops = CLOUDFLARE_PROTECTED_SHOPS.filter(
+                (shop) => !syncedShopNames.has(shop.name),
+              );
+              const canExpandCard =
+                comp.offers.length > 0 || pendingExternalShops.length > 0;
+
               return (
                 <article
                   key={comp.id}
@@ -529,9 +577,13 @@ export function PriceTrackerBoard({ components }: PriceTrackerBoardProps) {
                           diff={comp.price_diff}
                           diffPercent={comp.price_diff_percent}
                         />
-                        {comp.cheapest_shop && (
+                        {comp.cheapest_shop ? (
                           <span className="text-xs text-[#9BA3B0]">
                             tại {comp.cheapest_shop}
+                          </span>
+                        ) : (
+                          <span className="text-xs text-slate-500">
+                            Tạm hết hàng
                           </span>
                         )}
                       </div>
@@ -550,7 +602,7 @@ export function PriceTrackerBoard({ components }: PriceTrackerBoardProps) {
                     )}
                   </div>
 
-                  {comp.offers.length > 0 && (
+                  {canExpandCard && (
                     <div className="mt-2.5 border-t border-white/[0.06] pt-2">
                       <button
                         type="button"
@@ -558,7 +610,11 @@ export function PriceTrackerBoard({ components }: PriceTrackerBoardProps) {
                         className="flex w-full items-center justify-between text-xs font-medium text-[#9BA3B0]"
                       >
                         <span>
-                          So sánh {comp.offers.length} shop + tra cứu thêm
+                          {comp.offers.length > 0
+                            ? pendingExternalShops.length > 0
+                              ? `So sánh ${comp.offers.length} shop + tra cứu thêm`
+                              : `So sánh ${comp.offers.length} shop`
+                            : "Tra cứu Nguyễn Công PC / HACOM"}
                         </span>
                         {isExpanded ? (
                           <ChevronUp className="h-3.5 w-3.5" />
@@ -594,26 +650,28 @@ export function PriceTrackerBoard({ components }: PriceTrackerBoardProps) {
                             </div>
                           ))}
 
-                          <div className="rounded-lg border border-white/[0.06] bg-[#0D1016] p-2.5">
-                            <p className="text-[10px] text-slate-400">
-                              {CLOUDFLARE_SEARCH_NOTE}:
-                            </p>
-                            <div className="mt-1.5 flex flex-wrap gap-1.5">
-                              {CLOUDFLARE_PROTECTED_SHOPS.map((shop) => (
-                                <a
-                                  key={`${comp.id}-m-${shop.id}`}
-                                  href={shop.buildSearchUrl(comp.name)}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#11141B] px-2 py-1 text-[11px] font-medium text-sky-200"
-                                >
-                                  <Search className="h-3 w-3 text-sky-400" />
-                                  {shop.buttonLabel}
-                                  <ExternalLink className="h-2.5 w-2.5" />
-                                </a>
-                              ))}
+                          {pendingExternalShops.length > 0 && (
+                            <div className="rounded-lg border border-white/[0.06] bg-[#0D1016] p-2.5">
+                              <p className="text-[10px] text-slate-400">
+                                {CLOUDFLARE_SEARCH_NOTE}:
+                              </p>
+                              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                                {pendingExternalShops.map((shop) => (
+                                  <a
+                                    key={`${comp.id}-m-${shop.id}`}
+                                    href={shop.buildSearchUrl(comp.name)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 rounded border border-white/[0.1] bg-[#11141B] px-2 py-1 text-[11px] font-medium text-sky-200"
+                                  >
+                                    <Search className="h-3 w-3 text-sky-400" />
+                                    {shop.buttonLabel}
+                                    <ExternalLink className="h-2.5 w-2.5" />
+                                  </a>
+                                ))}
+                              </div>
                             </div>
-                          </div>
+                          )}
                         </div>
                       )}
                     </div>

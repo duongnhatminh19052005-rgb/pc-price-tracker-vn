@@ -168,15 +168,47 @@ GLOBAL_EXCLUDE_PHRASES = [
     "miếng dán",
     "lưới lọc",
     "fan case",
+    "cũ 99",
+    "99%",
+    "trôi bảo hành",
+    "trôi bh",
+    "(cũ)",
+    " - cũ",
+    "hàng lướt",
+    "open box",
+    "openbox",
+    "đã sử dụng",
+    "ai box",
+    "egpu",
+    "demo",
+    "xả kho hàng lỗi",
 ]
 
 CATEGORY_RULES: dict[str, dict[str, list[str]]] = {
     "CPU": {
         "require_any": ["cpu", "vi xử lý", "ryzen", "core i", "core ultra", "pentium", "celeron"],
-        "forbid_any": ["mainboard", "bo mạch chủ", "card màn hình", "vga ", "nguồn", "vỏ case", "case máy tính", "thùng máy", "tản nhiệt"],
+        "forbid_any": [
+            "mainboard",
+            "bo mạch chủ",
+            "card màn hình",
+            "vga ",
+            "radeon",
+            "rx 6600",
+            "rx 6750",
+            "rx 7600",
+            "rx 7700",
+            "rx 7800",
+            "rx 9070",
+            "rtx ",
+            "nguồn",
+            "vỏ case",
+            "case máy tính",
+            "thùng máy",
+            "tản nhiệt",
+        ],
     },
     "VGA": {
-        "require_any": ["card màn hình", "vga", "card đồ họa", "geforce", "radeon", "rtx", "rx "],
+        "require_any": ["card màn hình", "vga", "card đồ họa", "geforce", "radeon", "rtx", "gtx", "rx "],
         "forbid_any": [
             "mainboard",
             "bo mạch chủ",
@@ -270,6 +302,9 @@ CATEGORY_RULES: dict[str, dict[str, list[str]]] = {
             "ls520",
             "lt720",
             "nautilus",
+            "se-214",
+            "se 214",
+            "ag400",
         ],
         "forbid_any": [
             "mainboard",
@@ -987,6 +1022,21 @@ def validate_ram_specs(title_lower: str, specs: dict[str, Any]) -> bool:
 
 
 def validate_ssd_specs(title_lower: str, specs: dict[str, Any]) -> bool:
+    capacity_gb = specs.get("capacity_gb")
+    if capacity_gb is not None:
+        capacity_gb = int(capacity_gb)
+        if capacity_gb == 500:
+            if not re.search(
+                r"(?<![a-z0-9])(?:480\s*g(?:b)?|500\s*g(?:b)?|512\s*g(?:b)?)(?![a-z0-9])",
+                title_lower,
+            ):
+                return False
+            if re.search(
+                r"(?<![a-z0-9])(?:120\s*g(?:b)?|128\s*g(?:b)?|240\s*g(?:b)?|250\s*g(?:b)?|256\s*g(?:b)?|1\s*tb|1000\s*g(?:b)?|1024\s*g(?:b)?|2\s*tb|2000\s*g(?:b)?|2048\s*g(?:b)?|4\s*tb|4000\s*g(?:b)?|8\s*tb)(?![a-z0-9])",
+                title_lower,
+            ):
+                return False
+
     capacity_tb = specs.get("capacity_tb")
     if capacity_tb is not None:
         capacity_tb = int(capacity_tb)
@@ -1065,11 +1115,19 @@ def validate_vga_specs(title_lower: str, specs: dict[str, Any]) -> bool:
         )
         and not has_xtx
     )
+    has_gre = bool(
+        re.search(
+            rf"(?:{re.escape(gpu_model)}\s*gre(?![a-z])|(?<![a-z0-9])gre(?![a-z0-9]))",
+            title_lower,
+        )
+    )
 
     if has_xtx:
         actual_suffix = "xtx"
     elif has_xt:
         actual_suffix = "xt"
+    elif has_gre:
+        actual_suffix = "gre"
     elif has_ti and has_super:
         actual_suffix = "ti super"
     elif has_ti:
@@ -1089,7 +1147,7 @@ def validate_vga_specs(title_lower: str, specs: dict[str, Any]) -> bool:
         found_vrams = {
             int(v)
             for v in re.findall(
-                r"(?<![a-z0-9])o?(4|6|8|10|12|16|20|24|32)\s*(?:gb|gd|g)(?![a-z0-9])",
+                r"(?<![a-z0-9])o?(4|6|8|10|12|16|20|24|32)\s*(?:gddr[0-9x]*|gd[0-9x]*|gb|g)(?![a-z0-9])",
                 title_lower,
             )
         }
@@ -1139,6 +1197,28 @@ def validate_psu_specs(title_lower: str, specs: dict[str, Any]) -> bool:
     return True
 
 
+def validate_mainboard_specs(title_lower: str, specs: dict[str, Any]) -> bool:
+    ram_type = str(specs.get("ram_type") or "").lower().strip()
+    if not ram_type:
+        return True
+
+    has_ddr4 = bool(re.search(r"(?<![a-z0-9])(?:ddr4|d4)(?![a-z0-9])", title_lower))
+    has_ddr5 = bool(re.search(r"(?<![a-z0-9])(?:ddr5|d5)(?![a-z0-9])", title_lower))
+
+    if ram_type == "ddr4":
+        if has_ddr5:
+            return False
+        if specs.get("require_ram_type_explicit") and not has_ddr4:
+            return False
+    elif ram_type == "ddr5":
+        if has_ddr4:
+            return False
+        if specs.get("require_ram_type_explicit") and not has_ddr5:
+            return False
+
+    return True
+
+
 def is_valid_candidate(candidate: dict[str, Any], item: dict[str, Any]) -> bool:
     title = unicodedata.normalize("NFC", candidate["product_name"])
     price = candidate["price"]
@@ -1183,6 +1263,8 @@ def is_valid_candidate(candidate: dict[str, Any], item: dict[str, Any]) -> bool:
         if category == "VGA" and not validate_vga_specs(title_lower, specs):
             return False
         if category == "PSU" and not validate_psu_specs(title_lower, specs):
+            return False
+        if category == "Mainboard" and not validate_mainboard_specs(title_lower, specs):
             return False
 
     return True
@@ -1405,45 +1487,62 @@ def load_previous_prices(today_str: str) -> dict[str, int]:
     }
 
 
+def match_candidates_for_item(
+    raw_candidates: list[dict[str, Any]],
+    item: dict[str, Any],
+) -> list[dict[str, Any]]:
+    seen_keys: set[tuple[str, int]] = set()
+    valid: list[dict[str, Any]] = []
+    for cand in raw_candidates:
+        if not is_valid_candidate(cand, item):
+            continue
+        dedup_key = (
+            unicodedata.normalize("NFC", cand["product_name"]).strip().lower(),
+            cand["price"],
+        )
+        if dedup_key in seen_keys:
+            continue
+        seen_keys.add(dedup_key)
+        title_lower = unicodedata.normalize("NFC", cand["product_name"]).lower()
+        enriched = {
+            **cand,
+            "_is_premium": is_premium_variant(title_lower, item),
+        }
+        valid.append(enriched)
+    valid.sort(key=lambda c: (1 if c["_is_premium"] else 0, c["price"]))
+    return valid
+
+
 def scrape_shop_for_watchlist(
     shop_name: str,
     scraper_fn: Callable[[str], list[dict[str, Any]]],
     watchlist: list[dict[str, Any]],
 ) -> tuple[str, dict[str, list[dict[str, Any]]], bool, str | None]:
-    matched_by_item: dict[str, list[dict[str, Any]]] = {}
+    unique_queries = list(dict.fromkeys(item["query"] for item in watchlist))
+    query_cache: dict[str, list[dict[str, Any]]] = {}
     ok = False
     first_error: str | None = None
 
-    for item in watchlist:
-        try:
-            raw_candidates = scraper_fn(item["query"])
-            ok = True
-            seen_keys: set[tuple[str, int]] = set()
-            valid: list[dict[str, Any]] = []
-            for cand in raw_candidates:
-                if not is_valid_candidate(cand, item):
-                    continue
-                dedup_key = (
-                    unicodedata.normalize("NFC", cand["product_name"]).strip().lower(),
-                    cand["price"],
-                )
-                if dedup_key in seen_keys:
-                    continue
-                seen_keys.add(dedup_key)
-                title_lower = unicodedata.normalize(
-                    "NFC", cand["product_name"]
-                ).lower()
-                enriched = {
-                    **cand,
-                    "_is_premium": is_premium_variant(title_lower, item),
-                }
-                valid.append(enriched)
-            valid.sort(key=lambda c: (1 if c["_is_premium"] else 0, c["price"]))
-            matched_by_item[item["id"]] = valid
-        except Exception as exc:
-            if first_error is None:
-                first_error = str(exc)
-            matched_by_item[item["id"]] = []
+    with ThreadPoolExecutor(max_workers=2) as query_pool:
+        future_map = {
+            q: query_pool.submit(scraper_fn, q) for q in unique_queries
+        }
+        for q, future in future_map.items():
+            try:
+                query_cache[q] = future.result()
+                ok = True
+            except Exception as exc:
+                if first_error is None:
+                    first_error = str(exc)
+                query_cache[q] = []
+
+    matched_by_item: dict[str, list[dict[str, Any]]] = {
+        item["id"]: match_candidates_for_item(
+            query_cache.get(item["query"], []),
+            item,
+        )
+        for item in watchlist
+    }
 
     return shop_name, matched_by_item, ok, first_error
 

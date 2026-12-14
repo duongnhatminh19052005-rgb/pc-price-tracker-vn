@@ -1,14 +1,47 @@
 [
   {
-    "id": "cpu-ryzen-5-7500f",
-    "name": "AMD Ryzen 5 7500F",
+    "id": "cpu-core-i3-12100f",
+    "name": "Intel Core i3-12100F",
     "category": "CPU",
-    "spec_note": "6 nhân / 12 luồng · Socket AM5 · Boost 5.0GHz",
-    "query": "ryzen 5 7500f",
-    "must_include": ["7500f"],
-    "must_exclude": ["7600", "7500x3d", "7500"],
-    "min_price_vnd": 2600000,
-    "max_price_vnd": 5200000
+    "spec_note": "4 nhân / 8 luồng · LGA 1700 · Boost 4.3GHz",
+    "query": "i3 12100f",
+    "must_include": ["12100f"],
+    "must_exclude": ["12100"],
+    "min_price_vnd": 1500000,
+    "max_price_vnd": 3500000
+  },
+  {
+    "id": "cpu-core-i5-12400f",
+    "name": "Intel Core i5-12400F",
+    "category": "CPU",
+    "spec_note": "6 nhân / 12 luồng · LGA 1700 · Boost 4.4GHz",
+    "query": "i5 12400f",
+    "must_include": ["12400f"],
+    "must_exclude": ["12400"],
+    "min_price_vnd": 2200000,
+    "max_price_vnd": 4500000
+  },
+  {
+    "id": "cpu-core-i5-13400f",
+    "name": "Intel Core i5-13400F",
+    "category": "CPU",
+    "spec_note": "10 nhân / 16 luồng · LGA 1700 · Boost 4.6GHz",
+    "query": "i5 13400f",
+    "must_include": ["13400f"],
+    "must_exclude": ["13400"],
+    "min_price_vnd": 2800000,
+    "max_price_vnd": 6000000
+  },
+  {
+    "id": "cpu-core-i5-14400f",
+    "name": "Intel Core i5-14400F",
+    "category": "CPU",
+    "spec_note": "10 nhân / 16 luồng · LGA 1700 · Boost 4.7GHz",
+    "query": "i5 14400f",
+    "must_include": ["14400f"],
+    "must_exclude": ["14400"],
+    "min_price_vnd": 2800000,
+    "max_price_vnd": 6000000
   },
   {
     "id": "cpu-core-i5-14600kf",
@@ -22,15 +55,341 @@
     "max_price_vnd": 8000000
   },
   {
+    "id": "cpu-core-i7-13700k",
+    "name": "Intel Core i7-13700K",
+    "category": "CPU",
+    "spec_note": "16 nhân / 24 luồng · LGA 1700 · Boost 5.4GHz",
+    "query": "i7 13700k",
+    "must_include": ["13700k"],
+    "must_exclude": ["13700kf", "13700f", "13700"],
+    "min_price_vnd": 6000000,
+    "max_price_vnd": 13500000
+  },
+  {
+    "id": "cpu-core-i7-14700k",
+    "name": "Intel Core i7-14700K",
+    "category": "CPU",
+    "spec_note": "20 nhân / 28 luồng · LGA 1700 · Boost 5.6GHz",
+    "query": "i7 14700k",
+    "must_include": ["14700k"],
+    "must_exclude": ["14700kf", "14700f", "14700"],
+    "min_price_vnd": 7000000,
+    "max_price_vnd": 14500000
+  },
+  {
+    "id": "cpu-core-ultra-5-245kf",
+    "name": "Intel Core Ultra 5 245KF",
+    "category": "CPU",
+    "spec_note": "14 nhân / 14 luồng · LGA 1851 · Arrow Lake",
+    "query": "ultra 5 245kf",
+    "must_include": ["ultra", "245kf"],
+    "must_exclude": ["245k", "245"],
+    "min_price_vnd": 4000000,
+    "max_price_vnd": 9500000
+  },
+  {
+    "id": "cpu-core-ultra-5-245k",
+    "name": "Intel Core Ultra 5 245K",
+    "category": "CPU",
+    "spec_note": "14 nhân / 14 luồng · LGA 1851 · Có iGPU + NPU",
+    "query": "ultra 5 245k",
+    "must_include": ["ultra", "245k"],
+    "must_exclude": ["245kf", "245"],
+    "min_price_vnd": 4000000,
+    "max_price_vnd": 10000000
+  },
+  {
+    "id": "cpu-core-ultra-7-265kf",
+    "name": "Intel Core Ultra 7 265KF",
+    "category": "CPU",
+    "spec_note": "20 nhân / 20 luồng · LGA 1851 · Boost 5.5GHz",
+    "query": "ultra 7 265kf",
+    "must_include": ["ultra", "265kf"],
+    "must_exclude": ["265k", "265"],
+    "min_price_vnd": 5800000,
+    "max_price_vnd": 12500000
+  },
+  {
+    "id": "cpu-core-ultra-7-265k",
+    "name": "Intel Core Ultra 7 265K",
+    "category": "CPU",
+    "spec_note": "20 nhân / 20 luồng · LGA 1851 · QuickSync + NPU",
+    "query": "ultra 7 265k",
+    "must_include": ["ultra", "265k"],
+    "must_exclude": ["265kf", "265"],
+    "min_price_vnd": 6200000,
+    "max_price_vnd": 13500000
+  },
+  {
+    "id": "cpu-core-ultra-9-285k",
+    "name": "Intel Core Ultra 9 285K",
+    "category": "CPU",
+    "spec_note": "24 nhân / 24 luồng · LGA 1851 · Flagship Arrow Lake",
+    "query": "ultra 9 285k",
+    "must_include": ["ultra", "285k"],
+    "must_exclude": ["285kf", "285"],
+    "min_price_vnd": 9500000,
+    "max_price_vnd": 20000000
+  },
+  {
+    "id": "cpu-ryzen-5-5500",
+    "name": "AMD Ryzen 5 5500",
+    "category": "CPU",
+    "spec_note": "6 nhân / 12 luồng · Socket AM4 · Quốc dân giá rẻ",
+    "query": "ryzen 5 5500",
+    "must_include": ["ryzen", "5500"],
+    "must_exclude": ["5500gt", "5500u", "5500h", "5500x", "5600"],
+    "min_price_vnd": 1600000,
+    "max_price_vnd": 4000000
+  },
+  {
+    "id": "cpu-ryzen-5-5600",
+    "name": "AMD Ryzen 5 5600",
+    "category": "CPU",
+    "spec_note": "6 nhân / 12 luồng · Socket AM4 · PCIe 4.0",
+    "query": "ryzen 5 5600",
+    "must_include": ["ryzen", "5600"],
+    "must_exclude": ["5600x", "5600g", "5600gt", "5600t", "5600u", "5600h"],
+    "min_price_vnd": 2100000,
+    "max_price_vnd": 4800000
+  },
+  {
+    "id": "cpu-ryzen-7-5700x",
+    "name": "AMD Ryzen 7 5700X",
+    "category": "CPU",
+    "spec_note": "8 nhân / 16 luồng · Socket AM4 · TDP 65W",
+    "query": "ryzen 7 5700x",
+    "must_include": ["ryzen", "5700x"],
+    "must_exclude": ["5700x3d", "5700g", "5700"],
+    "min_price_vnd": 2800000,
+    "max_price_vnd": 6200000
+  },
+  {
+    "id": "cpu-ryzen-7-5700x3d",
+    "name": "AMD Ryzen 7 5700X3D",
+    "category": "CPU",
+    "spec_note": "8 nhân / 16 luồng · 3D V-Cache 100MB · AM4",
+    "query": "ryzen 7 5700x3d",
+    "must_include": ["ryzen", "5700x3d"],
+    "must_exclude": ["5800x3d", "7800x3d"],
+    "min_price_vnd": 4500000,
+    "max_price_vnd": 8500000
+  },
+  {
+    "id": "cpu-ryzen-5-7500f",
+    "name": "AMD Ryzen 5 7500F",
+    "category": "CPU",
+    "spec_note": "6 nhân / 12 luồng · Socket AM5 · Boost 5.0GHz",
+    "query": "ryzen 5 7500f",
+    "must_include": ["ryzen", "7500f"],
+    "must_exclude": ["7600", "7500x3d", "7500"],
+    "min_price_vnd": 2600000,
+    "max_price_vnd": 5200000
+  },
+  {
+    "id": "cpu-ryzen-5-7600",
+    "name": "AMD Ryzen 5 7600",
+    "category": "CPU",
+    "spec_note": "6 nhân / 12 luồng · Socket AM5 · Boost 5.1GHz",
+    "query": "ryzen 5 7600",
+    "must_include": ["ryzen", "7600"],
+    "must_exclude": ["7600x", "7600x3d", "7500f", "rx 7600"],
+    "min_price_vnd": 3500000,
+    "max_price_vnd": 7000000
+  },
+  {
+    "id": "cpu-ryzen-7-7700",
+    "name": "AMD Ryzen 7 7700",
+    "category": "CPU",
+    "spec_note": "8 nhân / 16 luồng · Socket AM5 · Boost 5.3GHz",
+    "query": "ryzen 7 7700",
+    "must_include": ["ryzen", "7700"],
+    "must_exclude": ["7700x", "7700x3d", "7700xt", "7700k"],
+    "min_price_vnd": 4000000,
+    "max_price_vnd": 8500000
+  },
+  {
     "id": "cpu-ryzen-7-7800x3d",
     "name": "AMD Ryzen 7 7800X3D",
     "category": "CPU",
     "spec_note": "8 nhân / 16 luồng · 3D V-Cache 104MB · AM5",
     "query": "ryzen 7 7800x3d",
-    "must_include": ["7800x3d"],
+    "must_include": ["ryzen", "7800x3d"],
     "must_exclude": ["9800x3d", "7950x3d", "7900x3d"],
     "min_price_vnd": 6200000,
     "max_price_vnd": 12500000
+  },
+  {
+    "id": "cpu-ryzen-7-9700x",
+    "name": "AMD Ryzen 7 9700X",
+    "category": "CPU",
+    "spec_note": "8 nhân / 16 luồng · Zen 5 AM5 · TDP 65W",
+    "query": "ryzen 7 9700x",
+    "must_include": ["ryzen", "9700x"],
+    "must_exclude": ["9700k", "9800x3d", "9900x"],
+    "min_price_vnd": 5000000,
+    "max_price_vnd": 11500000
+  },
+  {
+    "id": "cpu-ryzen-7-9800x3d",
+    "name": "AMD Ryzen 7 9800X3D",
+    "category": "CPU",
+    "spec_note": "8 nhân / 16 luồng · Zen 5 3D V-Cache · Vua Gaming",
+    "query": "ryzen 7 9800x3d",
+    "must_include": ["ryzen", "9800x3d"],
+    "must_exclude": ["7800x3d", "9950x3d"],
+    "min_price_vnd": 8500000,
+    "max_price_vnd": 16500000
+  },
+  {
+    "id": "cpu-ryzen-9-7950x",
+    "name": "AMD Ryzen 9 7950X",
+    "category": "CPU",
+    "spec_note": "16 nhân / 32 luồng · Socket AM5 · Boost 5.7GHz",
+    "query": "ryzen 9 7950x",
+    "must_include": ["ryzen", "7950x"],
+    "must_exclude": ["7950x3d", "9950x"],
+    "min_price_vnd": 10000000,
+    "max_price_vnd": 20000000
+  },
+  {
+    "id": "cpu-ryzen-9-9950x",
+    "name": "AMD Ryzen 9 9950X",
+    "category": "CPU",
+    "spec_note": "16 nhân / 32 luồng · Zen 5 AM5 · Workstation",
+    "query": "ryzen 9 9950x",
+    "must_include": ["ryzen", "9950x"],
+    "must_exclude": ["9950x3d", "9900x"],
+    "min_price_vnd": 10500000,
+    "max_price_vnd": 19000000
+  },
+  {
+    "id": "vga-gtx-1650-4gb",
+    "name": "NVIDIA GeForce GTX 1650 4GB",
+    "category": "VGA",
+    "spec_note": "4GB GDDR6 · 128-bit · Chống cháy & eSports nhẹ",
+    "query": "gtx 1650",
+    "specs": {
+      "gpu_model": "1650",
+      "suffix": "",
+      "vram_gb": 4
+    },
+    "must_include": ["1650"],
+    "must_exclude": ["super", "1660"],
+    "min_price_vnd": 2800000,
+    "max_price_vnd": 6500000
+  },
+  {
+    "id": "vga-rtx-2060-6gb",
+    "name": "NVIDIA GeForce RTX 2060 6GB",
+    "category": "VGA",
+    "spec_note": "6GB GDDR6 · 192-bit · Turing DLSS",
+    "query": "rtx 2060",
+    "specs": {
+      "gpu_model": "2060",
+      "suffix": "",
+      "vram_gb": 6
+    },
+    "must_include": ["2060"],
+    "must_exclude": ["super", "12gb", "12g", "8gb", "8g"],
+    "min_price_vnd": 3800000,
+    "max_price_vnd": 8500000
+  },
+  {
+    "id": "vga-rtx-2060-super-8gb",
+    "name": "NVIDIA GeForce RTX 2060 Super 8GB",
+    "category": "VGA",
+    "spec_note": "8GB GDDR6 · 256-bit · Turing",
+    "query": "rtx 2060 super",
+    "specs": {
+      "gpu_model": "2060",
+      "suffix": "super",
+      "vram_gb": 8
+    },
+    "must_include": ["2060", "super"],
+    "must_exclude": ["6gb", "6g"],
+    "min_price_vnd": 4500000,
+    "max_price_vnd": 9500000
+  },
+  {
+    "id": "vga-rtx-3050-6gb",
+    "name": "NVIDIA GeForce RTX 3050 6GB",
+    "category": "VGA",
+    "spec_note": "6GB GDDR6 · 70W không nguồn phụ · Phổ thông",
+    "query": "rtx 3050 6g",
+    "specs": {
+      "gpu_model": "3050",
+      "suffix": "",
+      "vram_gb": 6
+    },
+    "must_include": ["3050"],
+    "must_exclude": ["8gb", "8g", "8gd", "o8g"],
+    "min_price_vnd": 3600000,
+    "max_price_vnd": 7000000
+  },
+  {
+    "id": "vga-rtx-3050-8gb",
+    "name": "NVIDIA GeForce RTX 3050 8GB",
+    "category": "VGA",
+    "spec_note": "8GB GDDR6 · 128-bit · Ampere 1080p",
+    "query": "rtx 3050 8g",
+    "specs": {
+      "gpu_model": "3050",
+      "suffix": "",
+      "vram_gb": 8
+    },
+    "must_include": ["3050"],
+    "must_exclude": ["6gb", "6g", "6gd", "o6g"],
+    "min_price_vnd": 4800000,
+    "max_price_vnd": 9000000
+  },
+  {
+    "id": "vga-rtx-3060-12gb",
+    "name": "NVIDIA GeForce RTX 3060 12GB",
+    "category": "VGA",
+    "spec_note": "12GB GDDR6 · 192-bit · Quốc dân 12GB AI/Đồ họa",
+    "query": "rtx 3060 12g",
+    "specs": {
+      "gpu_model": "3060",
+      "suffix": "",
+      "vram_gb": 12
+    },
+    "must_include": ["3060"],
+    "must_exclude": ["ti", "8gb", "8g", "8gd", "o8g"],
+    "min_price_vnd": 6500000,
+    "max_price_vnd": 13500000
+  },
+  {
+    "id": "vga-rtx-3060-ti-8gb",
+    "name": "NVIDIA GeForce RTX 3060 Ti 8GB",
+    "category": "VGA",
+    "spec_note": "8GB GDDR6/6X · 256-bit · Ampere 1080p/2K",
+    "query": "rtx 3060 ti",
+    "specs": {
+      "gpu_model": "3060",
+      "suffix": "ti",
+      "vram_gb": 8
+    },
+    "must_include": ["3060", "ti"],
+    "must_exclude": ["12gb", "12g", "4060"],
+    "min_price_vnd": 7500000,
+    "max_price_vnd": 14500000
+  },
+  {
+    "id": "vga-rtx-3070-8gb",
+    "name": "NVIDIA GeForce RTX 3070 8GB",
+    "category": "VGA",
+    "spec_note": "8GB GDDR6 · 256-bit · Ampere 2K",
+    "query": "rtx 3070",
+    "specs": {
+      "gpu_model": "3070",
+      "suffix": "",
+      "vram_gb": 8
+    },
+    "must_include": ["3070"],
+    "must_exclude": ["ti", "4070", "5070"],
+    "min_price_vnd": 9000000,
+    "max_price_vnd": 18000000
   },
   {
     "id": "vga-rtx-4060-8gb",
@@ -49,36 +408,52 @@
     "max_price_vnd": 12500000
   },
   {
-    "id": "vga-rtx-5060-8gb",
-    "name": "NVIDIA GeForce RTX 5060 8GB",
+    "id": "vga-rtx-4060-ti-8gb",
+    "name": "NVIDIA GeForce RTX 4060 Ti 8GB",
     "category": "VGA",
-    "spec_note": "8GB GDDR7 · Blackwell · DLSS 4",
-    "query": "rtx 5060",
+    "spec_note": "8GB GDDR6 · Ada Lovelace · DLSS 3",
+    "query": "rtx 4060 ti 8g",
     "specs": {
-      "gpu_model": "5060",
-      "suffix": "",
+      "gpu_model": "4060",
+      "suffix": "ti",
       "vram_gb": 8
     },
-    "must_include": ["5060"],
-    "must_exclude": ["5060 ti", "5060ti", "4060", "16gb", "16g"],
-    "min_price_vnd": 9500000,
-    "max_price_vnd": 18000000
+    "must_include": ["4060", "ti"],
+    "must_exclude": ["16gb", "16g", "16gd", "o16g"],
+    "min_price_vnd": 9000000,
+    "max_price_vnd": 17500000
   },
   {
-    "id": "vga-rtx-5060-ti-16gb",
-    "name": "NVIDIA GeForce RTX 5060 Ti 16GB",
+    "id": "vga-rtx-4060-ti-16gb",
+    "name": "NVIDIA GeForce RTX 4060 Ti 16GB",
     "category": "VGA",
-    "spec_note": "16GB GDDR7 · Blackwell · PCIe 5.0",
-    "query": "rtx 5060 ti",
+    "spec_note": "16GB GDDR6 · Ada Lovelace · Local AI Tiết kiệm",
+    "query": "rtx 4060 ti 16g",
     "specs": {
-      "gpu_model": "5060",
+      "gpu_model": "4060",
       "suffix": "ti",
       "vram_gb": 16
     },
-    "must_include": ["5060", "ti"],
+    "must_include": ["4060", "ti"],
     "must_exclude": ["8gb", "8g", "8gd", "o8g"],
-    "min_price_vnd": 14000000,
-    "max_price_vnd": 28000000
+    "min_price_vnd": 10500000,
+    "max_price_vnd": 20000000
+  },
+  {
+    "id": "vga-rtx-4070-12gb",
+    "name": "NVIDIA GeForce RTX 4070 12GB",
+    "category": "VGA",
+    "spec_note": "12GB GDDR6X · 192-bit · Ada Lovelace",
+    "query": "rtx 4070",
+    "specs": {
+      "gpu_model": "4070",
+      "suffix": "",
+      "vram_gb": 12
+    },
+    "must_include": ["4070"],
+    "must_exclude": ["super", "ti", "16gb", "16g"],
+    "min_price_vnd": 13000000,
+    "max_price_vnd": 23000000
   },
   {
     "id": "vga-rtx-4070-super-12gb",
@@ -95,6 +470,87 @@
     "must_exclude": ["4070 ti", "4070ti", "ti super", "16gb", "16g"],
     "min_price_vnd": 15000000,
     "max_price_vnd": 25000000
+  },
+  {
+    "id": "vga-rtx-4070-ti-super",
+    "name": "NVIDIA GeForce RTX 4070 Ti Super 16GB",
+    "category": "VGA",
+    "spec_note": "16GB GDDR6X · 256-bit · Blender & Local AI",
+    "query": "rtx 4070 ti super",
+    "specs": {
+      "gpu_model": "4070",
+      "suffix": "ti super",
+      "vram_gb": 16,
+      "require_vram_explicit": false
+    },
+    "must_include": ["4070", "ti", "super"],
+    "must_exclude": ["12gb", "12g"],
+    "min_price_vnd": 20000000,
+    "max_price_vnd": 34000000
+  },
+  {
+    "id": "vga-rtx-4080-super-16gb",
+    "name": "NVIDIA GeForce RTX 4080 Super 16GB",
+    "category": "VGA",
+    "spec_note": "16GB GDDR6X · 256-bit · 4K Gaming & Render",
+    "query": "rtx 4080 super",
+    "specs": {
+      "gpu_model": "4080",
+      "suffix": "super",
+      "vram_gb": 16
+    },
+    "must_include": ["4080", "super"],
+    "must_exclude": ["5080"],
+    "min_price_vnd": 25000000,
+    "max_price_vnd": 45000000
+  },
+  {
+    "id": "vga-rtx-5060-8gb",
+    "name": "NVIDIA GeForce RTX 5060 8GB",
+    "category": "VGA",
+    "spec_note": "8GB GDDR7 · Blackwell · DLSS 4",
+    "query": "rtx 5060",
+    "specs": {
+      "gpu_model": "5060",
+      "suffix": "",
+      "vram_gb": 8
+    },
+    "must_include": ["5060"],
+    "must_exclude": ["5060 ti", "5060ti", "4060", "16gb", "16g"],
+    "min_price_vnd": 9500000,
+    "max_price_vnd": 18000000
+  },
+  {
+    "id": "vga-rtx-5060-ti-8gb",
+    "name": "NVIDIA GeForce RTX 5060 Ti 8GB",
+    "category": "VGA",
+    "spec_note": "8GB GDDR7 · Blackwell · DLSS 4",
+    "query": "rtx 5060 ti 8g",
+    "specs": {
+      "gpu_model": "5060",
+      "suffix": "ti",
+      "vram_gb": 8
+    },
+    "must_include": ["5060", "ti"],
+    "must_exclude": ["16gb", "16g", "16gd", "o16g"],
+    "min_price_vnd": 10500000,
+    "max_price_vnd": 20000000
+  },
+  {
+    "id": "vga-rtx-5060-ti-16gb",
+    "name": "NVIDIA GeForce RTX 5060 Ti 16GB",
+    "category": "VGA",
+    "spec_note": "16GB GDDR7 · Blackwell · PCIe 5.0",
+    "query": "rtx 5060 ti",
+    "specs": {
+      "gpu_model": "5060",
+      "suffix": "ti",
+      "vram_gb": 16
+    },
+    "must_include": ["5060", "ti"],
+    "must_exclude": ["8gb", "8g", "8gd", "o8g"],
+    "min_price_vnd": 14000000,
+    "max_price_vnd": 28000000
   },
   {
     "id": "vga-rtx-5070-12gb",
@@ -129,6 +585,134 @@
     "max_price_vnd": 50000000
   },
   {
+    "id": "vga-rtx-5080-16gb",
+    "name": "NVIDIA GeForce RTX 5080 16GB",
+    "category": "VGA",
+    "spec_note": "16GB GDDR7 · 960 GB/s · Flagship 4K & AI",
+    "query": "rtx 5080",
+    "specs": {
+      "gpu_model": "5080",
+      "suffix": "",
+      "vram_gb": 16
+    },
+    "must_include": ["5080"],
+    "must_exclude": ["5090", "5070", "5080 ti", "5080ti", "5080 super"],
+    "min_price_vnd": 38000000,
+    "max_price_vnd": 68000000
+  },
+  {
+    "id": "vga-rtx-5090-32gb",
+    "name": "NVIDIA GeForce RTX 5090 32GB",
+    "category": "VGA",
+    "spec_note": "32GB GDDR7 · 1.79 TB/s · Đỉnh cao 4K & Local AI 32B",
+    "query": "rtx 5090",
+    "specs": {
+      "gpu_model": "5090",
+      "suffix": "",
+      "vram_gb": 32
+    },
+    "must_include": ["5090"],
+    "must_exclude": ["5090d", "5080", "ai box", "egpu"],
+    "min_price_vnd": 140000000,
+    "max_price_vnd": 260000000
+  },
+  {
+    "id": "vga-rx-6600-8gb",
+    "name": "AMD Radeon RX 6600 8GB",
+    "category": "VGA",
+    "spec_note": "8GB GDDR6 · RDNA 2 · Gaming 1080p tiết kiệm",
+    "query": "rx 6600",
+    "specs": {
+      "gpu_model": "6600",
+      "suffix": "",
+      "vram_gb": 8
+    },
+    "must_include": ["6600"],
+    "must_exclude": ["xt", "6650", "6600m"],
+    "min_price_vnd": 4500000,
+    "max_price_vnd": 9000000
+  },
+  {
+    "id": "vga-rx-6750-xt-12gb",
+    "name": "AMD Radeon RX 6750 XT 12GB",
+    "category": "VGA",
+    "spec_note": "12GB GDDR6 · RDNA 2 · Gaming 2K",
+    "query": "rx 6750 xt",
+    "specs": {
+      "gpu_model": "6750",
+      "suffix": "xt",
+      "vram_gb": 12
+    },
+    "must_include": ["6750", "xt"],
+    "must_exclude": ["gre"],
+    "min_price_vnd": 7500000,
+    "max_price_vnd": 16000000
+  },
+  {
+    "id": "vga-rx-7600-8gb",
+    "name": "AMD Radeon RX 7600 8GB",
+    "category": "VGA",
+    "spec_note": "8GB GDDR6 · RDNA 3 · Gaming 1080p",
+    "query": "rx 7600",
+    "specs": {
+      "gpu_model": "7600",
+      "suffix": "",
+      "vram_gb": 8
+    },
+    "must_include": ["7600"],
+    "must_exclude": ["xt", "16gb", "16g", "ryzen"],
+    "min_price_vnd": 5800000,
+    "max_price_vnd": 11500000
+  },
+  {
+    "id": "vga-rx-7700-xt-12gb",
+    "name": "AMD Radeon RX 7700 XT 12GB",
+    "category": "VGA",
+    "spec_note": "12GB GDDR6 · RDNA 3 · Gaming 2K",
+    "query": "rx 7700 xt",
+    "specs": {
+      "gpu_model": "7700",
+      "suffix": "xt",
+      "vram_gb": 12
+    },
+    "must_include": ["7700", "xt"],
+    "must_exclude": ["ryzen"],
+    "min_price_vnd": 10000000,
+    "max_price_vnd": 18000000
+  },
+  {
+    "id": "vga-rx-7800-xt-16gb",
+    "name": "AMD Radeon RX 7800 XT 16GB",
+    "category": "VGA",
+    "spec_note": "16GB GDDR6 · 256-bit · RDNA 3 2K",
+    "query": "rx 7800 xt",
+    "specs": {
+      "gpu_model": "7800",
+      "suffix": "xt",
+      "vram_gb": 16
+    },
+    "must_include": ["7800", "xt"],
+    "must_exclude": ["ryzen"],
+    "min_price_vnd": 12000000,
+    "max_price_vnd": 22000000
+  },
+  {
+    "id": "vga-rx-9070-16gb",
+    "name": "AMD Radeon RX 9070 16GB",
+    "category": "VGA",
+    "spec_note": "16GB GDDR6 · RDNA 4 · FSR 4",
+    "query": "rx 9070",
+    "specs": {
+      "gpu_model": "9070",
+      "suffix": "",
+      "vram_gb": 16
+    },
+    "must_include": ["9070"],
+    "must_exclude": ["xt", "xtx", "gre", "12gb", "12g"],
+    "min_price_vnd": 17000000,
+    "max_price_vnd": 30000000
+  },
+  {
     "id": "vga-rx-9070-xt-16gb",
     "name": "AMD Radeon RX 9070 XT 16GB",
     "category": "VGA",
@@ -145,26 +729,220 @@
     "max_price_vnd": 38000000
   },
   {
+    "id": "mb-a520m",
+    "name": "Mainboard A520M (AM4 · DDR4)",
+    "category": "Mainboard",
+    "spec_note": "Micro-ATX · Hỗ trợ Ryzen 3000/5000 · DDR4",
+    "query": "a520m",
+    "specs": {
+      "ram_type": "DDR4"
+    },
+    "must_include": ["a520m"],
+    "must_exclude": ["b550", "a320", "itx"],
+    "min_price_vnd": 1100000,
+    "max_price_vnd": 2200000
+  },
+  {
+    "id": "mb-b550m",
+    "name": "Mainboard B550M (AM4 · DDR4)",
+    "category": "Mainboard",
+    "spec_note": "Micro-ATX · PCIe 4.0 · Hỗ trợ Ryzen 5000",
+    "query": "b550m",
+    "specs": {
+      "ram_type": "DDR4"
+    },
+    "must_include": ["b550m"],
+    "must_exclude": ["a520", "b650", "itx"],
+    "min_price_vnd": 1700000,
+    "max_price_vnd": 3800000
+  },
+  {
+    "id": "mb-h610m",
+    "name": "Mainboard H610M (LGA 1700 · DDR4)",
+    "category": "Mainboard",
+    "spec_note": "Micro-ATX · Hỗ trợ Intel Gen 12/13/14 · DDR4",
+    "query": "h610m",
+    "specs": {
+      "ram_type": "DDR4"
+    },
+    "must_include": ["h610m"],
+    "must_exclude": ["ddr5", "d5", "b760", "h510", "itx"],
+    "min_price_vnd": 1300000,
+    "max_price_vnd": 2600000
+  },
+  {
+    "id": "mb-b760m-ddr4",
+    "name": "Mainboard B760M DDR4 (LGA 1700)",
+    "category": "Mainboard",
+    "spec_note": "Micro-ATX · Intel Gen 12/13/14 · Khe RAM DDR4",
+    "query": "b760m",
+    "specs": {
+      "ram_type": "DDR4",
+      "require_ram_type_explicit": true
+    },
+    "must_include": ["b760m"],
+    "must_exclude": ["b660m", "z790", "h610", "itx", "b760i", "b760-i"],
+    "min_price_vnd": 1900000,
+    "max_price_vnd": 4200000
+  },
+  {
+    "id": "mb-b760m-ddr5",
+    "name": "Mainboard B760M DDR5 (LGA 1700)",
+    "category": "Mainboard",
+    "spec_note": "Micro-ATX · Intel Gen 12/13/14 · Khe RAM DDR5",
+    "query": "b760m",
+    "specs": {
+      "ram_type": "DDR5",
+      "require_ram_type_explicit": true
+    },
+    "must_include": ["b760m"],
+    "must_exclude": ["b660m", "z790", "h610", "itx", "b760i", "b760-i"],
+    "min_price_vnd": 2100000,
+    "max_price_vnd": 4800000
+  },
+  {
+    "id": "mb-z790",
+    "name": "Mainboard Z790 (LGA 1700 · DDR5)",
+    "category": "Mainboard",
+    "spec_note": "ATX · VRM Cao cấp cho i5-14600KF / i7-14700K",
+    "query": "mainboard z790",
+    "specs": {
+      "ram_type": "DDR5"
+    },
+    "must_include": ["z790"],
+    "must_exclude": ["ddr4", "d4", "b760", "z690", "z890", "itx", "z790i", "z790-i"],
+    "min_price_vnd": 3800000,
+    "max_price_vnd": 9500000
+  },
+  {
+    "id": "mb-a620m",
+    "name": "Mainboard A620M (AM5 · DDR5)",
+    "category": "Mainboard",
+    "spec_note": "Micro-ATX · Hỗ trợ Ryzen 7000/9000 · DDR5",
+    "query": "a620m",
+    "specs": {
+      "ram_type": "DDR5"
+    },
+    "must_include": ["a620m"],
+    "must_exclude": ["b650", "a520", "itx"],
+    "min_price_vnd": 1800000,
+    "max_price_vnd": 3600000
+  },
+  {
     "id": "mb-b650m",
-    "name": "Mainboard B650M (Socket AM5 · DDR5)",
+    "name": "Mainboard B650M (AM5 · DDR5)",
     "category": "Mainboard",
     "spec_note": "Micro-ATX · Hỗ trợ Ryzen 7000/9000 Series",
     "query": "b650m",
+    "specs": {
+      "ram_type": "DDR5"
+    },
     "must_include": ["b650m"],
     "must_exclude": ["b650e", "b850", "x670", "x870", "itx", "b650i", "b650-i"],
     "min_price_vnd": 2300000,
     "max_price_vnd": 5500000
   },
   {
-    "id": "mb-b760m",
-    "name": "Mainboard B760M (Socket LGA 1700)",
+    "id": "mb-b850",
+    "name": "Mainboard B850 (AM5 · DDR5)",
     "category": "Mainboard",
-    "spec_note": "Micro-ATX · Hỗ trợ Intel Gen 12/13/14",
-    "query": "b760m",
-    "must_include": ["b760m"],
-    "must_exclude": ["b660m", "z790", "h610", "itx", "b760i", "b760-i"],
-    "min_price_vnd": 1800000,
-    "max_price_vnd": 4500000
+    "spec_note": "mATX / ATX · PCIe 5.0 · Ryzen 9000 Series",
+    "query": "mainboard b850",
+    "specs": {
+      "ram_type": "DDR5"
+    },
+    "must_include": ["b850"],
+    "must_exclude": ["b650", "x870", "b860", "itx", "b850i", "b850-i"],
+    "min_price_vnd": 3200000,
+    "max_price_vnd": 8000000
+  },
+  {
+    "id": "mb-x870",
+    "name": "Mainboard X870 (AM5 · DDR5 · PCIe 5.0)",
+    "category": "Mainboard",
+    "spec_note": "ATX · VRM Cao cấp · Hỗ trợ Ryzen 7000/9000",
+    "query": "mainboard x870",
+    "specs": {
+      "ram_type": "DDR5"
+    },
+    "must_include": ["x870"],
+    "must_exclude": ["b850", "b650", "x870e", "x870-i", "x870i", "itx"],
+    "min_price_vnd": 4500000,
+    "max_price_vnd": 9000000
+  },
+  {
+    "id": "mb-b860m",
+    "name": "Mainboard B860M (LGA 1851 · DDR5)",
+    "category": "Mainboard",
+    "spec_note": "Micro-ATX · Hỗ trợ Intel Core Ultra Series 2",
+    "query": "b860m",
+    "specs": {
+      "ram_type": "DDR5"
+    },
+    "must_include": ["b860m"],
+    "must_exclude": ["b850", "z890", "b760", "itx", "b860i", "b860-i"],
+    "min_price_vnd": 2400000,
+    "max_price_vnd": 5500000
+  },
+  {
+    "id": "mb-z890",
+    "name": "Mainboard Z890 (LGA 1851 · DDR5)",
+    "category": "Mainboard",
+    "spec_note": "ATX · PCIe 5.0 · VRM Cao cấp cho Core Ultra 7/9",
+    "query": "mainboard z890",
+    "specs": {
+      "ram_type": "DDR5"
+    },
+    "must_include": ["z890"],
+    "must_exclude": ["z790", "b860", "x870", "itx", "z890i", "z890-i"],
+    "min_price_vnd": 4500000,
+    "max_price_vnd": 11000000
+  },
+  {
+    "id": "ram-ddr4-16gb-3200",
+    "name": "RAM DDR4 16GB (2x8GB / 1x16GB) 3200MHz",
+    "category": "RAM",
+    "spec_note": "UDIMM Desktop · Bus 3200MHz",
+    "query": "ram ddr4 16gb 3200",
+    "specs": {
+      "ram_type": "DDR4",
+      "capacity_gb": 16
+    },
+    "must_include": ["ddr4"],
+    "must_exclude": ["ddr5", "ddr3", "32gb", "64gb", "sodimm", "so-dimm", "ecc", "server"],
+    "min_price_vnd": 1400000,
+    "max_price_vnd": 3800000
+  },
+  {
+    "id": "ram-ddr4-32gb-3200",
+    "name": "RAM DDR4 32GB (2x16GB) 3200MHz",
+    "category": "RAM",
+    "spec_note": "Desktop Kit 32GB · Bus 3200/3600MHz",
+    "query": "ram ddr4 32gb",
+    "specs": {
+      "ram_type": "DDR4",
+      "capacity_gb": 32,
+      "prefer_dual_kit": true
+    },
+    "must_include": ["ddr4"],
+    "must_exclude": ["ddr5", "ddr3", "64gb", "sodimm", "so-dimm", "ecc", "server"],
+    "min_price_vnd": 4000000,
+    "max_price_vnd": 11000000
+  },
+  {
+    "id": "ram-ddr5-16gb-5600",
+    "name": "RAM DDR5 16GB (1x16GB) 5600MHz",
+    "category": "RAM",
+    "spec_note": "UDIMM Desktop · Bus 5600/6000MT/s",
+    "query": "ram ddr5 16gb",
+    "specs": {
+      "ram_type": "DDR5",
+      "capacity_gb": 16
+    },
+    "must_include": ["ddr5"],
+    "must_exclude": ["ddr4", "ddr3", "32gb", "64gb", "sodimm", "so-dimm", "ecc", "rdimm", "server"],
+    "min_price_vnd": 3500000,
+    "max_price_vnd": 8500000
   },
   {
     "id": "ram-ddr5-32gb-6000",
@@ -183,19 +961,51 @@
     "max_price_vnd": 18000000
   },
   {
-    "id": "ram-ddr4-16gb-3200",
-    "name": "RAM DDR4 16GB 3200MHz Desktop",
+    "id": "ram-ddr5-64gb-6000",
+    "name": "RAM DDR5 64GB (2x32GB) 6000MHz",
     "category": "RAM",
-    "spec_note": "UDIMM Desktop · Bus 3200MHz",
-    "query": "ram ddr4 16gb 3200",
+    "spec_note": "Workstation Kit 64GB · Blender, Docker & AI Offload",
+    "query": "ddr5 64gb",
     "specs": {
-      "ram_type": "DDR4",
-      "capacity_gb": 16
+      "ram_type": "DDR5",
+      "capacity_gb": 64,
+      "prefer_dual_kit": true
     },
-    "must_include": ["ddr4"],
-    "must_exclude": ["ddr5", "ddr3", "32gb", "64gb", "sodimm", "so-dimm", "ecc", "server"],
-    "min_price_vnd": 1400000,
-    "max_price_vnd": 3800000
+    "must_include": ["ddr5"],
+    "must_exclude": ["ddr4", "ddr3", "32gb", "128gb", "96gb", "48gb", "sodimm", "so-dimm", "ecc", "rdimm", "server"],
+    "min_price_vnd": 16000000,
+    "max_price_vnd": 34000000
+  },
+  {
+    "id": "ssd-nvme-500gb",
+    "name": "SSD NVMe 500GB PCIe Gen3/Gen4",
+    "category": "SSD",
+    "spec_note": "M.2 2280 · 500GB tiết kiệm cho cấu hình phổ thông",
+    "query": "ssd nvme 500gb",
+    "specs": {
+      "capacity_gb": 500,
+      "interface": "nvme"
+    },
+    "must_include": [],
+    "must_exclude": ["1tb", "1000gb", "2tb", "4tb", "256gb", "250gb", "240gb", "128gb", "sata", "2.5"],
+    "min_price_vnd": 1500000,
+    "max_price_vnd": 4000000
+  },
+  {
+    "id": "ssd-nvme-gen4-1tb",
+    "name": "SSD NVMe 1TB M.2 PCIe Gen4",
+    "category": "SSD",
+    "spec_note": "M.2 2280 · PCIe NVMe 1TB",
+    "query": "ssd nvme 1tb",
+    "specs": {
+      "capacity_tb": 1,
+      "interface": "nvme",
+      "pcie_gen": 4
+    },
+    "must_include": [],
+    "must_exclude": ["2tb", "2000gb", "4tb", "500gb", "512gb", "256gb", "240gb", "128gb", "sata", "2.5", "gen3", "gen 3", "3x4", "3.0x4", "3.0 x4", "970 evo", "sn350", "legend 710", "2500e", "gen5", "gen 5", "5x4", "9100 pro"],
+    "min_price_vnd": 2600000,
+    "max_price_vnd": 5500000
   },
   {
     "id": "ssd-samsung-990-pro-1tb",
@@ -214,20 +1024,50 @@
     "max_price_vnd": 11000000
   },
   {
-    "id": "ssd-nvme-gen4-1tb",
-    "name": "SSD NVMe 1TB M.2 PCIe Gen4",
+    "id": "ssd-nvme-gen4-2tb",
+    "name": "SSD NVMe 2TB M.2 PCIe Gen4",
     "category": "SSD",
-    "spec_note": "M.2 2280 · PCIe NVMe 1TB",
-    "query": "ssd nvme 1tb",
+    "spec_note": "M.2 2280 · 2TB lưu Model AI & Project 3D",
+    "query": "ssd nvme 2tb",
     "specs": {
-      "capacity_tb": 1,
+      "capacity_tb": 2,
       "interface": "nvme",
       "pcie_gen": 4
     },
     "must_include": [],
-    "must_exclude": ["2tb", "2000gb", "4tb", "500gb", "512gb", "256gb", "240gb", "128gb", "sata", "2.5", "gen3", "gen 3", "3x4", "3.0x4", "3.0 x4", "970 evo", "sn350", "legend 710", "2500e", "gen5", "gen 5", "5x4", "9100 pro"],
-    "min_price_vnd": 2600000,
-    "max_price_vnd": 5500000
+    "must_exclude": ["1tb", "1000gb", "4tb", "500gb", "512gb", "256gb", "240gb", "sata", "2.5", "gen3", "gen 3", "3x4", "3.0x4", "3.0 x4", "970 evo", "sn350", "legend 710", "2500e", "gen5", "gen 5", "5x4", "9100 pro"],
+    "min_price_vnd": 4500000,
+    "max_price_vnd": 9500000
+  },
+  {
+    "id": "psu-550w-bronze",
+    "name": "Nguồn 550W 80 Plus Bronze",
+    "category": "PSU",
+    "spec_note": "Công suất 550W · Tối ưu cấu hình giá rẻ",
+    "query": "550w bronze",
+    "specs": {
+      "watts": 550,
+      "efficiency": "bronze"
+    },
+    "must_include": ["550w", "bronze"],
+    "must_exclude": ["450w", "500w", "600w", "650w", "750w", "gold"],
+    "min_price_vnd": 600000,
+    "max_price_vnd": 1500000
+  },
+  {
+    "id": "psu-650w-bronze",
+    "name": "Nguồn 650W 80 Plus Bronze",
+    "category": "PSU",
+    "spec_note": "Công suất 650W · Tối ưu cấu hình phổ thông",
+    "query": "650w bronze",
+    "specs": {
+      "watts": 650,
+      "efficiency": "bronze"
+    },
+    "must_include": ["650w", "bronze"],
+    "must_exclude": ["550w", "750w", "850w", "gold"],
+    "min_price_vnd": 750000,
+    "max_price_vnd": 1800000
   },
   {
     "id": "psu-750w-gold",
@@ -260,135 +1100,6 @@
     "max_price_vnd": 4200000
   },
   {
-    "id": "cpu-core-i5-12400f",
-    "name": "Intel Core i5-12400F",
-    "category": "CPU",
-    "spec_note": "6 nhân / 12 luồng · LGA 1700 · Boost 4.4GHz",
-    "query": "i5 12400f",
-    "must_include": ["12400f"],
-    "must_exclude": ["12400"],
-    "min_price_vnd": 2200000,
-    "max_price_vnd": 4500000
-  },
-  {
-    "id": "cpu-ryzen-9-9950x",
-    "name": "AMD Ryzen 9 9950X",
-    "category": "CPU",
-    "spec_note": "16 nhân / 32 luồng · Socket AM5 · Workstation",
-    "query": "ryzen 9 9950x",
-    "must_include": ["9950x"],
-    "must_exclude": ["9950x3d", "9900x"],
-    "min_price_vnd": 10500000,
-    "max_price_vnd": 19000000
-  },
-  {
-    "id": "vga-rtx-4060-ti-16gb",
-    "name": "NVIDIA GeForce RTX 4060 Ti 16GB",
-    "category": "VGA",
-    "spec_note": "16GB GDDR6 · Ada Lovelace · Local AI Tiết kiệm",
-    "query": "rtx 4060 ti 16g",
-    "specs": {
-      "gpu_model": "4060",
-      "suffix": "ti",
-      "vram_gb": 16
-    },
-    "must_include": ["4060", "ti"],
-    "must_exclude": ["8gb", "8g", "8gd", "o8g"],
-    "min_price_vnd": 10500000,
-    "max_price_vnd": 20000000
-  },
-  {
-    "id": "vga-rtx-4070-ti-super",
-    "name": "NVIDIA GeForce RTX 4070 Ti Super 16GB",
-    "category": "VGA",
-    "spec_note": "16GB GDDR6X · 256-bit · Blender & Local AI",
-    "query": "rtx 4070 ti super",
-    "specs": {
-      "gpu_model": "4070",
-      "suffix": "ti super",
-      "vram_gb": 16,
-      "require_vram_explicit": false
-    },
-    "must_include": ["4070", "ti", "super"],
-    "must_exclude": ["12gb", "12g"],
-    "min_price_vnd": 20000000,
-    "max_price_vnd": 34000000
-  },
-  {
-    "id": "vga-rtx-5080-16gb",
-    "name": "NVIDIA GeForce RTX 5080 16GB",
-    "category": "VGA",
-    "spec_note": "16GB GDDR7 · 960 GB/s · Flagship 4K & AI",
-    "query": "rtx 5080",
-    "specs": {
-      "gpu_model": "5080",
-      "suffix": "",
-      "vram_gb": 16
-    },
-    "must_include": ["5080"],
-    "must_exclude": ["5090", "5070", "5080 ti", "5080ti", "5080 super"],
-    "min_price_vnd": 38000000,
-    "max_price_vnd": 68000000
-  },
-  {
-    "id": "mb-x870",
-    "name": "Mainboard X870 (Socket AM5 · DDR5 · PCIe 5.0)",
-    "category": "Mainboard",
-    "spec_note": "ATX · VRM Cao cấp · Hỗ trợ Ryzen 7000/9000",
-    "query": "mainboard x870",
-    "must_include": ["x870"],
-    "must_exclude": ["b850", "b650", "x870e", "x870-i", "x870i", "itx"],
-    "min_price_vnd": 4500000,
-    "max_price_vnd": 9000000
-  },
-  {
-    "id": "ram-ddr5-64gb-6000",
-    "name": "RAM DDR5 64GB (2x32GB) 6000MHz",
-    "category": "RAM",
-    "spec_note": "Workstation Kit 64GB · Blender, Docker & AI Offload",
-    "query": "ddr5 64gb",
-    "specs": {
-      "ram_type": "DDR5",
-      "capacity_gb": 64,
-      "prefer_dual_kit": true
-    },
-    "must_include": ["ddr5"],
-    "must_exclude": ["ddr4", "ddr3", "32gb", "128gb", "96gb", "48gb", "sodimm", "so-dimm", "ecc", "rdimm", "server"],
-    "min_price_vnd": 16000000,
-    "max_price_vnd": 34000000
-  },
-  {
-    "id": "ssd-nvme-gen4-2tb",
-    "name": "SSD NVMe 2TB M.2 PCIe Gen4",
-    "category": "SSD",
-    "spec_note": "M.2 2280 · 2TB lưu Model AI & Project 3D",
-    "query": "ssd nvme 2tb",
-    "specs": {
-      "capacity_tb": 2,
-      "interface": "nvme",
-      "pcie_gen": 4
-    },
-    "must_include": [],
-    "must_exclude": ["1tb", "1000gb", "4tb", "500gb", "512gb", "256gb", "240gb", "sata", "2.5", "gen3", "gen 3", "3x4", "3.0x4", "3.0 x4", "970 evo", "sn350", "legend 710", "2500e", "gen5", "gen 5", "5x4", "9100 pro"],
-    "min_price_vnd": 4500000,
-    "max_price_vnd": 9500000
-  },
-  {
-    "id": "psu-650w-bronze",
-    "name": "Nguồn 650W 80 Plus Bronze",
-    "category": "PSU",
-    "spec_note": "Công suất 650W · Tối ưu cấu hình phổ thông",
-    "query": "650w bronze",
-    "specs": {
-      "watts": 650,
-      "efficiency": "bronze"
-    },
-    "must_include": ["650w", "bronze"],
-    "must_exclude": ["550w", "750w", "850w", "gold"],
-    "min_price_vnd": 750000,
-    "max_price_vnd": 1800000
-  },
-  {
     "id": "psu-1000w-gold",
     "name": "Nguồn 1000W 80 Plus Gold ATX 3.0/3.1",
     "category": "PSU",
@@ -402,6 +1113,28 @@
     "must_exclude": ["750w", "850w", "1200w", "bronze"],
     "min_price_vnd": 2400000,
     "max_price_vnd": 6000000
+  },
+  {
+    "id": "cooler-idcooling-se-214-xt",
+    "name": "Tản nhiệt khí ID-Cooling SE-214-XT",
+    "category": "Cooler",
+    "spec_note": "Tháp đơn 120mm · 4 ống đồng · TDP 180W",
+    "query": "se-214-xt",
+    "must_include": ["214"],
+    "must_exclude": ["224", "226", "207"],
+    "min_price_vnd": 280000,
+    "max_price_vnd": 650000
+  },
+  {
+    "id": "cooler-deepcool-ag400",
+    "name": "Tản nhiệt khí DeepCool AG400",
+    "category": "Cooler",
+    "spec_note": "Tháp đơn 120mm · 4 ống đồng · TDP 220W",
+    "query": "deepcool ag400",
+    "must_include": ["ag400"],
+    "must_exclude": ["ak400", "ag620", "ag500"],
+    "min_price_vnd": 320000,
+    "max_price_vnd": 850000
   },
   {
     "id": "cooler-deepcool-ak400",
@@ -437,17 +1170,6 @@
     "max_price_vnd": 1500000
   },
   {
-    "id": "cooler-deepcool-ak620",
-    "name": "Tản nhiệt khí DeepCool AK620",
-    "category": "Cooler",
-    "spec_note": "Tháp đôi cao cấp · 6 ống đồng · TDP 260W",
-    "query": "deepcool ak620",
-    "must_include": ["ak620"],
-    "must_exclude": ["ak400", "ak500"],
-    "min_price_vnd": 1100000,
-    "max_price_vnd": 2200000
-  },
-  {
     "id": "cooler-thermalright-frozen-notte-240",
     "name": "Tản nhiệt nước AIO Thermalright Frozen Notte 240",
     "category": "Cooler",
@@ -457,17 +1179,6 @@
     "must_exclude": ["360"],
     "min_price_vnd": 1150000,
     "max_price_vnd": 2200000
-  },
-  {
-    "id": "cooler-thermalright-frozen-notte-360",
-    "name": "Tản nhiệt nước AIO Thermalright Frozen Notte 360",
-    "category": "Cooler",
-    "spec_note": "AIO 360mm ARGB · Radiator 360mm · TDP 320W",
-    "query": "frozen notte 360",
-    "must_include": ["frozen", "notte", "360"],
-    "must_exclude": ["240"],
-    "min_price_vnd": 1600000,
-    "max_price_vnd": 2800000
   },
   {
     "id": "cooler-deepcool-ls520",
@@ -481,26 +1192,15 @@
     "max_price_vnd": 3000000
   },
   {
-    "id": "cooler-deepcool-lt720",
-    "name": "Tản nhiệt nước AIO DeepCool LT720 360mm",
+    "id": "cooler-thermalright-frozen-notte-360",
+    "name": "Tản nhiệt nước AIO Thermalright Frozen Notte 360",
     "category": "Cooler",
-    "spec_note": "AIO 360mm · Bơm gen 4 · TDP 320W",
-    "query": "lt720",
-    "must_include": ["lt720"],
-    "must_exclude": ["lt520", "ls520"],
-    "min_price_vnd": 2200000,
-    "max_price_vnd": 3800000
-  },
-  {
-    "id": "cooler-corsair-nautilus-240",
-    "name": "Tản nhiệt nước AIO Corsair Nautilus 240 RS ARGB",
-    "category": "Cooler",
-    "spec_note": "AIO 240mm RS ARGB · Radiator 240mm · TDP 280W",
-    "query": "nautilus 240",
-    "must_include": ["nautilus", "240"],
-    "must_exclude": ["360"],
-    "min_price_vnd": 1700000,
-    "max_price_vnd": 3200000
+    "spec_note": "AIO 360mm ARGB · Radiator 360mm · TDP 320W",
+    "query": "frozen notte 360",
+    "must_include": ["frozen", "notte", "360"],
+    "must_exclude": ["240"],
+    "min_price_vnd": 1600000,
+    "max_price_vnd": 2800000
   },
   {
     "id": "cooler-corsair-nautilus-360",
@@ -525,6 +1225,17 @@
     "max_price_vnd": 1300000
   },
   {
+    "id": "case-centaur-matx",
+    "name": "Vỏ Case Centaur mATX (Kèm fan)",
+    "category": "Case",
+    "spec_note": "Micro-ATX · VGA 310mm · Kèm sẵn fan tản nhiệt",
+    "query": "case centaur",
+    "must_include": ["centaur"],
+    "must_exclude": ["nguồn", "psu", "ghế", "màn hình"],
+    "min_price_vnd": 400000,
+    "max_price_vnd": 1000000
+  },
+  {
     "id": "case-xigmatek-gaming-x",
     "name": "Vỏ Case Xigmatek Gaming X (ATX · 3 Fan)",
     "category": "Case",
@@ -534,6 +1245,17 @@
     "must_exclude": ["nguồn", "psu"],
     "min_price_vnd": 650000,
     "max_price_vnd": 1400000
+  },
+  {
+    "id": "case-montech-air-100",
+    "name": "Vỏ Case Montech Air 100 ARGB (mATX)",
+    "category": "Case",
+    "spec_note": "Micro-ATX · VGA 330mm · Radiator 240mm",
+    "query": "montech air 100",
+    "must_include": ["montech", "air", "100"],
+    "must_exclude": ["903", "1000"],
+    "min_price_vnd": 850000,
+    "max_price_vnd": 1800000
   },
   {
     "id": "case-deepcool-ch370",
@@ -547,17 +1269,6 @@
     "max_price_vnd": 1800000
   },
   {
-    "id": "case-montech-air-100",
-    "name": "Vỏ Case Montech Air 100 / Air 1000 ARGB",
-    "category": "Case",
-    "spec_note": "Micro-ATX / ATX · VGA 330mm · Radiator 240mm",
-    "query": "montech air 100",
-    "must_include": ["montech", "air", "100"],
-    "must_exclude": ["903", "1000"],
-    "min_price_vnd": 850000,
-    "max_price_vnd": 1800000
-  },
-  {
     "id": "case-montech-air-903-max",
     "name": "Vỏ Case Montech Air 903 Max (ATX · 4 Fan)",
     "category": "Case",
@@ -567,17 +1278,6 @@
     "must_exclude": ["100", "1000"],
     "min_price_vnd": 1500000,
     "max_price_vnd": 2600000
-  },
-  {
-    "id": "case-deepcool-ch560",
-    "name": "Vỏ Case DeepCool CH560 (ATX · 4 Fan ARGB)",
-    "category": "Case",
-    "spec_note": "Mid-Tower ATX · VGA 380mm · Radiator 360mm",
-    "query": "ch560",
-    "must_include": ["ch560"],
-    "must_exclude": ["ch370", "pixel"],
-    "min_price_vnd": 1900000,
-    "max_price_vnd": 3200000
   },
   {
     "id": "case-nzxt-h5-flow",
@@ -600,16 +1300,5 @@
     "must_exclude": ["h5", "h7", "h9"],
     "min_price_vnd": 2000000,
     "max_price_vnd": 3600000
-  },
-  {
-    "id": "case-lianli-lancool-216",
-    "name": "Vỏ Case Lian Li Lancool 216 (ATX · Airflow)",
-    "category": "Case",
-    "spec_note": "Mid-Tower ATX · VGA 392mm · Radiator 360mm",
-    "query": "lancool 216",
-    "must_include": ["lancool", "216"],
-    "must_exclude": ["205", "207", "215", "217"],
-    "min_price_vnd": 1800000,
-    "max_price_vnd": 3200000
   }
 ]
