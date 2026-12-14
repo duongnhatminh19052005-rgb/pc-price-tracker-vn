@@ -1,6 +1,12 @@
 import { formatVND } from "./format";
 import {
+  BUDGET_TIER_HIGH_ALL,
   BUILDER_CATEGORIES,
+  checkCaseCompatibleFast,
+  checkMainboardAdequateFast,
+  checkPsuAdequateFast,
+  checkRamAdequateFast,
+  getRecommendedMbExamples,
   inferCaseProfile,
   inferCoolerProfile,
   inferCpuProfile,
@@ -9,8 +15,9 @@ import {
   inferPsuProfile,
   inferRamProfile,
   inferSsdProfile,
-  isCaseCompatibleWithParts,
+  isAirflowCaseForHighTier,
   isCoolerAdequateForCpu,
+  isSsdAdequateForBuild,
   type BuildSelection,
   type CaseProfile,
   type CoolerProfile,
@@ -33,8 +40,8 @@ export interface PriorityOption {
 }
 
 export const QUICK_BUDGETS = [
-  10_000_000,
   15_000_000,
+  20_000_000,
   25_000_000,
   35_000_000,
   50_000_000,
@@ -121,6 +128,22 @@ export interface AutoBuildInsufficient {
 
 export type AutoBuildResult = AutoBuildSuccess | AutoBuildInsufficient;
 
+interface PriceEntry<T> {
+  comp: TrackedComponent;
+  price: number;
+  prof: T;
+}
+
+interface CoolerCasePair {
+  cooler: PriceEntry<CoolerProfile>;
+  pcCase: PriceEntry<CaseProfile>;
+  pairPrice: number;
+}
+
+interface CpuMbPair extends CoolerCasePair {
+  coolingBonus: number;
+}
+
 interface TupleCandidate {
   cpu: TrackedComponent;
   mb: TrackedComponent;
@@ -181,13 +204,13 @@ function summarizeTuple(t: TupleCandidate): string {
 
 function getCoolerTdpBonus(cpuP: CpuProfile, coolerP: CoolerProfile): number {
   if (cpuP.tdpW >= 150) {
-    if (coolerP.type === "aio-360") return 5;
+    if (coolerP.type === "aio-360") return 5.5;
     if (coolerP.type === "aio-240") return 3.5;
     return 1.5;
   }
-  if (cpuP.tdpW >= 115) {
-    if (coolerP.type === "air-dual" || coolerP.type === "aio-240") return 4;
-    if (coolerP.type === "aio-360") return 3;
+  if (cpuP.requiresDualTowerOrAio || cpuP.tdpW >= 105) {
+    if (coolerP.type === "air-dual" || coolerP.type === "aio-240") return 4.5;
+    if (coolerP.type === "aio-360") return 3.5;
     return 0;
   }
   if (coolerP.type === "air-single") return 2.5;
@@ -195,17 +218,26 @@ function getCoolerTdpBonus(cpuP: CpuProfile, coolerP: CoolerProfile): number {
   return 0.5;
 }
 
-function scoreTupleRaw(
+function computePairCoolingBonus(
+  cpuP: CpuProfile,
+  coolerP: CoolerProfile,
+  caseP: CaseProfile
+): number {
+  return (
+    getCoolerTdpBonus(cpuP, coolerP) +
+    coolerP.coolingScore * 0.025 +
+    caseP.airflowScore * 0.02 +
+    (isAirflowCaseForHighTier(caseP) ? 1.5 : 0)
+  );
+}
+
+function scoreCoreBase(
   cpuP: CpuProfile,
   gpuP: GpuProfile,
   mbP: MbProfile,
   ramP: RamProfile,
   ssdP: SsdProfile,
   psuP: PsuProfile,
-  coolerP: CoolerProfile,
-  caseP: CaseProfile,
-  vgaPrice: number,
-  totalPrice: number,
   priority: AutoBuildPriority,
   budgetVnd: number
 ): number {
@@ -215,47 +247,50 @@ function scoreTupleRaw(
     Math.min(28, (gpuP.blenderOptixScore / 11800) * 25);
 
   const cpuScore = cpuP.gamingIndex * 0.5 + cpuP.multiCoreIndex * 0.5;
+  const mbVrmSynergy =
+    cpuP.vrmTierRequired === "high" && mbP.tier === "High-End"
+      ? 10
+      : cpuP.vrmTierRequired === "mid" && mbP.tier !== "Entry"
+        ? 4
+        : 0;
   const mbScore =
-    mbP.tier === "High-End"
+    (mbP.tier === "High-End"
       ? 95
       : mbP.tier === "Mainstream"
         ? mbP.socket === "AM5" || mbP.socket === "LGA1851"
           ? 80
           : 72
-        : 60;
+        : 60) + mbVrmSynergy;
+
   const ramScore =
-    ramP.capacityGb >= 64 ? 100 : ramP.capacityGb >= 32 ? 78 : 42;
+    (ramP.capacityGb >= 64 ? 100 : ramP.capacityGb >= 32 ? 80 : 42) -
+    (ramP.isDualChannel ? 0 : 14);
+
   const ssdScore =
-    ssdP.capacityTb >= 2
+    (ssdP.capacityTb >= 2
       ? 100
       : ssdP.gen4HighSpeed
         ? 84
         : ssdP.capacityTb >= 1
-          ? 65
-          : 46;
-  const psuScore = psuP.efficiency === "Gold" ? 90 : 65;
+          ? 68
+          : 46) + (budgetVnd >= 45_000_000 && ssdP.capacityTb >= 2 ? 6 : 0);
 
-  const coolingBonus =
-    getCoolerTdpBonus(cpuP, coolerP) +
-    coolerP.coolingScore * 0.025 +
-    caseP.airflowScore * 0.02;
+  const psuScore =
+    (psuP.efficiency === "Gold" ? 90 : 65) +
+    (gpuP.minPsuWatts >= 850 && psuP.watts >= gpuP.minPsuWatts ? 6 : 0);
 
   const gpuCpuGap = Math.abs(gpuP.gamingScore - cpuP.gamingIndex);
   const ramBottleneck =
-    ramP.capacityGb <= 16 && gpuP.gamingScore >= 80 ? 6 : 0;
+    (!ramP.isDualChannel ? 10 : 0) +
+    (ramP.capacityGb <= 16 && (gpuP.gamingScore >= 75 || cpuP.multiCoreIndex >= 80)
+      ? 8
+      : 0);
+  const entryCpuFlagshipGpuPenalty =
+    cpuP.gamingIndex <= 58 && gpuP.gamingScore >= 82 ? 18 : 0;
   const bottleneckPenalty =
-    Math.max(0, gpuCpuGap - 18) * 0.6 + ramBottleneck;
-
-  const utilizationBonus =
-    budgetVnd > 0 ? Math.min(1, totalPrice / budgetVnd) * 4 : 0;
-
-  const vgaShare = vgaPrice / Math.max(1, totalPrice);
-  const vgaShareBonus =
-    vgaShare >= 0.4 && vgaShare <= 0.6
-      ? 6
-      : vgaShare >= 0.33
-        ? 2
-        : 0;
+    Math.max(0, gpuCpuGap - 18) * 0.85 +
+    ramBottleneck +
+    entryCpuFlagshipGpuPenalty;
 
   switch (priority) {
     case "gpu":
@@ -265,11 +300,8 @@ function scoreTupleRaw(
         ramScore * 0.1 +
         ssdScore * 0.06 +
         mbScore * 0.06 +
-        psuScore * 0.06 +
-        vgaShareBonus +
-        coolingBonus -
-        bottleneckPenalty * 0.5 +
-        utilizationBonus
+        psuScore * 0.06 -
+        bottleneckPenalty * 0.5
       );
     case "cpu":
       return (
@@ -279,10 +311,8 @@ function scoreTupleRaw(
         ramScore * 0.12 +
         gpuScore * 0.1 +
         ssdScore * 0.04 +
-        psuScore * 0.02 +
-        coolingBonus -
-        bottleneckPenalty * 0.4 +
-        utilizationBonus
+        psuScore * 0.02 -
+        bottleneckPenalty * 0.4
       );
     case "ram-ssd":
       return (
@@ -291,10 +321,8 @@ function scoreTupleRaw(
         cpuP.multiCoreIndex * 0.14 +
         gpuScore * 0.12 +
         mbScore * 0.04 +
-        psuScore * 0.04 +
-        coolingBonus -
-        bottleneckPenalty * 0.4 +
-        utilizationBonus
+        psuScore * 0.04 -
+        bottleneckPenalty * 0.4
       );
     case "lock":
       return (
@@ -303,10 +331,8 @@ function scoreTupleRaw(
         ramScore * 0.18 +
         ssdScore * 0.1 +
         mbScore * 0.08 +
-        psuScore * 0.08 +
-        coolingBonus -
-        bottleneckPenalty * 0.9 +
-        utilizationBonus
+        psuScore * 0.08 -
+        bottleneckPenalty * 0.9
       );
     case "balanced":
     default:
@@ -316,12 +342,231 @@ function scoreTupleRaw(
         ramScore * 0.16 +
         ssdScore * 0.1 +
         mbScore * 0.08 +
-        psuScore * 0.08 +
-        coolingBonus -
-        bottleneckPenalty * 1.1 +
-        utilizationBonus
+        psuScore * 0.08 -
+        bottleneckPenalty * 1.1
       );
   }
+}
+
+function findLowestCostCompatibleTuple(
+  cpus: PriceEntry<CpuProfile>[],
+  mbs: PriceEntry<MbProfile>[],
+  rams: PriceEntry<RamProfile>[],
+  vgas: PriceEntry<GpuProfile>[],
+  psus: PriceEntry<PsuProfile>[],
+  ssds: PriceEntry<SsdProfile>[],
+  pairs: CoolerCasePair[],
+  minTierBudget: number,
+  allowMidLga1700Ddr4: boolean,
+  skipMbTier: boolean,
+  skipRamTier: boolean,
+  skipPsuTier: boolean,
+  skipSsdTier: boolean,
+  skipCaseTier: boolean
+): TupleCandidate | null {
+  if (
+    cpus.length === 0 ||
+    mbs.length === 0 ||
+    rams.length === 0 ||
+    vgas.length === 0 ||
+    psus.length === 0 ||
+    ssds.length === 0 ||
+    pairs.length === 0
+  ) {
+    return null;
+  }
+
+  const minMb = mbs[0].price;
+  const minRam = rams[0].price;
+  const minVga = vgas[0].price;
+  const minPsu = psus[0].price;
+  const minSsd = ssds[0].price;
+  const minPair = pairs[0].pairPrice;
+
+  let bestMin: TupleCandidate | null = null;
+  let bestMinPrice = Infinity;
+
+  for (const cpu of cpus) {
+    if (
+      cpu.price + minMb + minRam + minVga + minPsu + minSsd + minPair >=
+      bestMinPrice
+    ) {
+      break;
+    }
+
+    for (const mb of mbs) {
+      if (
+        cpu.price + mb.price + minRam + minVga + minPsu + minSsd + minPair >=
+        bestMinPrice
+      ) {
+        break;
+      }
+      if (cpu.prof.socket !== mb.prof.socket) continue;
+      if (cpu.prof.vrmTierRequired !== "entry" && mb.prof.tier === "Entry") {
+        continue;
+      }
+
+      for (const ram of rams) {
+        if (
+          cpu.price + mb.price + ram.price + minVga + minPsu + minSsd + minPair >=
+          bestMinPrice
+        ) {
+          break;
+        }
+        if (mb.prof.ramSupport === "DDR5" && ram.prof.type === "DDR4") {
+          continue;
+        }
+        if (mb.prof.ramSupport === "DDR4" && ram.prof.type === "DDR5") {
+          continue;
+        }
+        if (!cpu.prof.supportsDdr4 && ram.prof.type === "DDR4") {
+          continue;
+        }
+        if (!cpu.prof.supportsDdr5 && ram.prof.type === "DDR5") {
+          continue;
+        }
+
+        for (const vga of vgas) {
+          if (
+            cpu.price +
+              mb.price +
+              ram.price +
+              vga.price +
+              minPsu +
+              minSsd +
+              minPair >=
+            bestMinPrice
+          ) {
+            break;
+          }
+          const minBaseWatts = cpu.prof.tdpW + vga.prof.tdpW + 150;
+
+          for (const psu of psus) {
+            if (
+              cpu.price +
+                mb.price +
+                ram.price +
+                vga.price +
+                psu.price +
+                minSsd +
+                minPair >=
+              bestMinPrice
+            ) {
+              break;
+            }
+            if (psu.prof.watts < minBaseWatts) continue;
+
+            for (const ssd of ssds) {
+              const corePrice =
+                cpu.price +
+                mb.price +
+                ram.price +
+                vga.price +
+                psu.price +
+                ssd.price;
+              if (corePrice + minPair >= bestMinPrice) {
+                break;
+              }
+
+              for (const pair of pairs) {
+                const totalPrice = corePrice + pair.pairPrice;
+                if (totalPrice >= bestMinPrice) break;
+
+                if (
+                  pair.cooler.prof.radiatorMm > 0 &&
+                  psu.prof.watts < minBaseWatts + 15
+                ) {
+                  continue;
+                }
+                if (!isCoolerAdequateForCpu(cpu.prof, pair.cooler.prof)) {
+                  continue;
+                }
+                if (
+                  !checkCaseCompatibleFast(
+                    pair.pcCase.prof,
+                    mb.prof,
+                    vga.prof,
+                    pair.cooler.prof
+                  )
+                ) {
+                  continue;
+                }
+
+                const tierBudget =
+                  totalPrice > minTierBudget ? totalPrice : minTierBudget;
+
+                if (
+                  !skipMbTier &&
+                  !checkMainboardAdequateFast(
+                    cpu.prof,
+                    mb.prof,
+                    allowMidLga1700Ddr4,
+                    tierBudget
+                  )
+                ) {
+                  continue;
+                }
+                if (
+                  !skipRamTier &&
+                  !checkRamAdequateFast(cpu.prof, ram.prof, tierBudget)
+                ) {
+                  continue;
+                }
+                if (
+                  !skipPsuTier &&
+                  !checkPsuAdequateFast(
+                    cpu.prof,
+                    vga.prof,
+                    psu.prof,
+                    tierBudget
+                  )
+                ) {
+                  continue;
+                }
+                if (
+                  !skipSsdTier &&
+                  !isSsdAdequateForBuild(ssd.prof, tierBudget)
+                ) {
+                  continue;
+                }
+                if (
+                  !skipCaseTier &&
+                  tierBudget >= BUDGET_TIER_HIGH_ALL &&
+                  !isAirflowCaseForHighTier(pair.pcCase.prof)
+                ) {
+                  continue;
+                }
+
+                bestMinPrice = totalPrice;
+                bestMin = {
+                  cpu: cpu.comp,
+                  mb: mb.comp,
+                  ram: ram.comp,
+                  vga: vga.comp,
+                  ssd: ssd.comp,
+                  psu: psu.comp,
+                  cooler: pair.cooler.comp,
+                  pcCase: pair.pcCase.comp,
+                  cpuP: cpu.prof,
+                  mbP: mb.prof,
+                  ramP: ram.prof,
+                  gpuP: vga.prof,
+                  ssdP: ssd.prof,
+                  psuP: psu.prof,
+                  coolerP: pair.cooler.prof,
+                  caseP: pair.pcCase.prof,
+                  totalPrice,
+                };
+                break;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  return bestMin;
 }
 
 export function autoBuildPc(
@@ -381,59 +626,57 @@ export function autoBuildPc(
     };
   }
 
-  const cpuEntries = byCategory.CPU.map((c) => ({
+  const cpuEntries: PriceEntry<CpuProfile>[] = byCategory.CPU.map((c) => ({
     comp: c,
     price: c.cheapest_price ?? 0,
     prof: inferCpuProfile(c),
   })).sort((a, b) => a.price - b.price);
 
-  const mbEntries = byCategory.Mainboard.map((c) => ({
+  const mbEntries: PriceEntry<MbProfile>[] = byCategory.Mainboard.map((c) => ({
     comp: c,
     price: c.cheapest_price ?? 0,
     prof: inferMbProfile(c),
   })).sort((a, b) => a.price - b.price);
 
-  const ramEntries = byCategory.RAM.map((c) => ({
+  const ramEntries: PriceEntry<RamProfile>[] = byCategory.RAM.map((c) => ({
     comp: c,
     price: c.cheapest_price ?? 0,
     prof: inferRamProfile(c),
   })).sort((a, b) => a.price - b.price);
 
-  const vgaEntries = byCategory.VGA.map((c) => ({
+  const vgaEntries: PriceEntry<GpuProfile>[] = byCategory.VGA.map((c) => ({
     comp: c,
     price: c.cheapest_price ?? 0,
     prof: inferGpuProfile(c),
   })).sort((a, b) => a.price - b.price);
 
-  const ssdEntries = byCategory.SSD.map((c) => ({
+  const ssdEntries: PriceEntry<SsdProfile>[] = byCategory.SSD.map((c) => ({
     comp: c,
     price: c.cheapest_price ?? 0,
     prof: inferSsdProfile(c),
   })).sort((a, b) => a.price - b.price);
 
-  const psuEntries = byCategory.PSU.map((c) => ({
+  const psuEntries: PriceEntry<PsuProfile>[] = byCategory.PSU.map((c) => ({
     comp: c,
     price: c.cheapest_price ?? 0,
     prof: inferPsuProfile(c),
   })).sort((a, b) => a.price - b.price);
 
-  const coolerEntries = byCategory.Cooler.map((c) => ({
-    comp: c,
-    price: c.cheapest_price ?? 0,
-    prof: inferCoolerProfile(c),
-  })).sort((a, b) => a.price - b.price);
+  const coolerEntries: PriceEntry<CoolerProfile>[] = byCategory.Cooler.map(
+    (c) => ({
+      comp: c,
+      price: c.cheapest_price ?? 0,
+      prof: inferCoolerProfile(c),
+    })
+  ).sort((a, b) => a.price - b.price);
 
-  const caseEntries = byCategory.Case.map((c) => ({
+  const caseEntries: PriceEntry<CaseProfile>[] = byCategory.Case.map((c) => ({
     comp: c,
     price: c.cheapest_price ?? 0,
     prof: inferCaseProfile(c),
   })).sort((a, b) => a.price - b.price);
 
-  const coolerCasePairs: Array<{
-    cooler: (typeof coolerEntries)[number];
-    pcCase: (typeof caseEntries)[number];
-    pairPrice: number;
-  }> = [];
+  const coolerCasePairs: CoolerCasePair[] = [];
 
   for (const cooler of coolerEntries) {
     for (const pcCase of caseEntries) {
@@ -487,14 +730,6 @@ export function autoBuildPc(
     lockedPartNames.length > 0 ? lockedPartNames.join(" + ") : undefined;
   const hasLocks = lockedResolved.length > 0;
 
-  // Track globalMin (entire catalog), constraintMin (honoring locks), and best affordable
-  let globalMin: TupleCandidate | null = null;
-  let globalMinPrice = Infinity;
-  let constraintMin: TupleCandidate | null = null;
-  let constraintMinPrice = Infinity;
-  let best: TupleCandidate | null = null;
-  let bestScore = -Infinity;
-
   const lockCpuId = lockedByCategory.CPU?.id;
   const lockMbId = lockedByCategory.Mainboard?.id;
   const lockRamId = lockedByCategory.RAM?.id;
@@ -504,6 +739,36 @@ export function autoBuildPc(
   const lockCoolerId = lockedByCategory.Cooler?.id;
   const lockCaseId = lockedByCategory.Case?.id;
 
+  const lockedRamIsDdr4 = lockedByCategory.RAM
+    ? inferRamProfile(lockedByCategory.RAM).type === "DDR4"
+    : false;
+  const allowMidLga1700Ddr4 =
+    lockedRamIsDdr4 ||
+    Boolean(
+      lockMbId &&
+        lockedByCategory.Mainboard &&
+        inferMbProfile(lockedByCategory.Mainboard).ramSupport === "DDR4"
+    );
+
+  const searchCpus = lockCpuId
+    ? cpuEntries.filter((c) => c.comp.id === lockCpuId)
+    : cpuEntries;
+  const searchMbs = lockMbId
+    ? mbEntries.filter((m) => m.comp.id === lockMbId)
+    : mbEntries;
+  const searchRams = lockRamId
+    ? ramEntries.filter((r) => r.comp.id === lockRamId)
+    : ramEntries;
+  const searchVgas = lockVgaId
+    ? vgaEntries.filter((v) => v.comp.id === lockVgaId)
+    : vgaEntries;
+  const searchPsus = lockPsuId
+    ? psuEntries.filter((p) => p.comp.id === lockPsuId)
+    : psuEntries;
+  const searchSsds = lockSsdId
+    ? ssdEntries.filter((s) => s.comp.id === lockSsdId)
+    : ssdEntries;
+
   const filteredCoolerCasePairs = hasLocks
     ? coolerCasePairs.filter(
         (pair) =>
@@ -512,167 +777,260 @@ export function autoBuildPc(
       )
     : coolerCasePairs;
 
-  const minGlobalPairPrice = coolerCasePairs[0]?.pairPrice ?? 0;
-  const minFilteredPairPrice = filteredCoolerCasePairs[0]?.pairPrice ?? 0;
+  const affordSsds = lockSsdId
+    ? searchSsds
+    : searchSsds.filter((s) => isSsdAdequateForBuild(s.prof, budgetVnd));
+  const affordPairs =
+    lockCaseId || budgetVnd < BUDGET_TIER_HIGH_ALL
+      ? filteredCoolerCasePairs
+      : filteredCoolerCasePairs.filter((p) =>
+          isAirflowCaseForHighTier(p.pcCase.prof)
+        );
 
-  for (const cpu of cpuEntries) {
-    const cpuMatchesLock = !lockCpuId || cpu.comp.id === lockCpuId;
+  let best: TupleCandidate | null = null;
+  let bestScore = -Infinity;
 
-    for (const mb of mbEntries) {
-      if (cpu.prof.socket !== mb.prof.socket) continue;
-      const mbMatchesLock = cpuMatchesLock && (!lockMbId || mb.comp.id === lockMbId);
+  // Pass 1: exact branch-and-bound search over affordable 8-part builds
+  if (
+    budgetVnd > 0 &&
+    searchCpus.length > 0 &&
+    searchMbs.length > 0 &&
+    searchRams.length > 0 &&
+    searchVgas.length > 0 &&
+    searchPsus.length > 0 &&
+    affordSsds.length > 0 &&
+    affordPairs.length > 0
+  ) {
+    const minMbPrice = searchMbs[0].price;
+    const minRamPrice = searchRams[0].price;
+    const minVgaPrice = searchVgas[0].price;
+    const minPsuPrice = searchPsus[0].price;
+    const minSsdPrice = affordSsds[0].price;
+    const minPairPrice = affordPairs[0].pairPrice;
 
-      for (const ram of ramEntries) {
-        if (mb.prof.ramSupport === "DDR5" && ram.prof.type === "DDR4") {
+    for (const cpu of searchCpus) {
+      if (
+        cpu.price +
+          minMbPrice +
+          minRamPrice +
+          minVgaPrice +
+          minPsuPrice +
+          minSsdPrice +
+          minPairPrice >
+        budgetVnd
+      ) {
+        break;
+      }
+
+      const cpuPairs: CpuMbPair[] = [];
+      for (const p of affordPairs) {
+        if (isCoolerAdequateForCpu(cpu.prof, p.cooler.prof)) {
+          cpuPairs.push({
+            cooler: p.cooler,
+            pcCase: p.pcCase,
+            pairPrice: p.pairPrice,
+            coolingBonus: computePairCoolingBonus(
+              cpu.prof,
+              p.cooler.prof,
+              p.pcCase.prof
+            ),
+          });
+        }
+      }
+      if (cpuPairs.length === 0) continue;
+
+      for (const mb of searchMbs) {
+        if (
+          cpu.price +
+            mb.price +
+            minRamPrice +
+            minVgaPrice +
+            minPsuPrice +
+            minSsdPrice +
+            minPairPrice >
+          budgetVnd
+        ) {
+          break;
+        }
+        if (cpu.prof.socket !== mb.prof.socket) continue;
+        if (cpu.prof.vrmTierRequired !== "entry" && mb.prof.tier === "Entry") {
           continue;
         }
-        if (mb.prof.ramSupport === "DDR4" && ram.prof.type === "DDR5") {
+        if (
+          !lockMbId &&
+          !checkMainboardAdequateFast(
+            cpu.prof,
+            mb.prof,
+            allowMidLga1700Ddr4,
+            budgetVnd
+          )
+        ) {
           continue;
         }
-        if (!cpu.prof.supportsDdr4 && ram.prof.type === "DDR4") {
+
+        const mbPairs: CpuMbPair[] = [];
+        let mbMaxGpuLen = 0;
+        let mbMaxCooling = -Infinity;
+        for (const p of cpuPairs) {
+          if (
+            mb.prof.formFactor !== "ATX" ||
+            p.pcCase.prof.maxFormFactor === "ATX"
+          ) {
+            mbPairs.push(p);
+            if (p.pcCase.prof.maxGpuLengthMm > mbMaxGpuLen) {
+              mbMaxGpuLen = p.pcCase.prof.maxGpuLengthMm;
+            }
+            if (p.coolingBonus > mbMaxCooling) {
+              mbMaxCooling = p.coolingBonus;
+            }
+          }
+        }
+        if (mbPairs.length === 0) continue;
+
+        const mbMinPairPrice = mbPairs[0].pairPrice;
+        if (
+          cpu.price +
+            mb.price +
+            minRamPrice +
+            minVgaPrice +
+            minPsuPrice +
+            minSsdPrice +
+            mbMinPairPrice >
+          budgetVnd
+        ) {
           continue;
         }
-        if (!cpu.prof.supportsDdr5 && ram.prof.type === "DDR5") {
-          continue;
-        }
-        const ramMatchesLock =
-          mbMatchesLock && (!lockRamId || ram.comp.id === lockRamId);
 
-        for (const vga of vgaEntries) {
-          const vgaMatchesLock =
-            ramMatchesLock && (!lockVgaId || vga.comp.id === lockVgaId);
-          const minBaseWatts = cpu.prof.tdpW + vga.prof.tdpW + 150;
+        const pairUpperBound =
+          mbMaxCooling + 4 + (request.priority === "gpu" ? 6 : 0);
 
-          for (const psu of psuEntries) {
-            if (psu.prof.watts < minBaseWatts) continue;
-            const psuMatchesLock =
-              vgaMatchesLock && (!lockPsuId || psu.comp.id === lockPsuId);
+        for (const ram of searchRams) {
+          if (
+            cpu.price +
+              mb.price +
+              ram.price +
+              minVgaPrice +
+              minPsuPrice +
+              minSsdPrice +
+              mbMinPairPrice >
+            budgetVnd
+          ) {
+            break;
+          }
+          if (mb.prof.ramSupport === "DDR5" && ram.prof.type === "DDR4") {
+            continue;
+          }
+          if (mb.prof.ramSupport === "DDR4" && ram.prof.type === "DDR5") {
+            continue;
+          }
+          if (!cpu.prof.supportsDdr4 && ram.prof.type === "DDR4") {
+            continue;
+          }
+          if (!cpu.prof.supportsDdr5 && ram.prof.type === "DDR5") {
+            continue;
+          }
+          if (
+            !lockRamId &&
+            !checkRamAdequateFast(cpu.prof, ram.prof, budgetVnd)
+          ) {
+            continue;
+          }
 
-            for (const ssd of ssdEntries) {
-              const corePrice =
-                cpu.price +
+          for (const vga of searchVgas) {
+            if (
+              cpu.price +
                 mb.price +
                 ram.price +
                 vga.price +
-                psu.price +
-                ssd.price;
-              const coreMatchesLock =
-                psuMatchesLock && (!lockSsdId || ssd.comp.id === lockSsdId);
+                minPsuPrice +
+                minSsdPrice +
+                mbMinPairPrice >
+              budgetVnd
+            ) {
+              break;
+            }
+            if (vga.prof.lengthMm > mbMaxGpuLen) continue;
+            const minBaseWatts = cpu.prof.tdpW + vga.prof.tdpW + 150;
 
-              // Find globalMin fastest: first compatible cooler+case pair in price-sorted list
-              if (corePrice + minGlobalPairPrice < globalMinPrice) {
-                for (const pair of coolerCasePairs) {
-                  const totalPrice = corePrice + pair.pairPrice;
-                  if (totalPrice >= globalMinPrice) break;
-                  if (
-                    pair.cooler.prof.radiatorMm > 0 &&
-                    psu.prof.watts < minBaseWatts + 15
-                  ) {
-                    continue;
-                  }
-                  if (!isCoolerAdequateForCpu(cpu.prof, pair.cooler.prof)) {
-                    continue;
-                  }
-                  const caseCompat = isCaseCompatibleWithParts(
-                    pair.pcCase.prof,
-                    mb.prof,
-                    vga.prof,
-                    pair.cooler.prof
-                  );
-                  if (!caseCompat.ok) continue;
-
-                  globalMinPrice = totalPrice;
-                  globalMin = {
-                    cpu: cpu.comp,
-                    mb: mb.comp,
-                    ram: ram.comp,
-                    vga: vga.comp,
-                    ssd: ssd.comp,
-                    psu: psu.comp,
-                    cooler: pair.cooler.comp,
-                    pcCase: pair.pcCase.comp,
-                    cpuP: cpu.prof,
-                    mbP: mb.prof,
-                    ramP: ram.prof,
-                    gpuP: vga.prof,
-                    ssdP: ssd.prof,
-                    psuP: psu.prof,
-                    coolerP: pair.cooler.prof,
-                    caseP: pair.pcCase.prof,
-                    totalPrice,
-                  };
-                  break;
-                }
-              }
-
-              if (!coreMatchesLock) continue;
+            for (const psu of searchPsus) {
               if (
-                constraintMin !== null &&
-                corePrice + minFilteredPairPrice > budgetVnd
+                cpu.price +
+                  mb.price +
+                  ram.price +
+                  vga.price +
+                  psu.price +
+                  minSsdPrice +
+                  mbMinPairPrice >
+                budgetVnd
+              ) {
+                break;
+              }
+              if (psu.prof.watts < minBaseWatts) continue;
+              if (
+                !lockPsuId &&
+                !checkPsuAdequateFast(cpu.prof, vga.prof, psu.prof, budgetVnd)
               ) {
                 continue;
               }
+              const psuAllowsAio = psu.prof.watts >= minBaseWatts + 15;
 
-              for (const pair of filteredCoolerCasePairs) {
-                const totalPrice = corePrice + pair.pairPrice;
-                if (totalPrice > budgetVnd && totalPrice >= constraintMinPrice) {
+              for (const ssd of affordSsds) {
+                const corePrice =
+                  cpu.price +
+                  mb.price +
+                  ram.price +
+                  vga.price +
+                  psu.price +
+                  ssd.price;
+                if (corePrice + mbMinPairPrice > budgetVnd) {
                   break;
                 }
-                if (
-                  pair.cooler.prof.radiatorMm > 0 &&
-                  psu.prof.watts < minBaseWatts + 15
-                ) {
-                  continue;
-                }
-                if (!isCoolerAdequateForCpu(cpu.prof, pair.cooler.prof)) {
-                  continue;
-                }
-                const caseCompat = isCaseCompatibleWithParts(
-                  pair.pcCase.prof,
-                  mb.prof,
+
+                const coreBaseScore = scoreCoreBase(
+                  cpu.prof,
                   vga.prof,
-                  pair.cooler.prof
+                  mb.prof,
+                  ram.prof,
+                  ssd.prof,
+                  psu.prof,
+                  request.priority,
+                  budgetVnd
                 );
-                if (!caseCompat.ok) continue;
-
-                if (totalPrice < constraintMinPrice) {
-                  constraintMinPrice = totalPrice;
-                  constraintMin = {
-                    cpu: cpu.comp,
-                    mb: mb.comp,
-                    ram: ram.comp,
-                    vga: vga.comp,
-                    ssd: ssd.comp,
-                    psu: psu.comp,
-                    cooler: pair.cooler.comp,
-                    pcCase: pair.pcCase.comp,
-                    cpuP: cpu.prof,
-                    mbP: mb.prof,
-                    ramP: ram.prof,
-                    gpuP: vga.prof,
-                    ssdP: ssd.prof,
-                    psuP: psu.prof,
-                    coolerP: pair.cooler.prof,
-                    caseP: pair.pcCase.prof,
-                    totalPrice,
-                  };
+                if (coreBaseScore + pairUpperBound <= bestScore - 1e-9) {
+                  continue;
                 }
 
-                if (totalPrice <= budgetVnd) {
-                  const score = scoreTupleRaw(
-                    cpu.prof,
-                    vga.prof,
-                    mb.prof,
-                    ram.prof,
-                    ssd.prof,
-                    psu.prof,
-                    pair.cooler.prof,
-                    pair.pcCase.prof,
-                    vga.price,
-                    totalPrice,
-                    request.priority,
-                    budgetVnd
-                  );
+                for (const pair of mbPairs) {
+                  const totalPrice = corePrice + pair.pairPrice;
+                  if (totalPrice > budgetVnd) {
+                    break;
+                  }
+                  if (pair.cooler.prof.radiatorMm > 0 && !psuAllowsAio) {
+                    continue;
+                  }
+                  if (pair.pcCase.prof.maxGpuLengthMm < vga.prof.lengthMm) {
+                    continue;
+                  }
+
+                  const utilizationBonus =
+                    Math.min(1, totalPrice / budgetVnd) * 4;
+                  let vgaShareBonus = 0;
+                  if (request.priority === "gpu") {
+                    const vgaShare = vga.price / Math.max(1, totalPrice);
+                    vgaShareBonus =
+                      vgaShare >= 0.4 && vgaShare <= 0.6
+                        ? 6
+                        : vgaShare >= 0.33
+                          ? 2
+                          : 0;
+                  }
+
+                  const score =
+                    coreBaseScore +
+                    pair.coolingBonus +
+                    utilizationBonus +
+                    vgaShareBonus;
+
                   if (score > bestScore) {
                     bestScore = score;
                     best = {
@@ -704,38 +1062,93 @@ export function autoBuildPc(
     }
   }
 
-  if (!globalMin) {
-    const emptySel: BuildSelection = {
-      CPU: "",
-      Mainboard: "",
-      RAM: "",
-      VGA: "",
-      SSD: "",
-      PSU: "",
-      Cooler: "",
-      Case: "",
-    };
-    return {
-      ok: false,
-      reason: "missing_catalog",
-      budgetVnd,
-      minRequiredPrice: 0,
-      shortfall: 0,
-      minBuildSelection: emptySel,
-      minBuildSummary:
-        "Không tìm thấy cấu hình 8 món tương thích trong dữ liệu hiện tại.",
-      globalMinPrice: 0,
-      globalMinSelection: emptySel,
-      canUnlockToFit: false,
-      lockedPartNames: [],
-      lockedTotalPrice: 0,
-      conflicts: [],
-      conflictingPartIds: [],
-      suggestions: [
-        "Hiện chưa đủ tổ hợp 8 món linh kiện tương thích trong data/latest.json.",
-      ],
-    };
-  }
+  // Pass 2: only runs when no affordable build matched (conflict / insufficient_budget)
+  if (!best) {
+    const globalMin = findLowestCostCompatibleTuple(
+      cpuEntries,
+      mbEntries,
+      ramEntries,
+      vgaEntries,
+      psuEntries,
+      ssdEntries,
+      coolerCasePairs,
+      0,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    );
+
+    if (!globalMin) {
+      const emptySel: BuildSelection = {
+        CPU: "",
+        Mainboard: "",
+        RAM: "",
+        VGA: "",
+        SSD: "",
+        PSU: "",
+        Cooler: "",
+        Case: "",
+      };
+      return {
+        ok: false,
+        reason: "missing_catalog",
+        budgetVnd,
+        minRequiredPrice: 0,
+        shortfall: 0,
+        minBuildSelection: emptySel,
+        minBuildSummary:
+          "Không tìm thấy cấu hình 8 món tương thích trong dữ liệu hiện tại.",
+        globalMinPrice: 0,
+        globalMinSelection: emptySel,
+        canUnlockToFit: false,
+        lockedPartNames: [],
+        lockedTotalPrice: 0,
+        conflicts: [],
+        conflictingPartIds: [],
+        suggestions: [
+          "Hiện chưa đủ tổ hợp 8 món linh kiện tương thích trong data/latest.json.",
+        ],
+      };
+    }
+
+    const constraintMin = hasLocks
+      ? findLowestCostCompatibleTuple(
+          searchCpus,
+          searchMbs,
+          searchRams,
+          searchVgas,
+          searchPsus,
+          searchSsds,
+          filteredCoolerCasePairs,
+          budgetVnd,
+          allowMidLga1700Ddr4,
+          Boolean(lockMbId),
+          Boolean(lockRamId),
+          Boolean(lockPsuId),
+          Boolean(lockSsdId),
+          Boolean(lockCaseId)
+        )
+      : budgetVnd <= globalMin.totalPrice
+        ? globalMin
+        : (findLowestCostCompatibleTuple(
+            cpuEntries,
+            mbEntries,
+            ramEntries,
+            vgaEntries,
+            psuEntries,
+            ssdEntries,
+            coolerCasePairs,
+            budgetVnd,
+            allowMidLga1700Ddr4,
+            false,
+            false,
+            false,
+            false,
+            false
+          ) ?? globalMin);
 
   // Conflict detection when locked parts have zero compatible full builds
   if (hasLocks && !constraintMin) {
@@ -761,6 +1174,19 @@ export function autoBuildPc(
     if (lockedCpu && lockedMb && cpuP && mbP && cpuP.socket !== mbP.socket) {
       conflicts.push(
         `${lockedCpu.name} (${cpuP.socket}) xung đột Socket với ${lockedMb.name} (${mbP.socket}) — không thể lắp chung.`
+      );
+      conflictingIds.add(lockedCpu.id);
+      conflictingIds.add(lockedMb.id);
+    } else if (
+      lockedCpu &&
+      lockedMb &&
+      cpuP &&
+      mbP &&
+      cpuP.vrmTierRequired !== "entry" &&
+      mbP.tier === "Entry"
+    ) {
+      conflicts.push(
+        `${lockedMb.name} thuộc phân khúc phổ thông (VRM yếu), không đủ cấp điện ổn định cho ${lockedCpu.name}. Hãy chọn từ ${getRecommendedMbExamples(cpuP.socket)} trở lên.`
       );
       conflictingIds.add(lockedCpu.id);
       conflictingIds.add(lockedMb.id);
@@ -943,9 +1369,7 @@ export function autoBuildPc(
     };
   }
 
-  const resolvedConstraintMin = constraintMin ?? globalMin;
-
-  if (!best) {
+    const resolvedConstraintMin = constraintMin ?? globalMin;
     const minRequiredPrice = resolvedConstraintMin.totalPrice;
     const shortfall = Math.max(0, minRequiredPrice - budgetVnd);
     const canUnlockToFit = hasLocks && budgetVnd >= globalMin.totalPrice;
@@ -1027,11 +1451,14 @@ export function autoBuildPc(
       ? `[Giữ ${lockedResolved.length} món khóa: ${lockedPartNames.join(", ")}] `
       : "";
 
+  const ramChannelNote = `${best.ramP.capacityGb}GB ${best.ramP.type}${best.ramP.isDualChannel ? " Dual-Channel" : ""}`;
+  const psuLabel = `${best.psuP.watts}W ${best.psuP.efficiency}`;
+
   const rationaleMap: Record<AutoBuildPriority, string> = {
-    gpu: `${lockPrefix}Dồn ${vgaPct}% ngân sách cho ${best.vga.name} (${best.gpuP.vramGb}GB VRAM), kèm ${best.cpu.name}, ${best.cooler.name}, ${best.pcCase.name} và nguồn ${best.psuP.watts}W.`,
-    cpu: `${lockPrefix}Ưu tiên ${best.cpu.name} (${best.cpuP.cores} nhân / ${best.cpuP.threads} luồng) + ${best.cooler.name} + ${best.mb.name} trong vỏ ${best.pcCase.name}.`,
-    "ram-ssd": `${lockPrefix}Đảm bảo ${best.ram.name} và ${best.ssd.name} tốc độ cao trước khi cân đối sang ${best.cpu.name} + ${best.vga.name} + ${best.cooler.name}.`,
-    balanced: `${lockPrefix}Cân bằng tối ưu 8 món giữa ${best.cpu.name}, ${best.vga.name}, ${best.ramP.capacityGb}GB RAM, ${best.cooler.name} và ${best.pcCase.name}.`,
+    gpu: `${lockPrefix}Dồn ${vgaPct}% ngân sách cho ${best.vga.name} (${best.gpuP.vramGb}GB VRAM) đi kèm ${best.cpu.name}, Main ${best.mb.name} (VRM ${best.mbP.tier}), RAM ${ramChannelNote}, tản ${best.cooler.name}, nguồn ${psuLabel} và vỏ ${best.pcCase.name}.`,
+    cpu: `${lockPrefix}Ưu tiên ${best.cpu.name} (${best.cpuP.cores} nhân / ${best.cpuP.threads} luồng) + Main ${best.mb.name} (VRM ${best.mbP.tier}) + RAM ${ramChannelNote}, tản ${best.cooler.name} và nguồn ${psuLabel} trong vỏ ${best.pcCase.name}.`,
+    "ram-ssd": `${lockPrefix}Đảm bảo ${ramChannelNote} và ${best.ssd.name} tốc độ cao trước khi cân đối sang ${best.cpu.name}, ${best.vga.name}, tản ${best.cooler.name} và nguồn ${psuLabel}.`,
+    balanced: `${lockPrefix}Đồng bộ chuẩn 8 món: ${best.cpu.name} + Main VRM ${best.mbP.tier} (${best.mb.name}), ${ramChannelNote}, ${best.vga.name}, ${best.ssd.name}, nguồn ${psuLabel}, tản ${best.cooler.name} và vỏ ${best.pcCase.name}.`,
     lock: lockRationale,
   };
 

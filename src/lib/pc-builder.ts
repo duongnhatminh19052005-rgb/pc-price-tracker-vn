@@ -1,3 +1,4 @@
+import { formatVND } from "./format";
 import type { ComponentCategory, ShopOffer, TrackedComponent } from "./types";
 
 export const BUILDER_CATEGORIES: ComponentCategory[] = [
@@ -59,7 +60,7 @@ export interface BuildAnalysis {
   selectedPsuWatts: number;
   compatibility: CompatibilityIssue[];
   bottleneckSummary: {
-    status: "balanced" | "cpu-bound" | "gpu-bound" | "ram-bound";
+    status: "balanced" | "cpu-bound" | "gpu-bound" | "ram-bound" | "imbalanced";
     title: string;
     detail: string;
   };
@@ -107,6 +108,10 @@ export interface CpuProfile {
   multiCoreIndex: number; // 0-100
   supportsDdr4: boolean;
   supportsDdr5: boolean;
+  vrmTierRequired: "entry" | "mid" | "high";
+  requiresDualChannel32Gb: boolean;
+  requiresGold750Psu: boolean;
+  requiresDualTowerOrAio: boolean;
 }
 
 export interface GpuProfile {
@@ -118,6 +123,7 @@ export interface GpuProfile {
   gamingScore: number; // 0-100
   blenderOptixScore: number; // OpenData-style relative score
   hasRtCores?: boolean;
+  minPsuWatts: 550 | 650 | 750 | 850 | 1000;
   upscaler: string;
   aiEcosystem: string;
 }
@@ -133,6 +139,7 @@ export interface RamProfile {
   type: "DDR4" | "DDR5";
   capacityGb: number;
   speedMhz: number;
+  isDualChannel: boolean;
 }
 
 export interface SsdProfile {
@@ -173,6 +180,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 36,
     supportsDdr4: true,
     supportsDdr5: true,
+    vrmTierRequired: "entry",
+    requiresDualChannel32Gb: false,
+    requiresGold750Psu: false,
+    requiresDualTowerOrAio: false,
   },
   "cpu-core-i5-12400f": {
     socket: "LGA1700",
@@ -183,6 +194,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 55,
     supportsDdr4: true,
     supportsDdr5: true,
+    vrmTierRequired: "entry",
+    requiresDualChannel32Gb: false,
+    requiresGold750Psu: false,
+    requiresDualTowerOrAio: false,
   },
   "cpu-core-i5-13400f": {
     socket: "LGA1700",
@@ -193,6 +208,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 67,
     supportsDdr4: true,
     supportsDdr5: true,
+    vrmTierRequired: "entry",
+    requiresDualChannel32Gb: false,
+    requiresGold750Psu: false,
+    requiresDualTowerOrAio: false,
   },
   "cpu-core-i5-14400f": {
     socket: "LGA1700",
@@ -203,6 +222,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 70,
     supportsDdr4: true,
     supportsDdr5: true,
+    vrmTierRequired: "entry",
+    requiresDualChannel32Gb: false,
+    requiresGold750Psu: false,
+    requiresDualTowerOrAio: false,
   },
   "cpu-core-i5-14600kf": {
     socket: "LGA1700",
@@ -213,6 +236,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 84,
     supportsDdr4: true,
     supportsDdr5: true,
+    vrmTierRequired: "mid",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
   },
   "cpu-core-i7-13700k": {
     socket: "LGA1700",
@@ -223,6 +250,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 90,
     supportsDdr4: true,
     supportsDdr5: true,
+    vrmTierRequired: "high",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
   },
   "cpu-core-i7-14700k": {
     socket: "LGA1700",
@@ -233,6 +264,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 95,
     supportsDdr4: true,
     supportsDdr5: true,
+    vrmTierRequired: "high",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
   },
 
   // Intel LGA1851 (Core Ultra Series 2)
@@ -245,6 +280,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 86,
     supportsDdr4: false,
     supportsDdr5: true,
+    vrmTierRequired: "mid",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
   },
   "cpu-core-ultra-5-245k": {
     socket: "LGA1851",
@@ -255,6 +294,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 86,
     supportsDdr4: false,
     supportsDdr5: true,
+    vrmTierRequired: "mid",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
   },
   "cpu-core-ultra-7-265kf": {
     socket: "LGA1851",
@@ -265,6 +308,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 94,
     supportsDdr4: false,
     supportsDdr5: true,
+    vrmTierRequired: "mid",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
   },
   "cpu-core-ultra-7-265k": {
     socket: "LGA1851",
@@ -275,6 +322,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 94,
     supportsDdr4: false,
     supportsDdr5: true,
+    vrmTierRequired: "mid",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
   },
   "cpu-core-ultra-9-285k": {
     socket: "LGA1851",
@@ -285,6 +336,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 99,
     supportsDdr4: false,
     supportsDdr5: true,
+    vrmTierRequired: "high",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
   },
 
   // AMD AM4
@@ -297,6 +352,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 46,
     supportsDdr4: true,
     supportsDdr5: false,
+    vrmTierRequired: "entry",
+    requiresDualChannel32Gb: false,
+    requiresGold750Psu: false,
+    requiresDualTowerOrAio: false,
   },
   "cpu-ryzen-5-5600": {
     socket: "AM4",
@@ -307,6 +366,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 52,
     supportsDdr4: true,
     supportsDdr5: false,
+    vrmTierRequired: "entry",
+    requiresDualChannel32Gb: false,
+    requiresGold750Psu: false,
+    requiresDualTowerOrAio: false,
   },
   "cpu-ryzen-7-5700x": {
     socket: "AM4",
@@ -317,6 +380,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 62,
     supportsDdr4: true,
     supportsDdr5: false,
+    vrmTierRequired: "mid",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: false,
+    requiresDualTowerOrAio: false,
   },
   "cpu-ryzen-7-5700x3d": {
     socket: "AM4",
@@ -327,6 +394,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 62,
     supportsDdr4: true,
     supportsDdr5: false,
+    vrmTierRequired: "mid",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
   },
 
   // AMD AM5 (Ryzen 7000 / 9000)
@@ -339,6 +410,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 66,
     supportsDdr4: false,
     supportsDdr5: true,
+    vrmTierRequired: "entry",
+    requiresDualChannel32Gb: false,
+    requiresGold750Psu: false,
+    requiresDualTowerOrAio: false,
   },
   "cpu-ryzen-5-7600": {
     socket: "AM5",
@@ -349,6 +424,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 67,
     supportsDdr4: false,
     supportsDdr5: true,
+    vrmTierRequired: "entry",
+    requiresDualChannel32Gb: false,
+    requiresGold750Psu: false,
+    requiresDualTowerOrAio: false,
   },
   "cpu-ryzen-7-7700": {
     socket: "AM5",
@@ -359,6 +438,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 78,
     supportsDdr4: false,
     supportsDdr5: true,
+    vrmTierRequired: "mid",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: false,
+    requiresDualTowerOrAio: false,
   },
   "cpu-ryzen-7-7800x3d": {
     socket: "AM5",
@@ -369,6 +452,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 78,
     supportsDdr4: false,
     supportsDdr5: true,
+    vrmTierRequired: "mid",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
   },
   "cpu-ryzen-7-9700x": {
     socket: "AM5",
@@ -379,6 +466,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 84,
     supportsDdr4: false,
     supportsDdr5: true,
+    vrmTierRequired: "mid",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: false,
+    requiresDualTowerOrAio: false,
   },
   "cpu-ryzen-7-9800x3d": {
     socket: "AM5",
@@ -389,6 +480,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 85,
     supportsDdr4: false,
     supportsDdr5: true,
+    vrmTierRequired: "mid",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
   },
   "cpu-ryzen-9-7950x": {
     socket: "AM5",
@@ -399,6 +494,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 96,
     supportsDdr4: false,
     supportsDdr5: true,
+    vrmTierRequired: "high",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
   },
   "cpu-ryzen-9-9950x": {
     socket: "AM5",
@@ -409,6 +508,10 @@ const CPU_PROFILES: Record<string, CpuProfile> = {
     multiCoreIndex: 99,
     supportsDdr4: false,
     supportsDdr5: true,
+    vrmTierRequired: "high",
+    requiresDualChannel32Gb: true,
+    requiresGold750Psu: true,
+    requiresDualTowerOrAio: true,
   },
 };
 
@@ -423,6 +526,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 24,
     blenderOptixScore: 450,
     hasRtCores: false,
+    minPsuWatts: 550,
     upscaler: "FSR 2 / NIS (Không có DLSS)",
     aiEcosystem: "CUDA 4GB VRAM (Chỉ chạy model rất nhỏ)",
   },
@@ -435,6 +539,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 35,
     blenderOptixScore: 1250,
     hasRtCores: true,
+    minPsuWatts: 550,
     upscaler: "DLSS 2/3.5 Super Resolution",
     aiEcosystem: "CUDA 6GB VRAM (Native)",
   },
@@ -447,6 +552,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 42,
     blenderOptixScore: 1600,
     hasRtCores: true,
+    minPsuWatts: 550,
     upscaler: "DLSS 2/3.5 Super Resolution",
     aiEcosystem: "CUDA 8GB VRAM (448 GB/s)",
   },
@@ -459,6 +565,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 29,
     blenderOptixScore: 1100,
     hasRtCores: true,
+    minPsuWatts: 550,
     upscaler: "DLSS 2/3.5 Super Resolution",
     aiEcosystem: "CUDA 6GB VRAM (Tiết kiệm điện 70W)",
   },
@@ -471,6 +578,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 36,
     blenderOptixScore: 1500,
     hasRtCores: true,
+    minPsuWatts: 550,
     upscaler: "DLSS 2/3.5 Super Resolution",
     aiEcosystem: "CUDA 8GB VRAM (Native)",
   },
@@ -483,6 +591,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 48,
     blenderOptixScore: 2450,
     hasRtCores: true,
+    minPsuWatts: 550,
     upscaler: "DLSS 2/3.5 Super Resolution",
     aiEcosystem: "CUDA 12GB VRAM (Quốc dân AI giá rẻ)",
   },
@@ -495,6 +604,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 56,
     blenderOptixScore: 3150,
     hasRtCores: true,
+    minPsuWatts: 650,
     upscaler: "DLSS 2/3.5 Super Resolution",
     aiEcosystem: "CUDA 8GB VRAM (448 GB/s)",
   },
@@ -507,6 +617,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 62,
     blenderOptixScore: 3600,
     hasRtCores: true,
+    minPsuWatts: 650,
     upscaler: "DLSS 2/3.5 Super Resolution",
     aiEcosystem: "CUDA 8GB VRAM (448 GB/s)",
   },
@@ -521,6 +632,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 54,
     blenderOptixScore: 3100,
     hasRtCores: true,
+    minPsuWatts: 550,
     upscaler: "DLSS 3 Frame Gen",
     aiEcosystem: "CUDA + TensorRT (Native)",
   },
@@ -533,6 +645,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 62,
     blenderOptixScore: 3850,
     hasRtCores: true,
+    minPsuWatts: 650,
     upscaler: "DLSS 3 Frame Gen",
     aiEcosystem: "CUDA 8GB VRAM (Native)",
   },
@@ -545,6 +658,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 63,
     blenderOptixScore: 3900,
     hasRtCores: true,
+    minPsuWatts: 650,
     upscaler: "DLSS 3 Frame Gen",
     aiEcosystem: "CUDA 16GB VRAM (Native)",
   },
@@ -557,6 +671,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 72,
     blenderOptixScore: 5400,
     hasRtCores: true,
+    minPsuWatts: 750,
     upscaler: "DLSS 3 Frame Gen",
     aiEcosystem: "CUDA 12GB VRAM (Native)",
   },
@@ -569,6 +684,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 78,
     blenderOptixScore: 6300,
     hasRtCores: true,
+    minPsuWatts: 750,
     upscaler: "DLSS 3.5 Ray Reconstruction",
     aiEcosystem: "CUDA 12GB VRAM (Native)",
   },
@@ -581,6 +697,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 86,
     blenderOptixScore: 7500,
     hasRtCores: true,
+    minPsuWatts: 850,
     upscaler: "DLSS 3.5 Ray Reconstruction",
     aiEcosystem: "CUDA 16GB VRAM (256-bit)",
   },
@@ -593,6 +710,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 93,
     blenderOptixScore: 9200,
     hasRtCores: true,
+    minPsuWatts: 850,
     upscaler: "DLSS 3.5 Ray Reconstruction",
     aiEcosystem: "CUDA 16GB VRAM (736 GB/s)",
   },
@@ -607,6 +725,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 67,
     blenderOptixScore: 4400,
     hasRtCores: true,
+    minPsuWatts: 650,
     upscaler: "DLSS 4 Multi Frame Gen",
     aiEcosystem: "CUDA Blackwell FP4 (8GB)",
   },
@@ -619,6 +738,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 74,
     blenderOptixScore: 5450,
     hasRtCores: true,
+    minPsuWatts: 650,
     upscaler: "DLSS 4 Multi Frame Gen",
     aiEcosystem: "CUDA Blackwell FP4 (8GB)",
   },
@@ -631,6 +751,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 76,
     blenderOptixScore: 5600,
     hasRtCores: true,
+    minPsuWatts: 650,
     upscaler: "DLSS 4 Multi Frame Gen",
     aiEcosystem: "CUDA Blackwell FP4 (16GB)",
   },
@@ -643,6 +764,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 84,
     blenderOptixScore: 7600,
     hasRtCores: true,
+    minPsuWatts: 750,
     upscaler: "DLSS 4 Multi Frame Gen",
     aiEcosystem: "CUDA Blackwell FP4 (12GB)",
   },
@@ -655,6 +777,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 91,
     blenderOptixScore: 9300,
     hasRtCores: true,
+    minPsuWatts: 850,
     upscaler: "DLSS 4 Multi Frame Gen",
     aiEcosystem: "CUDA Blackwell FP4 (16GB · 896 GB/s)",
   },
@@ -667,6 +790,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 96,
     blenderOptixScore: 11800,
     hasRtCores: true,
+    minPsuWatts: 850,
     upscaler: "DLSS 4 Multi Frame Gen",
     aiEcosystem: "CUDA Blackwell FP4 (16GB · 960 GB/s)",
   },
@@ -679,6 +803,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 100,
     blenderOptixScore: 17500,
     hasRtCores: true,
+    minPsuWatts: 1000,
     upscaler: "DLSS 4 Multi Frame Gen",
     aiEcosystem: "CUDA Blackwell FP4 (32GB · 1.79 TB/s)",
   },
@@ -693,6 +818,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 46,
     blenderOptixScore: 1150,
     hasRtCores: true,
+    minPsuWatts: 550,
     upscaler: "FSR 2/3 Upscaling",
     aiEcosystem: "Vulkan / ROCm (8GB VRAM)",
   },
@@ -705,6 +831,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 62,
     blenderOptixScore: 1750,
     hasRtCores: true,
+    minPsuWatts: 650,
     upscaler: "FSR 3 Upscaling",
     aiEcosystem: "ROCm / Vulkan llama.cpp (12GB)",
   },
@@ -717,6 +844,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 53,
     blenderOptixScore: 1500,
     hasRtCores: true,
+    minPsuWatts: 550,
     upscaler: "FSR 3 Upscaling",
     aiEcosystem: "ROCm / Vulkan llama.cpp (8GB)",
   },
@@ -729,6 +857,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 71,
     blenderOptixScore: 2150,
     hasRtCores: true,
+    minPsuWatts: 650,
     upscaler: "FSR 3 Upscaling",
     aiEcosystem: "ROCm / Vulkan llama.cpp (12GB)",
   },
@@ -741,6 +870,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 78,
     blenderOptixScore: 2650,
     hasRtCores: true,
+    minPsuWatts: 750,
     upscaler: "FSR 3 Upscaling",
     aiEcosystem: "ROCm / Vulkan llama.cpp (16GB)",
   },
@@ -753,6 +883,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 82,
     blenderOptixScore: 3000,
     hasRtCores: true,
+    minPsuWatts: 750,
     upscaler: "FSR 4 Upscaling",
     aiEcosystem: "ROCm / Vulkan llama.cpp (16GB)",
   },
@@ -765,6 +896,7 @@ const GPU_PROFILES: Record<string, GpuProfile> = {
     gamingScore: 88,
     blenderOptixScore: 3400,
     hasRtCores: true,
+    minPsuWatts: 850,
     upscaler: "FSR 4 Upscaling",
     aiEcosystem: "ROCm / Vulkan llama.cpp (16GB)",
   },
@@ -853,11 +985,36 @@ const MB_PROFILES: Record<string, MbProfile> = {
 };
 
 const RAM_PROFILES: Record<string, RamProfile> = {
-  "ram-ddr4-16gb-3200": { type: "DDR4", capacityGb: 16, speedMhz: 3200 },
-  "ram-ddr4-32gb-3200": { type: "DDR4", capacityGb: 32, speedMhz: 3200 },
-  "ram-ddr5-16gb-5600": { type: "DDR5", capacityGb: 16, speedMhz: 5600 },
-  "ram-ddr5-32gb-6000": { type: "DDR5", capacityGb: 32, speedMhz: 6000 },
-  "ram-ddr5-64gb-6000": { type: "DDR5", capacityGb: 64, speedMhz: 6000 },
+  "ram-ddr4-16gb-3200": {
+    type: "DDR4",
+    capacityGb: 16,
+    speedMhz: 3200,
+    isDualChannel: true,
+  },
+  "ram-ddr4-32gb-3200": {
+    type: "DDR4",
+    capacityGb: 32,
+    speedMhz: 3200,
+    isDualChannel: true,
+  },
+  "ram-ddr5-16gb-5600": {
+    type: "DDR5",
+    capacityGb: 16,
+    speedMhz: 5600,
+    isDualChannel: false,
+  },
+  "ram-ddr5-32gb-6000": {
+    type: "DDR5",
+    capacityGb: 32,
+    speedMhz: 6000,
+    isDualChannel: true,
+  },
+  "ram-ddr5-64gb-6000": {
+    type: "DDR5",
+    capacityGb: 64,
+    speedMhz: 6000,
+    isDualChannel: true,
+  },
 };
 
 const SSD_PROFILES: Record<string, SsdProfile> = {
@@ -1051,13 +1208,13 @@ export const PRESET_BUILDS: PresetBuild[] = [
     name: "14–16 Triệu Phổ Thông (1080p)",
     shortLabel: "Tiết kiệm 1080p",
     budgetBadge: "14 – 16 Tr",
-    tagline: "Ryzen 5 5500 + RTX 3050 6GB + DDR4 16GB chiến mượt eSports & học tập",
-    highlightUseCase: "Valorant / LoL · Học tập · Làm văn phòng",
+    tagline: "Ryzen 5 5500 + RX 6600 8GB + DDR4 16GB chiến mượt eSports & 1080p tiết kiệm",
+    highlightUseCase: "Valorant / LoL · AAA 1080p · Văn phòng",
     parts: {
       CPU: "cpu-ryzen-5-5500",
       Mainboard: "mb-a520m",
       RAM: "ram-ddr4-16gb-3200",
-      VGA: "vga-rtx-3050-6gb",
+      VGA: "vga-rx-6600-8gb",
       SSD: "ssd-nvme-500gb",
       PSU: "psu-550w-bronze",
       Cooler: "cooler-idcooling-se-214-xt",
@@ -1066,9 +1223,9 @@ export const PRESET_BUILDS: PresetBuild[] = [
   },
   {
     id: "budget-1080p",
-    name: "21–23 Triệu Quốc Dân 1080p",
+    name: "20–22 Triệu Quốc Dân 1080p",
     shortLabel: "Quốc dân 1080p",
-    budgetBadge: "21 – 23 Tr",
+    budgetBadge: "20 – 22 Tr",
     tagline: "Core i5-12400F + RTX 4060 8GB + B760M DDR4 chơi mượt AAA 1080p & lập trình",
     highlightUseCase: "eSports 240Hz · AAA 1080p DLSS · Dev cơ bản",
     parts: {
@@ -1076,7 +1233,7 @@ export const PRESET_BUILDS: PresetBuild[] = [
       Mainboard: "mb-b760m-ddr4",
       RAM: "ram-ddr4-16gb-3200",
       VGA: "vga-rtx-4060-8gb",
-      SSD: "ssd-nvme-gen4-1tb",
+      SSD: "ssd-nvme-500gb",
       PSU: "psu-650w-bronze",
       Cooler: "cooler-deepcool-ag400",
       Case: "case-xigmatek-gaming-x",
@@ -1097,7 +1254,7 @@ export const PRESET_BUILDS: PresetBuild[] = [
       SSD: "ssd-nvme-gen4-1tb",
       PSU: "psu-750w-gold",
       Cooler: "cooler-idcooling-frozn-a620",
-      Case: "case-deepcool-ch370",
+      Case: "case-montech-air-100",
     },
   },
   {
@@ -1138,6 +1295,24 @@ export const PRESET_BUILDS: PresetBuild[] = [
   },
 ];
 
+export const BUDGET_TIER_PSU_650 = 16_000_000;
+export const BUDGET_TIER_RAM_32GB = 22_000_000;
+export const BUDGET_TIER_HIGH_ALL = 25_000_000;
+
+export function getRecommendedMbExamples(socket: SocketType): string {
+  switch (socket) {
+    case "LGA1851":
+      return "B860M / Z890";
+    case "AM5":
+      return "B650M / B850 / X870";
+    case "AM4":
+      return "B550M";
+    case "LGA1700":
+    default:
+      return "B760M DDR5 / Z790";
+  }
+}
+
 export function inferCpuProfile(comp?: TrackedComponent): CpuProfile {
   if (comp && CPU_PROFILES[comp.id]) return CPU_PROFILES[comp.id];
   const name = (comp?.name ?? "").toLowerCase();
@@ -1170,6 +1345,42 @@ export function inferCpuProfile(comp?: TrackedComponent): CpuProfile {
       : isAm5
         ? "AM5"
         : "LGA1700";
+
+  const isHighVrm =
+    name.includes("13700k") ||
+    name.includes("14700k") ||
+    name.includes("285k") ||
+    name.includes("7950") ||
+    name.includes("9950");
+  const isMidVrm =
+    isHighVrm ||
+    name.includes("14600") ||
+    name.includes("245k") ||
+    name.includes("265k") ||
+    name.includes("5700") ||
+    name.includes("7700") ||
+    name.includes("7800") ||
+    name.includes("9700") ||
+    name.includes("9800");
+  const tdpW =
+    name.includes("9950") || name.includes("7950")
+      ? 170
+      : isLga1851 ||
+          name.includes("14600k") ||
+          name.includes("13700k") ||
+          name.includes("14700k") ||
+          name.includes("7800x3d") ||
+          name.includes("9800x3d")
+        ? 125
+        : name.includes("5700x3d")
+          ? 105
+          : 65;
+  const requiresGold750Psu =
+    isHighVrm ||
+    name.includes("14600k") ||
+    name.includes("ultra") ||
+    name.includes("x3d");
+
   return {
     socket,
     cores: name.includes("9950") || name.includes("7950")
@@ -1194,11 +1405,15 @@ export function inferCpuProfile(comp?: TrackedComponent): CpuProfile {
             : name.includes("12100")
               ? 8
               : 16,
-    tdpW: name.includes("9950") || name.includes("7950") ? 170 : isLga1851 ? 125 : 65,
+    tdpW,
     gamingIndex: isAm4 ? 62 : 75,
     multiCoreIndex: isAm4 ? 54 : 70,
     supportsDdr4: socket === "AM4" || socket === "LGA1700",
     supportsDdr5: socket !== "AM4",
+    vrmTierRequired: isHighVrm ? "high" : isMidVrm ? "mid" : "entry",
+    requiresDualChannel32Gb: isMidVrm || name.includes("ultra"),
+    requiresGold750Psu,
+    requiresDualTowerOrAio: requiresGold750Psu || tdpW >= 105,
   };
 }
 
@@ -1218,6 +1433,21 @@ export function inferGpuProfile(comp?: TrackedComponent): GpuProfile {
           : name.includes("4gb")
             ? 4
             : 8;
+  const minPsuWatts: GpuProfile["minPsuWatts"] =
+    vramGb >= 32
+      ? 1000
+      : name.includes("4070 ti") ||
+          name.includes("5070 ti") ||
+          name.includes("4080") ||
+          name.includes("5080") ||
+          name.includes("9070 xt")
+        ? 850
+        : (vramGb >= 12 && !name.includes("3060"))
+          ? 750
+          : name.includes("ti") || name.includes("5060") || name.includes("3070")
+            ? 650
+            : 550;
+
   return {
     vendor: isAmd ? "AMD" : "NVIDIA",
     vramGb,
@@ -1234,6 +1464,7 @@ export function inferGpuProfile(comp?: TrackedComponent): GpuProfile {
           ? 17500
           : vramGb * 400,
     hasRtCores: !isGtx,
+    minPsuWatts,
     upscaler: isAmd ? "FSR" : isGtx ? "FSR 2 / NIS (Không có DLSS)" : "DLSS",
     aiEcosystem: isAmd ? "ROCm / Vulkan" : `CUDA ${vramGb}GB VRAM`,
   };
@@ -1302,10 +1533,17 @@ export function inferRamProfile(comp?: TrackedComponent): RamProfile {
     : name.includes("32gb")
       ? 32
       : 16;
+  const isDualChannel = !(
+    name.includes("1x16") ||
+    name.includes("1x8") ||
+    name.includes("1x32") ||
+    (!isDdr4 && capacityGb === 16 && !name.includes("2x8"))
+  );
   return {
     type: isDdr4 ? "DDR4" : "DDR5",
     capacityGb,
     speedMhz: isDdr4 ? 3200 : capacityGb === 16 ? 5600 : 6000,
+    isDualChannel,
   };
 }
 
@@ -1402,17 +1640,233 @@ export function inferCaseProfile(comp?: TrackedComponent): CaseProfile {
   };
 }
 
+export function checkMainboardAdequateFast(
+  cpu: CpuProfile,
+  mb: MbProfile,
+  allowDdr4ForMidLga1700: boolean,
+  effectiveBudget: number
+): boolean {
+  if (cpu.vrmTierRequired !== "entry" && mb.tier === "Entry") {
+    return false;
+  }
+  if (
+    cpu.vrmTierRequired === "high" &&
+    mb.tier !== "High-End" &&
+    mb.formFactor !== "ATX"
+  ) {
+    return false;
+  }
+  if (
+    !allowDdr4ForMidLga1700 &&
+    cpu.socket === "LGA1700" &&
+    cpu.vrmTierRequired !== "entry" &&
+    mb.ramSupport === "DDR4"
+  ) {
+    return false;
+  }
+  if (effectiveBudget >= BUDGET_TIER_HIGH_ALL && mb.tier === "Entry") {
+    return false;
+  }
+  return true;
+}
+
+export function checkPsuAdequateFast(
+  cpu: CpuProfile,
+  gpu: GpuProfile,
+  psu: PsuProfile,
+  effectiveBudget: number
+): boolean {
+  let minWatts: number = gpu.minPsuWatts;
+  let requireGold = gpu.minPsuWatts >= 750;
+  if (cpu.requiresGold750Psu) {
+    if (minWatts < 750) minWatts = 750;
+    requireGold = true;
+  }
+  if (effectiveBudget >= BUDGET_TIER_HIGH_ALL) {
+    if (minWatts < 750) minWatts = 750;
+    requireGold = true;
+  } else if (effectiveBudget >= BUDGET_TIER_PSU_650 || cpu.tdpW > 65) {
+    if (minWatts < 650) minWatts = 650;
+  }
+  return psu.watts >= minWatts && (!requireGold || psu.efficiency === "Gold");
+}
+
+export function checkRamAdequateFast(
+  cpu: CpuProfile,
+  ram: RamProfile,
+  effectiveBudget: number
+): boolean {
+  const needs32Gb =
+    effectiveBudget >= BUDGET_TIER_RAM_32GB || cpu.requiresDualChannel32Gb;
+  if (
+    !ram.isDualChannel &&
+    (needs32Gb || effectiveBudget >= BUDGET_TIER_PSU_650)
+  ) {
+    return false;
+  }
+  if (needs32Gb && ram.capacityGb < 32) {
+    return false;
+  }
+  return true;
+}
+
+export function checkCaseCompatibleFast(
+  pcCase: CaseProfile,
+  mb: MbProfile,
+  gpu: GpuProfile,
+  cooler: CoolerProfile
+): boolean {
+  if (mb.formFactor === "ATX" && pcCase.maxFormFactor !== "ATX") return false;
+  if (cooler.radiatorMm > 0 && pcCase.maxRadiatorMm < cooler.radiatorMm) {
+    return false;
+  }
+  if (cooler.radiatorMm === 0 && pcCase.maxCoolerHeightMm < cooler.heightMm) {
+    return false;
+  }
+  if (pcCase.maxGpuLengthMm < gpu.lengthMm) return false;
+  return true;
+}
+
+export function isMainboardAdequateForCpu(
+  cpu: CpuProfile,
+  mb: MbProfile,
+  opts?: { allowDdr4ForMidLga1700?: boolean; effectiveBudget?: number }
+): { ok: boolean; severity: "error" | "warning" | "ok"; reason?: string } {
+  const recommended = getRecommendedMbExamples(cpu.socket);
+
+  if (cpu.vrmTierRequired !== "entry" && mb.tier === "Entry") {
+    return {
+      ok: false,
+      severity: "error",
+      reason: `Bo mạch chủ dòng phổ thông cắt giảm (${mb.socket}) có VRM mỏng, không đáp ứng ổn định dòng điện cho CPU hiệu năng cao. Khuyến nghị dùng ${recommended}.`,
+    };
+  }
+
+  if (
+    cpu.vrmTierRequired === "high" &&
+    mb.tier !== "High-End" &&
+    mb.formFactor !== "ATX"
+  ) {
+    return {
+      ok: false,
+      severity: "warning",
+      reason: `CPU đầu bảng TDP cao nên ghép với bo mạch chủ chuẩn ATX / High-End VRM khỏe (${recommended}) để giữ xung boost ổn định dài hạn.`,
+    };
+  }
+
+  if (
+    !opts?.allowDdr4ForMidLga1700 &&
+    cpu.socket === "LGA1700" &&
+    cpu.vrmTierRequired !== "entry" &&
+    mb.ramSupport === "DDR4"
+  ) {
+    return {
+      ok: false,
+      severity: "warning",
+      reason: `CPU dòng K ${cpu.socket} nên ghép với bo mạch chủ tầm trung–cao ${recommended} để tối ưu xung nhịp VRM và băng thông RAM.`,
+    };
+  }
+
+  if ((opts?.effectiveBudget ?? 0) >= BUDGET_TIER_HIGH_ALL && mb.tier === "Entry") {
+    return {
+      ok: false,
+      severity: "warning",
+      reason: `Dàn máy từ ${formatVND(BUDGET_TIER_HIGH_ALL)} trở lên nên dùng bo mạch chủ tầm trung–cao (${recommended}) thay vì bản Entry cắt giảm pha nguồn.`,
+    };
+  }
+
+  return { ok: true, severity: "ok" };
+}
+
 export function isCoolerAdequateForCpu(
   cpu: CpuProfile,
   cooler: CoolerProfile
 ): boolean {
-  if (cpu.tdpW >= 150) {
+  if (cpu.requiresDualTowerOrAio || cpu.tdpW >= 105) {
     return cooler.type !== "air-single" && cooler.maxTdpW >= 240;
   }
-  if (cpu.tdpW >= 115) {
-    return cooler.type !== "air-single" && cooler.maxTdpW >= 220;
-  }
   return cooler.maxTdpW >= cpu.tdpW;
+}
+
+export function getRequiredPsuTier(
+  cpu: CpuProfile,
+  gpu: GpuProfile,
+  effectiveBudget: number
+): { minWatts: number; requireGold: boolean; reason: string } {
+  let minWatts: number = gpu.minPsuWatts;
+  let requireGold = gpu.minPsuWatts >= 750;
+  const triggers: string[] = [];
+
+  if (gpu.minPsuWatts >= 850) {
+    triggers.push(`VGA công suất lớn cần tối thiểu ${gpu.minPsuWatts}W Gold`);
+  } else if (gpu.minPsuWatts >= 650) {
+    triggers.push(`VGA tầm trung/cận cao cần tối thiểu ${gpu.minPsuWatts}W`);
+  }
+
+  if (cpu.requiresGold750Psu) {
+    minWatts = Math.max(minWatts, 750);
+    requireGold = true;
+    triggers.push("CPU dòng K / X3D / Core Ultra / Ryzen 9");
+  }
+
+  if (effectiveBudget >= BUDGET_TIER_HIGH_ALL) {
+    minWatts = Math.max(minWatts, 750);
+    requireGold = true;
+    triggers.push(`cấu hình từ ${formatVND(BUDGET_TIER_HIGH_ALL)}`);
+  } else if (effectiveBudget >= BUDGET_TIER_PSU_650 || cpu.tdpW > 65) {
+    minWatts = Math.max(minWatts, 650);
+    if (effectiveBudget >= BUDGET_TIER_PSU_650) {
+      triggers.push(`cấu hình từ ${formatVND(BUDGET_TIER_PSU_650)}`);
+    }
+  }
+
+  const tierLabel = requireGold
+    ? `${minWatts}W 80 Plus Gold`
+    : `${minWatts}W+`;
+  const reason =
+    triggers.length > 0
+      ? `Khuyến nghị tối thiểu nguồn ${tierLabel} (${triggers.join(", ")}).`
+      : `Cấu hình phổ thông tiết kiệm dùng nguồn ${minWatts}W hoạt động ổn định.`;
+
+  return { minWatts, requireGold, reason };
+}
+
+export function isRamAdequateForBuild(
+  cpu: CpuProfile,
+  ram: RamProfile,
+  effectiveBudget: number
+): { ok: boolean; reason?: string } {
+  const needs32Gb =
+    effectiveBudget >= BUDGET_TIER_RAM_32GB || cpu.requiresDualChannel32Gb;
+
+  if (!ram.isDualChannel && (needs32Gb || effectiveBudget >= BUDGET_TIER_PSU_650)) {
+    return {
+      ok: false,
+      reason: `Kit RAM 1 thanh đơn (Single-Channel) gây nghẽn băng thông đáng kể; ${needs32Gb ? "nên nâng lên Dual-Channel 32GB (2x16GB)" : "nên dùng kit Dual-Channel 2 thanh"}.`,
+    };
+  }
+
+  if (needs32Gb && ram.capacityGb < 32) {
+    return {
+      ok: false,
+      reason: cpu.requiresDualChannel32Gb
+        ? `CPU hiệu năng cao nên đi cùng RAM 32GB (2x16GB) Dual-Channel để tránh thắt cổ chai băng thông.`
+        : `Cấu hình từ ${formatVND(BUDGET_TIER_RAM_32GB)} trở lên nên trang bị RAM 32GB (2x16GB) Dual-Channel.`,
+    };
+  }
+
+  return { ok: true };
+}
+
+export function isSsdAdequateForBuild(
+  ssd: SsdProfile,
+  effectiveBudget: number
+): boolean {
+  return effectiveBudget < BUDGET_TIER_HIGH_ALL || ssd.capacityTb >= 1;
+}
+
+export function isAirflowCaseForHighTier(pcCase: CaseProfile): boolean {
+  return pcCase.airflowScore >= 80 && pcCase.includedFans >= 2;
 }
 
 export function isCaseCompatibleWithParts(
@@ -1514,24 +1968,43 @@ export function analyzeBuild(
   const platformOverheadW = cooler.radiatorMm > 0 ? 115 : 100;
   const estimatedWatts = cpu.tdpW + gpu.tdpW + platformOverheadW;
   const rawRec = Math.ceil((estimatedWatts * 1.35) / 50) * 50;
-  const recommendedPsuWatts = Math.max(550, rawRec);
+  const psuReq = getRequiredPsuTier(cpu, gpu, totalPrice);
+  const recommendedPsuWatts = Math.max(550, Math.max(rawRec, psuReq.minWatts));
 
   const compatibility: CompatibilityIssue[] = [];
 
-  if (cpu.socket === mb.socket) {
-    compatibility.push({
-      level: "ok",
-      title: `Khớp Socket ${cpu.socket}`,
-      detail: `${resolved.CPU?.name ?? "CPU"} tương thích hoàn toàn với ${resolved.Mainboard?.name ?? "Mainboard"}.`,
-    });
-  } else {
+  if (cpu.socket !== mb.socket) {
     compatibility.push({
       level: "error",
       title: `Lệch Socket (${cpu.socket} ≠ ${mb.socket})`,
       detail: `CPU dùng socket ${cpu.socket} không thể lắp vừa bo mạch chủ ${mb.socket}. Hãy đổi Mainboard hoặc CPU tương ứng.`,
     });
+  } else {
+    const mbCheck = isMainboardAdequateForCpu(cpu, mb, {
+      allowDdr4ForMidLga1700: cpu.vrmTierRequired === "mid",
+      effectiveBudget: totalPrice,
+    });
+    if (!mbCheck.ok) {
+      compatibility.push({
+        level:
+          mbCheck.severity === "error" && cpu.vrmTierRequired === "high"
+            ? "error"
+            : "warning",
+        title: `Mainboard ${mb.tier} yếu so với ${resolved.CPU?.name ?? "CPU"}`,
+        detail:
+          mbCheck.reason ??
+          `Hãy nâng cấp lên bo mạch chủ ${getRecommendedMbExamples(cpu.socket)} để đảm bảo cấp điện VRM ổn định.`,
+      });
+    } else {
+      compatibility.push({
+        level: "ok",
+        title: `Khớp Socket ${cpu.socket} (VRM ${mb.tier})`,
+        detail: `${resolved.CPU?.name ?? "CPU"} tương thích và cân đối cấp điện với ${resolved.Mainboard?.name ?? "Mainboard"}.`,
+      });
+    }
   }
 
+  const ramTierCheck = isRamAdequateForBuild(cpu, ram, totalPrice);
   if (mb.ramSupport === "DDR5" && ram.type === "DDR4") {
     compatibility.push({
       level: "error",
@@ -1559,10 +2032,20 @@ export function analyzeBuild(
       title: `Lưu ý phiên bản Mainboard B760M (${ram.type})`,
       detail: `Chipset B760M có cả bản D4 (DDR4) và D5 (DDR5). Khi đặt mua hãy kiểm tra đúng mã bo mạch hỗ trợ ${ram.type}.`,
     });
+  } else if (!ramTierCheck.ok) {
+    compatibility.push({
+      level: "warning",
+      title: !ram.isDualChannel
+        ? `RAM đơn kênh 1x${ram.capacityGb}GB dễ nghẽn băng thông`
+        : `Nên nâng lên RAM 32GB Dual-Channel`,
+      detail:
+        ramTierCheck.reason ??
+        "Khuyến nghị sử dụng kit 32GB (2x16GB) Dual-Channel để đạt băng thông tối ưu.",
+    });
   } else {
     compatibility.push({
       level: "ok",
-      title: `Chuẩn RAM ${ram.type} (${ram.capacityGb}GB) tương thích`,
+      title: `Chuẩn RAM ${ram.type} ${ram.capacityGb}GB${ram.isDualChannel ? " Dual-Channel" : ""} cân đối`,
       detail: `Khớp chuẩn khe cắm ${ram.type} tốc độ ${ram.speedMhz}MHz.`,
     });
   }
@@ -1571,18 +2054,24 @@ export function analyzeBuild(
     compatibility.push({
       level: "error",
       title: `Nguồn ${psu.watts}W có nguy cơ thiếu tải`,
-      detail: `Hệ thống ước tính ăn ~${estimatedWatts}W (đỉnh tải transient GPU có thể cao hơn). Khuyến nghị nâng lên tối thiểu ${recommendedPsuWatts}W.`,
+      detail: `Hệ thống ước tính ăn ~${estimatedWatts}W (đỉnh tải transient GPU có thể cao hơn). ${psuReq.reason}`,
     });
   } else if (psu.watts < recommendedPsuWatts) {
     compatibility.push({
       level: "warning",
-      title: `Nguồn ${psu.watts}W hơi sát mức khuyến nghị`,
-      detail: `Công suất đỉnh ước tính ~${estimatedWatts}W. Để dư dả nâng cấp và êm ái hơn, mức khuyến nghị là ${recommendedPsuWatts}W.`,
+      title: `Nguồn ${psu.watts}W thấp hơn chuẩn khuyến nghị ${recommendedPsuWatts}W`,
+      detail: `Công suất đỉnh ước tính ~${estimatedWatts}W. ${psuReq.reason}`,
+    });
+  } else if (psuReq.requireGold && psu.efficiency !== "Gold") {
+    compatibility.push({
+      level: "warning",
+      title: `Nguồn ${psu.watts}W (${psu.efficiency}) nên nâng lên chuẩn 80 Plus Gold`,
+      detail: psuReq.reason,
     });
   } else {
     compatibility.push({
       level: "ok",
-      title: `Nguồn ${psu.watts}W (${psu.efficiency}) dư tải an toàn`,
+      title: `Nguồn ${psu.watts}W (${psu.efficiency}) đạt chuẩn an toàn`,
       detail: `Ước tính tiêu thụ ~${estimatedWatts}W, còn dư ${psu.watts - estimatedWatts}W headroom.`,
     });
   }
@@ -1590,14 +2079,33 @@ export function analyzeBuild(
   if (!isCoolerAdequateForCpu(cpu, cooler)) {
     compatibility.push({
       level: cooler.maxTdpW < cpu.tdpW ? "error" : "warning",
-      title: `Tản nhiệt hơi mỏng cho ${resolved.CPU?.name ?? "CPU"} (${cpu.tdpW}W TDP)`,
-      detail: `${resolved.Cooler?.name ?? "Tản nhiệt"} thuộc loại tháp đơn; với CPU hiệu năng cao (${cpu.tdpW}W TDP base, boost >180W) nên dùng tản khí tháp đôi hoặc tản nước AIO 240/360mm để tránh giảm xung nhiệt.`,
+      title: `Tản nhiệt quá mỏng cho ${resolved.CPU?.name ?? "CPU"} (${cpu.tdpW}W TDP)`,
+      detail: `${resolved.Cooler?.name ?? "Tản nhiệt"} thuộc loại tháp đơn; CPU dòng K / X3D / TDP cao bắt buộc nên dùng tản khí tháp đôi (Peerless Assassin 120 SE / ID-Cooling FROZN A620) hoặc AIO 240/360mm để tránh bóp xung.`,
     });
   } else {
     compatibility.push({
       level: "ok",
       title: `Tản nhiệt đủ giải nhiệt TDP ${cpu.tdpW}W+`,
       detail: `${resolved.Cooler?.name ?? "Tản nhiệt"} (công suất tản tối đa ~${cooler.maxTdpW}W) giữ nhiệt độ ổn định khi full-load.`,
+    });
+  }
+
+  const ssdLabelInline =
+    ssd.capacityTb < 1
+      ? `${Math.round(ssd.capacityTb * 1000)}GB`
+      : `${ssd.capacityTb}TB`;
+  if (!isSsdAdequateForBuild(ssd, totalPrice)) {
+    compatibility.push({
+      level: "warning",
+      title: `SSD ${ssdLabelInline} hơi ít cho dàn từ ${formatVND(BUDGET_TIER_HIGH_ALL)}`,
+      detail:
+        "Với cấu hình tầm trung–cao trở lên, nên chọn SSD NVMe 1TB hoặc 2TB Gen4 để đủ không gian cho game AAA nặng, project 3D và model Local AI.",
+    });
+  } else {
+    compatibility.push({
+      level: "ok",
+      title: `SSD NVMe ${ssdLabelInline} cân đối cấu hình`,
+      detail: `Đáp ứng tốt nhu cầu lưu trữ hệ điều hành, phần mềm và dữ liệu làm việc.`,
     });
   }
 
@@ -1608,22 +2116,39 @@ export function analyzeBuild(
       title: `Không vừa vỏ Case ${resolved.Case?.name ?? ""}`,
       detail: caseCompat.reasons.join(" "),
     });
+  } else if (totalPrice >= BUDGET_TIER_HIGH_ALL && !isAirflowCaseForHighTier(pcCase)) {
+    compatibility.push({
+      level: "warning",
+      title: `Vỏ Case thoáng khí kém so với cấu hình từ ${formatVND(BUDGET_TIER_HIGH_ALL)}`,
+      detail: `${resolved.Case?.name ?? "Vỏ Case"} chỉ có ${pcCase.includedFans} fan / điểm thoáng khí ${pcCase.airflowScore}/100. Nên chọn vỏ airflow nhiều quạt sẵn (Montech Air 100, Air 903 Max, NZXT H5/H6 Flow).`,
+    });
   } else {
     compatibility.push({
       level: "ok",
       title: `Khớp kích thước vỏ Case (${pcCase.maxFormFactor} · Rad ${pcCase.maxRadiatorMm}mm)`,
-      detail: `Vỏ Case hỗ trợ Mainboard ${mb.formFactor}, VGA ~${gpu.lengthMm}mm/${pcCase.maxGpuLengthMm}mm và ${
+      detail: `Vỏ Case hỗ trợ Mainboard ${mb.formFactor}, VGA ~${gpu.lengthMm}mm/${pcCase.maxGpuLengthMm}mm, ${
         cooler.radiatorMm > 0
           ? `AIO ${cooler.radiatorMm}mm`
           : `tản khí ${cooler.heightMm}mm`
-      }.`,
+      } (${pcCase.includedFans} fan sẵn).`,
     });
   }
 
   // 2. Bottleneck Detection
   const cpuGpuDiff = gpu.gamingScore - cpu.gamingIndex;
+  const imbalanceIssues = compatibility.filter((item) => item.level !== "ok");
   let bottleneckSummary: BuildAnalysis["bottleneckSummary"];
-  if (ram.capacityGb <= 16 && (gpu.gamingScore >= 75 || cpu.multiCoreIndex >= 80)) {
+  if (!ramTierCheck.ok) {
+    bottleneckSummary = {
+      status: "ram-bound",
+      title: !ram.isDualChannel
+        ? "Nghẽn băng thông RAM đơn kênh (1x16GB)"
+        : "Điểm nghẽn RAM 16GB cho cấu hình hiệu năng cao",
+      detail:
+        ramTierCheck.reason ??
+        "CPU/VGA mạnh nhưng RAM chưa đạt chuẩn 32GB Dual-Channel sẽ làm giảm FPS tối thiểu (1% Low) và giới hạn tác vụ nặng.",
+    };
+  } else if (ram.capacityGb <= 16 && (gpu.gamingScore >= 75 || cpu.multiCoreIndex >= 80)) {
     bottleneckSummary = {
       status: "ram-bound",
       title: "Điểm nghẽn RAM 16GB cho tác vụ nặng",
@@ -1644,12 +2169,22 @@ export function analyzeBuild(
       detail:
         "Rất hợp lập trình, biên dịch, đa nhiệm nặng; nếu ưu tiên game AAA 2K hoặc render 3D GPU thì nâng VGA sẽ tăng hiệu năng rõ rệt.",
     };
+  } else if (imbalanceIssues.length > 0) {
+    const highlighted = imbalanceIssues
+      .slice(0, 3)
+      .map((item) => item.title)
+      .join(" · ");
+    bottleneckSummary = {
+      status: "imbalanced",
+      title: `Mất cân đối linh kiện phụ trợ (${imbalanceIssues.length} lưu ý)`,
+      detail: `CPU và VGA khớp tốt nhưng có lệch phân cấp linh kiện đi kèm: ${highlighted}.`,
+    };
   } else {
     bottleneckSummary = {
       status: "balanced",
       title: "Cân bằng rất tốt (Minimal Bottleneck)",
       detail:
-        "Hiệu năng giữa CPU, VGA và dung lượng RAM phối hợp đồng đều, không lãng phí phần cứng.",
+        "Toàn bộ 8 linh kiện (Mainboard VRM, RAM Dual-Channel, Nguồn, Tản nhiệt, SSD và Vỏ Case) đều đồng bộ và tương xứng hiệu năng.",
     };
   }
 
