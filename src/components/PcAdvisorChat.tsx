@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
-import { Bot, Send, Sparkles, Loader2 } from "lucide-react";
+import { Bot, Send, Sparkles, Loader2, Settings, ExternalLink } from "lucide-react";
 import type { BuildSelection } from "@/lib/pc-builder";
 import type {
   AdvisorMessage,
@@ -15,6 +15,8 @@ interface ChatEntry {
   result?: AdvisorResponse;
   error?: boolean;
 }
+
+const KEY_STORAGE = "gemini_api_key";
 
 const QUICK_PROMPTS = [
   "Build PC gaming 25 triệu chơi 1440p",
@@ -32,6 +34,44 @@ export function PcAdvisorChat({ onApplyBuild }: Props) {
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const endRef = useRef<HTMLDivElement>(null);
+  const [showKey, setShowKey] = useState(false);
+  const [apiKey, setApiKey] = useState(() => {
+    if (typeof window === "undefined") return "";
+    try {
+      return localStorage.getItem(KEY_STORAGE) ?? "";
+    } catch {
+      return "";
+    }
+  });
+  const [keyStatus, setKeyStatus] = useState("");
+
+  function saveKey(v: string) {
+    setApiKey(v);
+    setKeyStatus("");
+    try {
+      if (v.trim()) localStorage.setItem(KEY_STORAGE, v.trim());
+      else localStorage.removeItem(KEY_STORAGE);
+    } catch {
+      /* ignore */
+    }
+  }
+
+  async function testKey() {
+    setKeyStatus("Đang kiểm tra...");
+    try {
+      const res = await fetch("/api/pc-advisor", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ testKey: true, userApiKey: apiKey.trim() }),
+      });
+      const j = await res.json();
+      setKeyStatus(
+        j.ok ? `Kết nối OK (${j.model})` : (j.error ?? "Không kết nối được.")
+      );
+    } catch {
+      setKeyStatus("Lỗi mạng.");
+    }
+  }
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ block: "nearest" });
@@ -55,7 +95,10 @@ export function PcAdvisorChat({ onApplyBuild }: Props) {
       const res = await fetch("/api/pc-advisor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: payload }),
+        body: JSON.stringify({
+          messages: payload,
+          userApiKey: apiKey.trim() || undefined,
+        }),
       });
       const json = await res.json();
       if (!json.ok) {
@@ -83,10 +126,62 @@ export function PcAdvisorChat({ onApplyBuild }: Props) {
       aria-label="Trợ Lý AI Build PC"
       className="space-y-3 rounded-xl border border-white/[0.08] bg-[#11141B] p-4"
     >
-      <h2 className="flex items-center gap-2 text-sm font-semibold text-[#F3F5F8]">
-        <Bot className="h-4 w-4 text-emerald-400" />
-        Trợ Lý AI Build PC (Giá Thực Tế Hôm Nay)
-      </h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-[#F3F5F8]">
+          <Bot className="h-4 w-4 text-emerald-400" />
+          Trợ Lý AI Build PC (Giá Thực Tế Hôm Nay)
+        </h2>
+        <button
+          type="button"
+          onClick={() => setShowKey((v) => !v)}
+          className="inline-flex items-center gap-1 rounded-lg border border-white/[0.1] px-2 py-1 text-xs text-[#9BA3B0] hover:text-white"
+        >
+          <Settings className="h-3.5 w-3.5" />
+          Nhập API Key (Free)
+          {apiKey && <span className="text-emerald-400">●</span>}
+        </button>
+      </div>
+
+      {showKey && (
+        <div className="space-y-2 rounded-lg bg-[#0A0C10] p-3 text-xs text-[#9BA3B0]">
+          <p>
+            Lấy Gemini API Key miễn phí trong 10 giây tại{" "}
+            <a
+              href="https://aistudio.google.com/app/apikey"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1 text-emerald-300 underline"
+            >
+              aistudio.google.com/app/apikey <ExternalLink className="h-3 w-3" />
+            </a>
+            . Key chỉ lưu trong trình duyệt của bạn (localStorage).
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <input
+              type="password"
+              value={apiKey}
+              onChange={(ev) => saveKey(ev.target.value)}
+              placeholder="GEMINI_API_KEY (AIza...)"
+              className="min-w-0 flex-1 rounded-lg border border-white/[0.1] bg-[#11141B] px-3 py-1.5 text-[#F3F5F8] outline-none focus:border-emerald-400/50"
+            />
+            <button
+              type="button"
+              onClick={testKey}
+              className="rounded-lg border border-emerald-400/40 px-2.5 py-1.5 text-emerald-300 hover:bg-emerald-400/10"
+            >
+              Kiểm tra kết nối
+            </button>
+            <button
+              type="button"
+              onClick={() => saveKey("")}
+              className="rounded-lg border border-white/[0.1] px-2.5 py-1.5 hover:text-white"
+            >
+              Xóa key
+            </button>
+          </div>
+          {keyStatus && <p className="text-amber-300">{keyStatus}</p>}
+        </div>
+      )}
 
       <div className="flex flex-wrap gap-2">
         {QUICK_PROMPTS.map((p) => (

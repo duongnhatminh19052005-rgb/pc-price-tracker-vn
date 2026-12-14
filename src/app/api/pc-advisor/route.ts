@@ -36,6 +36,31 @@ function detectPriority(text: string): AutoBuildPriority {
   return "balanced";
 }
 
+function describeNeed(text: string, priority: AutoBuildPriority): string {
+  const t = text.toLowerCase();
+  if (/(ai|llm|stable diffusion)/.test(t)) return "chạy Local AI / LLM";
+  if (/blender|render|đồ họa|do hoa/.test(t)) return "render 3D / đồ họa";
+  if (/(dev|lập trình|code|docker)/.test(t)) return "lập trình và chạy Docker";
+  if (/(game|gaming|chơi)/.test(t) || priority === "gpu") return "chơi game";
+  return "sử dụng đa dụng";
+}
+
+function localReason(cat: ComponentCategory, c: TrackedComponent, need: string): string {
+  const price = `${formatVND(c.cheapest_price ?? 0)} tại ${c.cheapest_shop ?? "shop rẻ nhất"}`;
+  const note = c.spec_note.replace(/\s*·\s*/g, ", ");
+  const lead: Record<ComponentCategory, string> = {
+    CPU: `Mình chọn ${c.name} làm bộ xử lý vì đủ sức cho nhu cầu ${need}`,
+    Mainboard: `${c.name} là bo mạch phù hợp để ghép với CPU đã chọn, đủ cấp điện ổn định cho nhu cầu ${need}`,
+    RAM: `${c.name} cho dung lượng và băng thông vừa đủ để đa nhiệm mượt khi ${need}`,
+    VGA: `${c.name} là card đồ họa được dồn ngân sách vì ảnh hưởng nhiều nhất tới trải nghiệm ${need}`,
+    SSD: `${c.name} giúp tải game, dự án và dữ liệu nhanh, phù hợp khi ${need}`,
+    PSU: `${c.name} cấp nguồn đủ công suất và có dư địa an toàn cho CPU + card đồ họa`,
+    Cooler: `${c.name} giữ nhiệt độ CPU ổn định khi chạy tải nặng lâu`,
+    Case: `${c.name} có luồng gió tốt và đủ chỗ cho card đồ họa cùng tản nhiệt đã chọn`,
+  };
+  return `${lead[cat]}. Thông số: ${note}. Giá hiện tại ${price}.`;
+}
+
 function buildLocal(
   messages: AdvisorMessage[],
   components: TrackedComponent[],
@@ -51,12 +76,13 @@ function buildLocal(
   const res = autoBuildPc({ budgetVnd: budget, priority }, components);
   if (!res.ok) return null;
   const byId = new Map(components.map((c) => [c.id, c]));
+  const need = describeNeed(userTexts.join(" "), priority);
   const explanations: AdvisorExplanation[] = BUILDER_CATEGORIES.map((cat) => {
     const c = byId.get(res.selection[cat])!;
     return {
       category: cat,
       part_id: c.id,
-      text: `${c.name} — ${formatVND(c.cheapest_price ?? 0)} tại ${c.cheapest_shop ?? "shop rẻ nhất"}. ${c.spec_note}`,
+      text: localReason(cat, c, need),
     };
   });
   const diff = budget - res.totalPrice;
@@ -85,6 +111,10 @@ function buildPrompt(components: TrackedComponent[]): string {
 Chọn ĐÚNG 8 linh kiện, mỗi loại 1 món: CPU, Mainboard, RAM, VGA, SSD, PSU, Cooler, Case.
 Yêu cầu: tương thích socket/chuẩn RAM, nguồn đủ công suất, cân bằng tier, bám ngân sách. CPU Intel Core Ultra (LGA1851) cần main Z890/B860 + RAM DDR5; CPU X3D/Core Ultra Plus cần tản tốt và nguồn >= 750W Gold.
 Trả về JSON thuần: {"selected_part_ids": [8 id], "summary": "tổng chi phí so với ngân sách", "explanations": [{"category":"CPU","part_id":"id","text":"lý do chọn, kèm giá thực tế và shop rẻ nhất"} x8]}.
+Quy tắc ưu tiên:
+- Ngân sách từ 30.000.000đ trở lên: ưu tiên nền tảng đời mới AM5 (Ryzen 7000/9000) hoặc LGA1851 (Intel Core Ultra Series 2 / Plus) + RAM DDR5; tránh AM4/DDR4 trừ khi ngân sách dưới 20 triệu hoặc người dùng yêu cầu riêng.
+- Nếu người dùng nhắc AI / Local AI / LLM / Stable Diffusion: ưu tiên card từ 16GB VRAM trở lên (RTX 5060 Ti 16GB, RTX 4060 Ti 16GB, RTX 5070 Ti 16GB, RTX 5080 16GB).
+- Phần "text" của mỗi explanation viết bằng giọng tư vấn tiếng Việt tự nhiên, 1-3 câu, giải thích rõ vì sao món này hợp với đúng nhu cầu người dùng vừa nhập, kèm giá thực tế và shop rẻ nhất.
 Viết tiếng Việt. Không bịa id ngoài danh sách.
 
 DANH SÁCH:
@@ -179,8 +209,41 @@ function parseGemini(
 
 export async function POST(req: Request) {
   let messages: AdvisorMessage[] = [];
+  let userApiKey = "";
   try {
     const body = await req.json();
+    if (typeof body.userApiKey === "string") {
+      userApiKey = body.userApiKey.trim().slice(0, 200);
+    }
+    if (body.testKey === true) {
+      const key = userApiKey || process.env.GEMINI_API_KEY;
+      if (!key) {
+        return NextResponse.json({ ok: false, error: "Chưa có API key nào." });
+      }
+      for (const model of MODELS) {
+        try {
+          const r = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+              body: JSON.stringify({
+                contents: [{ role: "user", parts: [{ text: "ping" }] }],
+                generationConfig: { maxOutputTokens: 8 },
+              }),
+              signal: AbortSignal.timeout(20_000),
+            }
+          );
+          if (r.ok) return NextResponse.json({ ok: true, model });
+        } catch {
+          /* thử model kế tiếp */
+        }
+      }
+      return NextResponse.json({
+        ok: false,
+        error: "Key không hợp lệ hoặc đã hết quota Free Tier.",
+      });
+    }
     messages = (Array.isArray(body.messages) ? body.messages : [])
       .filter(
         (m: AdvisorMessage) =>
@@ -200,7 +263,7 @@ export async function POST(req: Request) {
   }
   const components = data.components;
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = userApiKey || process.env.GEMINI_API_KEY;
   let notice: string | undefined;
   if (apiKey) {
     const out = await callGemini(apiKey, messages, components);

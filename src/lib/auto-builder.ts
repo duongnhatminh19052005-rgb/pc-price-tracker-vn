@@ -260,7 +260,12 @@ function scoreCoreBase(
         ? mbP.socket === "AM5" || mbP.socket === "LGA1851"
           ? 80
           : 72
-        : 60) + mbVrmSynergy;
+        : 60) +
+    mbVrmSynergy +
+    // Ngân sách từ 28 triệu: ưu tiên nền tảng đời mới DDR5 (AM5 / LGA1851)
+    (budgetVnd >= 28_000_000 && (mbP.socket === "AM5" || mbP.socket === "LGA1851") && ramP.type === "DDR5"
+      ? 14
+      : 0);
 
   const ramScore =
     (ramP.capacityGb >= 64 ? 100 : ramP.capacityGb >= 32 ? 80 : 42) -
