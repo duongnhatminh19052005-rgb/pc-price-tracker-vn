@@ -40,6 +40,24 @@ LATEST_PATH = DATA_DIR / "latest.json"
 VN_TZ = timezone(timedelta(hours=7))
 REQUEST_TIMEOUT = 15
 MAX_NEWS_ITEMS = 15
+MIN_SANITY_PRICE_VND = 10_000
+
+UNAVAILABLE_MARKERS = (
+    "liên hệ",
+    "hết hàng",
+    "tạm hết",
+    "hàng sắp về",
+    "ngừng kinh doanh",
+    "ngừng bán",
+    "sold out",
+    "out of stock",
+)
+
+
+def is_unavailable_text(text: str | None) -> bool:
+    low = (text or "").lower()
+    return any(marker in low for marker in UNAVAILABLE_MARKERS)
+
 
 DEFAULT_HEADERS = {
     "User-Agent": (
@@ -94,6 +112,9 @@ GLOBAL_EXCLUDE_PHRASES = [
     "đã qua sử dụng",
     "qua sử dụng",
     " qsd",
+    "thanh lý",
+    "trưng bày",
+    "refurbished",
     "màn hình gaming",
     "màn hình máy tính",
     "màn hình cong",
@@ -109,16 +130,43 @@ GLOBAL_EXCLUDE_PHRASES = [
     "ổ cắm",
     "adapter",
     "box ổ cứng",
+    "box đựng",
+    "hộp đựng ổ cứng",
+    "enclosure",
+    "dock ổ cứng",
+    "docking",
     "caddy",
     "di động",
     "portable",
     "external",
     "handheld",
+    "dây riser",
+    "cáp riser",
+    "riser",
     "giá đỡ",
+    "giá đỡ vga",
+    "chân đỡ vga",
+    "giá đỡ card",
+    "chống xệ",
+    "vga holder",
+    "gpu holder",
+    "gpu bracket",
+    "block tản nước",
+    "waterblock",
+    "water block",
+    "gpu block",
     "dây nối",
+    "dây nối dài",
+    "cáp nối dài",
+    "dây nguồn nối dài",
+    "extension cable",
+    "sleeved cable",
+    "bộ dây",
     "cáp nguồn",
     "dây nguồn",
     "cable",
+    "miếng dán",
+    "lưới lọc",
     "fan case",
 ]
 
@@ -129,7 +177,31 @@ CATEGORY_RULES: dict[str, dict[str, list[str]]] = {
     },
     "VGA": {
         "require_any": ["card màn hình", "vga", "card đồ họa", "geforce", "radeon", "rtx", "rx "],
-        "forbid_any": ["mainboard", "bo mạch chủ", "nguồn", "psu", "vỏ case", "case máy tính", "thùng máy", "tản nhiệt"],
+        "forbid_any": [
+            "mainboard",
+            "bo mạch chủ",
+            "nguồn",
+            "psu",
+            "vỏ case",
+            "case máy tính",
+            "thùng máy",
+            "tản nhiệt",
+            "riser",
+            "giá đỡ",
+            "chân đỡ",
+            "chống xệ",
+            "holder",
+            "bracket",
+            "waterblock",
+            "water block",
+            "block tản",
+            "ek-quantum",
+            "bykski",
+            "barrow",
+            "dây nối dài",
+            "cáp nối dài",
+            "12vhpwr",
+        ],
     },
     "Mainboard": {
         "require_any": ["mainboard", "bo mạch chủ", "main "],
@@ -141,11 +213,45 @@ CATEGORY_RULES: dict[str, dict[str, list[str]]] = {
     },
     "SSD": {
         "require_any": ["ssd", "ổ cứng"],
-        "forbid_any": ["hdd", "card màn hình", "màn hình", "vỏ case", "case máy tính", "thùng máy", "tản nhiệt"],
+        "forbid_any": [
+            "hdd",
+            "card màn hình",
+            "màn hình",
+            "vỏ case",
+            "case máy tính",
+            "thùng máy",
+            "tản nhiệt",
+            "box",
+            "vỏ đựng",
+            "hộp đựng",
+            "enclosure",
+            "caddy",
+            "dock",
+            "adapter",
+            "gắn ngoài",
+            "tản nhiệt ssd",
+        ],
     },
     "PSU": {
         "require_any": ["nguồn", "psu"],
-        "forbid_any": ["dây nguồn", "cáp nguồn", "sạc", "adapter", "ups", "màn hình", "vỏ case", "case máy tính", "thùng máy", "tản nhiệt"],
+        "forbid_any": [
+            "dây nguồn",
+            "cáp nguồn",
+            "dây nối dài",
+            "cáp nối dài",
+            "extension",
+            "sleeved",
+            "bộ dây",
+            "tester",
+            "sạc",
+            "adapter",
+            "ups",
+            "màn hình",
+            "vỏ case",
+            "case máy tính",
+            "thùng máy",
+            "tản nhiệt",
+        ],
     },
     "Cooler": {
         "require_any": [
@@ -368,10 +474,13 @@ def scrape_memoryzone(query: str) -> list[dict[str, Any]]:
     payload = json.loads(raw, strict=False)
     results = []
     for item in payload.get("results", []):
+        raw_price = str(item.get("price") or "")
+        if is_unavailable_text(raw_price):
+            continue
         title = html.unescape((item.get("title") or "").strip())
         price = parse_vnd_price(item.get("price"))
         item_url = normalize_url(base, item.get("url") or "")
-        if title and price > 0:
+        if title and price >= MIN_SANITY_PRICE_VND:
             results.append(
                 {
                     "shop": "MemoryZone",
@@ -388,6 +497,18 @@ def scrape_gearvn(query: str) -> list[dict[str, Any]]:
     url = f"{base}/search?type=product&q={urllib.parse.quote(query)}"
     resp = get_session().get(url, timeout=REQUEST_TIMEOUT)
     resp.raise_for_status()
+
+    gearvn_stock: dict[str, bool] = {}
+    for m in re.finditer(
+        r'\\"slug\\":\\"([^\\"]+)\\"[^{}]*?\\"inStock\\":(true|false)', resp.text
+    ):
+        gearvn_stock.setdefault(m.group(1), m.group(2) == "true")
+    if not gearvn_stock:
+        for m in re.finditer(
+            r'"slug":"([^"]+)"[^{}]*?"inStock":(true|false)', resp.text
+        ):
+            gearvn_stock.setdefault(m.group(1), m.group(2) == "true")
+
     soup = BeautifulSoup(resp.text, "lxml")
     results = []
     for card in soup.select("a.product-card"):
@@ -398,9 +519,15 @@ def scrape_gearvn(query: str) -> list[dict[str, Any]]:
         href = card.get("href") or ""
         if not name_el or not price_el or not href:
             continue
+        slug = str(href).rstrip("/").split("/")[-1].split("?")[0]
+        if gearvn_stock.get(slug) is False:
+            continue
+        price_text = price_el.get_text(" ", strip=True)
+        if is_unavailable_text(price_text):
+            continue
         title = name_el.get_text(" ", strip=True)
-        price = parse_vnd_price(price_el.get_text())
-        if title and price > 0:
+        price = parse_vnd_price(price_text)
+        if title and price >= MIN_SANITY_PRICE_VND:
             results.append(
                 {
                     "shop": "GearVN",
@@ -419,7 +546,15 @@ def scrape_tinhocngoisao(query: str) -> list[dict[str, Any]]:
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "lxml")
     results = []
-    for box in soup.select(".pdLoopDetail"):
+    containers = soup.select(".pdLoopItem")
+    if not containers:
+        containers = soup.select(".pdLoopDetail")
+    for box in containers:
+        if box.select_one(".new-loop-soldout, .soldout, .out-of-stock"):
+            continue
+        action_el = box.select_one(".new-loop-action")
+        if action_el and is_unavailable_text(action_el.get_text(" ", strip=True)):
+            continue
         link_el = box.select_one("h3.pdLoopName a") or box.select_one("a.productName")
         price_wrap = box.select_one("p.pdPrice")
         if not link_el or not price_wrap:
@@ -427,10 +562,13 @@ def scrape_tinhocngoisao(query: str) -> list[dict[str, Any]]:
         for del_tag in price_wrap.find_all("del"):
             del_tag.decompose()
         active_span = price_wrap.find("span") or price_wrap
+        price_text = active_span.get_text(" ", strip=True)
+        if is_unavailable_text(price_text):
+            continue
         title = link_el.get_text(" ", strip=True)
-        price = parse_vnd_price(active_span.get_text())
+        price = parse_vnd_price(price_text)
         href = link_el.get("href") or ""
-        if title and price > 0 and href:
+        if title and price >= MIN_SANITY_PRICE_VND and href:
             results.append(
                 {
                     "shop": "Tin Học Ngôi Sao",
@@ -449,15 +587,25 @@ def scrape_anphat(query: str) -> list[dict[str, Any]]:
     resp.raise_for_status()
     soup = BeautifulSoup(resp.text, "lxml")
     results = []
-    for box in soup.select(".p-text"):
+    boxes = soup.select(".p-item")
+    if not boxes:
+        boxes = soup.select(".p-text")
+    for box in boxes:
+        if box.select_one(".btn-out-stock"):
+            continue
         link_el = box.select_one("a.p-name")
         price_el = box.select_one("span.p-price")
         if not link_el or not price_el:
             continue
+        price_text = price_el.get_text(" ", strip=True)
+        if is_unavailable_text(price_text):
+            continue
         title = link_el.get_text(" ", strip=True)
-        price = parse_vnd_price(price_el.get_text())
+        if "${" in title:
+            continue
+        price = parse_vnd_price(price_text)
         href = link_el.get("href") or ""
-        if title and price > 0 and href:
+        if title and price >= MIN_SANITY_PRICE_VND and href:
             results.append(
                 {
                     "shop": "An Phát PC",
@@ -477,6 +625,9 @@ def scrape_titek(query: str) -> list[dict[str, Any]]:
     soup = BeautifulSoup(resp.text, "lxml")
     results = []
     for box in soup.select(".pro_content"):
+        btn_el = box.select_one(".p-btn-group")
+        if btn_el and is_unavailable_text(btn_el.get_text(" ", strip=True)):
+            continue
         link_el = box.select_one("h3.productName a")
         price_el = box.select_one(".p-price-group .p-price") or box.select_one(
             ".p-price"
@@ -484,13 +635,12 @@ def scrape_titek(query: str) -> list[dict[str, Any]]:
         if not link_el or not price_el:
             continue
         price_text = price_el.get_text(" ", strip=True)
-        price_lower = price_text.lower()
-        if "hết hàng" in price_lower or "liên hệ" in price_lower:
+        if is_unavailable_text(price_text):
             continue
         title = link_el.get_text(" ", strip=True)
         price = parse_vnd_price(price_text)
         href = link_el.get("href") or ""
-        if title and price > 0 and href:
+        if title and price >= MIN_SANITY_PRICE_VND and href:
             results.append(
                 {
                     "shop": "TITEK",
@@ -527,12 +677,17 @@ def scrape_hoanghapc(query: str) -> list[dict[str, Any]]:
     results = []
     for item in payload.get("list", []):
         qty = item.get("quantity")
-        if qty == 0 or str(qty) == "0":
+        qty_str = str(qty).strip() if qty is not None else ""
+        if (
+            qty == 0
+            or qty_str == "0"
+            or (qty_str.lstrip("-").isdigit() and int(qty_str) <= 0)
+        ):
             continue
         title = html.unescape((item.get("productName") or "").strip())
         price = parse_vnd_price(item.get("price"))
         href = item.get("productUrl") or ""
-        if title and price > 0 and href:
+        if title and price >= MIN_SANITY_PRICE_VND and href:
             results.append(
                 {
                     "shop": "Hoàng Hà PC",
@@ -553,12 +708,18 @@ def scrape_kccshop(query: str) -> list[dict[str, Any]]:
     results = []
     for card in soup.select("div.product.p-item"):
         card_text_lower = card.get_text(" ", strip=True).lower()
-        if "hết hàng" in card_text_lower:
+        if any(
+            marker in card_text_lower
+            for marker in ("hết hàng", "tạm hết", "ngừng kinh doanh")
+        ):
             continue
         content = card.select_one(".p-content") or card
         name_el = content.select_one("h3.p-name")
         price_el = content.select_one("p.p-price") or content.select_one(".p-price")
         if not name_el or not price_el:
+            continue
+        price_text = price_el.get_text(" ", strip=True)
+        if is_unavailable_text(price_text):
             continue
         link_el = (
             name_el.find_parent("a")
@@ -567,8 +728,8 @@ def scrape_kccshop(query: str) -> list[dict[str, Any]]:
         )
         href = link_el.get("href") if link_el else ""
         title = name_el.get_text(" ", strip=True)
-        price = parse_vnd_price(price_el.get_text(" ", strip=True))
-        if title and price > 0 and href:
+        price = parse_vnd_price(price_text)
+        if title and price >= MIN_SANITY_PRICE_VND and href:
             results.append(
                 {
                     "shop": "KCCShop",
@@ -596,6 +757,13 @@ def scrape_phongvu(query: str) -> list[dict[str, Any]]:
     for p in products:
         if p.get("sellable") is False:
             continue
+        total_avail = p.get("totalAvailable")
+        if total_avail is not None:
+            try:
+                if int(total_avail) <= 0:
+                    continue
+            except (TypeError, ValueError):
+                pass
         title = html.unescape((p.get("name") or "").strip())
         raw_price = (
             p.get("latestPrice")
@@ -609,7 +777,7 @@ def scrape_phongvu(query: str) -> list[dict[str, Any]]:
             if canonical
             else "https://phongvu.vn"
         )
-        if title and price > 0:
+        if title and price >= MIN_SANITY_PRICE_VND:
             results.append(
                 {
                     "shop": "Phong Vũ",
@@ -631,6 +799,8 @@ def scrape_tncstore(query: str) -> list[dict[str, Any]]:
     for card in soup.select(".tnc-store-search-product-item"):
         if str(card.get("data-available") or "1") == "0":
             continue
+        if card.select_one(".sold-out, .out-of-stock, .label-soldout"):
+            continue
         link_el = card.select_one("a[href]")
         if not link_el:
             continue
@@ -651,7 +821,7 @@ def scrape_tncstore(query: str) -> list[dict[str, Any]]:
             for del_tag in price_box.find_all(["del", "s"]):
                 del_tag.decompose()
             price_txt = price_box.get_text(" ", strip=True)
-            if "liên hệ" in price_txt.lower() or "hết hàng" in price_txt.lower():
+            if is_unavailable_text(price_txt):
                 continue
             price = parse_vnd_price(price_txt)
 
@@ -659,7 +829,7 @@ def scrape_tncstore(query: str) -> list[dict[str, Any]]:
             raw_dp = parse_vnd_price(str(card.get("data-price")))
             price = raw_dp // 100 if raw_dp >= 10_000_000 and raw_dp % 100 == 0 else raw_dp
 
-        if title and price > 0 and href:
+        if title and price >= MIN_SANITY_PRICE_VND and href:
             results.append(
                 {
                     "shop": "TNC Store",
@@ -680,20 +850,21 @@ def scrape_minhan(query: str) -> list[dict[str, Any]]:
     results = []
     for box in soup.select(".p-item .p-text"):
         btn_el = box.select_one(".p-button")
-        if btn_el and "hết hàng" in btn_el.get_text(" ", strip=True).lower():
-            continue
+        if btn_el:
+            btn_txt = btn_el.get_text(" ", strip=True)
+            if is_unavailable_text(btn_txt) or "đặt hàng" in btn_txt.lower():
+                continue
         link_el = box.select_one("a.p-name")
         price_el = box.select_one("span.p-price")
         if not link_el or not price_el:
             continue
         price_text = price_el.get_text(" ", strip=True)
-        price_lower = price_text.lower()
-        if "liên hệ" in price_lower or "hết hàng" in price_lower:
+        if is_unavailable_text(price_text):
             continue
         title = link_el.get_text(" ", strip=True)
         price = parse_vnd_price(price_text)
         href = link_el.get("href") or ""
-        if title and price > 0 and href:
+        if title and price >= MIN_SANITY_PRICE_VND and href:
             results.append(
                 {
                     "shop": "Minh An Computer",
@@ -745,13 +916,241 @@ def token_matches(title_lower: str, title_compact: str, token: str) -> bool:
     return False
 
 
+def validate_ram_specs(title_lower: str, specs: dict[str, Any]) -> bool:
+    ram_type = str(specs.get("ram_type") or "").lower()
+    if ram_type:
+        if not re.search(rf"(?<![a-z0-9]){re.escape(ram_type)}(?![a-z0-9])", title_lower):
+            return False
+        for other in ("ddr3", "ddr4", "ddr5"):
+            if other != ram_type and re.search(
+                rf"(?<![a-z0-9]){other}(?![a-z0-9])", title_lower
+            ):
+                return False
+
+    target_gb = specs.get("capacity_gb")
+    if target_gb is None:
+        return True
+    target_gb = int(target_gb)
+
+    kit_totals: list[int] = []
+    per_stick_sizes: set[int] = set()
+    kit_spans: list[tuple[int, int]] = []
+
+    p1 = re.compile(
+        r"(?<![a-z0-9])([124])\s*[x*×]\s*(4|8|16|24|32|48|64)\s*(?:gb|g)?(?![a-z0-9])"
+    )
+    for m in p1.finditer(title_lower):
+        sticks = int(m.group(1))
+        per_stick = int(m.group(2))
+        kit_totals.append(sticks * per_stick)
+        per_stick_sizes.add(per_stick)
+        kit_spans.append((m.start(), m.end()))
+
+    p2 = re.compile(
+        r"(?<![a-z0-9])(4|8|16|24|32|48|64)\s*(?:gb|g)\s*[x*×]\s*([124])(?![a-z0-9])"
+    )
+    for m in p2.finditer(title_lower):
+        per_stick = int(m.group(1))
+        sticks = int(m.group(2))
+        kit_totals.append(per_stick * sticks)
+        per_stick_sizes.add(per_stick)
+        kit_spans.append((m.start(), m.end()))
+
+    if kit_totals and any(total != target_gb for total in kit_totals):
+        return False
+
+    # Strip matched kit spans so e.g. "2x16GB" doesn't leave a stray standalone "16GB".
+    chars = list(title_lower)
+    for s, e in kit_spans:
+        for idx in range(s, e):
+            chars[idx] = " "
+    stripped = "".join(chars)
+
+    standalone = [
+        int(val)
+        for val in re.findall(
+            r"(?<![a-z0-9x*×])(4|8|16|24|32|48|64|96|128)\s*(?:gb|g)(?![a-z0-9x*×])",
+            stripped,
+        )
+    ]
+
+    allowed_standalone = {target_gb} | (per_stick_sizes if kit_totals else set())
+    if standalone:
+        if any(sz not in allowed_standalone for sz in standalone):
+            return False
+        if target_gb not in standalone:
+            return False
+    elif not kit_totals:
+        return False
+
+    return True
+
+
+def validate_ssd_specs(title_lower: str, specs: dict[str, Any]) -> bool:
+    capacity_tb = specs.get("capacity_tb")
+    if capacity_tb is not None:
+        capacity_tb = int(capacity_tb)
+        if capacity_tb == 1:
+            if not re.search(
+                r"(?<![a-z0-9])(?:1\s*tb|1000\s*g(?:b)?|1024\s*g(?:b)?)(?![a-z0-9])",
+                title_lower,
+            ):
+                return False
+            if re.search(
+                r"(?<![a-z0-9])(?:120\s*g(?:b)?|128\s*g(?:b)?|240\s*g(?:b)?|250\s*g(?:b)?|256\s*g(?:b)?|480\s*g(?:b)?|500\s*g(?:b)?|512\s*g(?:b)?|2\s*tb|2000\s*g(?:b)?|2048\s*g(?:b)?|4\s*tb|4000\s*g(?:b)?|8\s*tb)(?![a-z0-9])",
+                title_lower,
+            ):
+                return False
+        elif capacity_tb == 2:
+            if not re.search(
+                r"(?<![a-z0-9])(?:2\s*tb|2000\s*g(?:b)?|2048\s*g(?:b)?)(?![a-z0-9])",
+                title_lower,
+            ):
+                return False
+            if re.search(
+                r"(?<![a-z0-9])(?:120\s*g(?:b)?|128\s*g(?:b)?|240\s*g(?:b)?|250\s*g(?:b)?|256\s*g(?:b)?|480\s*g(?:b)?|500\s*g(?:b)?|512\s*g(?:b)?|1\s*tb|1000\s*g(?:b)?|1024\s*g(?:b)?|4\s*tb|4000\s*g(?:b)?|8\s*tb)(?![a-z0-9])",
+                title_lower,
+            ):
+                return False
+
+    if specs.get("interface") == "nvme":
+        if "sata" in title_lower:
+            return False
+        if not any(
+            tok in title_lower for tok in ("nvme", "m.2", "m2", "pcie", "gen4", "gen 4")
+        ):
+            return False
+
+    if specs.get("pcie_gen") == 4:
+        if re.search(
+            r"(?<![a-z0-9])(?:gen\s*3|pcie\s*3(?:\.0)?|3\.0\s*x\s*4|3x4|gen\s*5|pcie\s*5(?:\.0)?|5\.0\s*x\s*4|5x4)(?![a-z0-9])",
+            title_lower,
+        ):
+            return False
+
+    return True
+
+
+def validate_vga_specs(title_lower: str, specs: dict[str, Any]) -> bool:
+    gpu_model = str(specs.get("gpu_model") or "").lower().strip()
+    if not gpu_model:
+        return True
+    if not re.search(rf"(?<![0-9]){re.escape(gpu_model)}(?![0-9])", title_lower):
+        return False
+
+    has_ti = bool(
+        re.search(
+            rf"(?:{re.escape(gpu_model)}\s*ti(?![a-z])|(?<![a-z0-9])ti(?![a-z0-9]))",
+            title_lower,
+        )
+    )
+    has_super = bool(
+        re.search(
+            rf"(?:{re.escape(gpu_model)}\s*(?:ti\s*)?super(?![a-z])|(?<![a-z0-9])super(?![a-z0-9]))",
+            title_lower,
+        )
+    )
+    has_xtx = bool(
+        re.search(
+            rf"(?:{re.escape(gpu_model)}\s*xtx(?![a-z])|(?<![a-z0-9])xtx(?![a-z0-9]))",
+            title_lower,
+        )
+    )
+    has_xt = (
+        bool(
+            re.search(
+                rf"(?:{re.escape(gpu_model)}\s*xt(?![a-z])|(?<![a-z0-9])xt(?![a-z0-9]))",
+                title_lower,
+            )
+        )
+        and not has_xtx
+    )
+
+    if has_xtx:
+        actual_suffix = "xtx"
+    elif has_xt:
+        actual_suffix = "xt"
+    elif has_ti and has_super:
+        actual_suffix = "ti super"
+    elif has_ti:
+        actual_suffix = "ti"
+    elif has_super:
+        actual_suffix = "super"
+    else:
+        actual_suffix = ""
+
+    expected_suffix = str(specs.get("suffix") or "").lower().strip()
+    if actual_suffix != expected_suffix:
+        return False
+
+    target_vram = specs.get("vram_gb")
+    if target_vram is not None:
+        target_vram = int(target_vram)
+        found_vrams = {
+            int(v)
+            for v in re.findall(
+                r"(?<![a-z0-9])o?(4|6|8|10|12|16|20|24|32)\s*(?:gb|gd|g)(?![a-z0-9])",
+                title_lower,
+            )
+        }
+        if any(v != target_vram for v in found_vrams):
+            return False
+        if specs.get("require_vram_explicit", True) and target_vram not in found_vrams:
+            return False
+
+    return True
+
+
+def validate_psu_specs(title_lower: str, specs: dict[str, Any]) -> bool:
+    target_watts = specs.get("watts")
+    if target_watts is not None:
+        target_watts = int(target_watts)
+        watts_found = {
+            int(w)
+            for w in re.findall(r"(?<![a-z0-9])(\d{3,4})\s*w(?![a-z0-9])", title_lower)
+        }
+        if target_watts not in watts_found or watts_found != {target_watts}:
+            return False
+
+    efficiency = str(specs.get("efficiency") or "").lower().strip()
+    if efficiency == "gold":
+        if "gold" not in title_lower:
+            return False
+        if any(
+            bad in title_lower
+            for bad in (
+                "bronze",
+                "silver",
+                "platinum",
+                "titanium",
+                "80 plus white",
+                "80+ white",
+            )
+        ):
+            return False
+    elif efficiency == "bronze":
+        if "bronze" not in title_lower:
+            return False
+        if any(
+            bad in title_lower for bad in ("gold", "platinum", "titanium")
+        ):
+            return False
+
+    return True
+
+
 def is_valid_candidate(candidate: dict[str, Any], item: dict[str, Any]) -> bool:
     title = unicodedata.normalize("NFC", candidate["product_name"])
     price = candidate["price"]
     title_lower = title.lower()
     title_compact = normalize_compact(title)
 
-    if price < item["min_price"] or price > item["max_price"]:
+    min_price = item.get("min_price_vnd", item.get("min_price", 0))
+    max_price = item.get("max_price_vnd", item.get("max_price", 10**12))
+    if price < MIN_SANITY_PRICE_VND or price < min_price or price > max_price:
+        return False
+
+    if re.match(r"^(?:bộ\s+)?pc\b", title_lower):
         return False
 
     for phrase in GLOBAL_EXCLUDE_PHRASES:
@@ -774,7 +1173,190 @@ def is_valid_candidate(candidate: dict[str, Any], item: dict[str, Any]) -> bool:
         if token_matches(title_lower, title_compact, tok):
             return False
 
+    specs = item.get("specs") or {}
+    if specs:
+        category = item["category"]
+        if category == "RAM" and not validate_ram_specs(title_lower, specs):
+            return False
+        if category == "SSD" and not validate_ssd_specs(title_lower, specs):
+            return False
+        if category == "VGA" and not validate_vga_specs(title_lower, specs):
+            return False
+        if category == "PSU" and not validate_psu_specs(title_lower, specs):
+            return False
+
     return True
+
+
+def is_premium_variant(title_lower: str, item: dict[str, Any]) -> bool:
+    category = item["category"]
+    specs = item.get("specs") or {}
+    item_name_lower = item.get("name", "").lower()
+
+    if category == "VGA":
+        luxury = (
+            "rog strix",
+            "astral",
+            "suprim",
+            "vanguard",
+            "aorus xtreme",
+            "aorus master",
+            "waterforce",
+            "liquid",
+            "vulcan",
+            "neptune",
+            "kudan",
+            "hof",
+            "frieren",
+            "matrix",
+            "noctua",
+            "amp extreme",
+        )
+        return any(tag in title_lower for tag in luxury)
+
+    if category == "RAM":
+        if any(tag in title_lower for tag in ("dominator", "royal", "xtreem")):
+            return True
+        if specs.get("prefer_dual_kit"):
+            if re.search(
+                r"(?<![a-z0-9])1\s*[x*×]\s*(?:32|64)\s*(?:gb|g)?(?![a-z0-9])",
+                title_lower,
+            ) or re.search(
+                r"(?<![a-z0-9])(?:32|64)\s*(?:gb|g)\s*[x*×]\s*1(?![a-z0-9])",
+                title_lower,
+            ):
+                return True
+        return False
+
+    if category == "Mainboard":
+        luxury = (
+            "rog strix",
+            "maximus",
+            "crosshair",
+            "aorus master",
+            "aorus xtreme",
+            "godlike",
+            "taichi",
+            "proart",
+            "creator",
+        )
+        return any(tag in title_lower for tag in luxury)
+
+    if category == "Cooler":
+        return any(
+            tag in title_lower for tag in ("zero dark", "digital", "lcd", "vision")
+        )
+
+    if category == "Case":
+        if any(tag in title_lower for tag in ("premium", "lite", "nano")):
+            return True
+        if "rgb" not in item_name_lower and "rgb" in title_lower:
+            return True
+        return False
+
+    return False
+
+
+def _strip_internal_fields(candidate: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "shop": candidate["shop"],
+        "product_name": candidate["product_name"],
+        "price": candidate["price"],
+        "url": candidate["url"],
+    }
+
+
+def select_consistent_shop_offers(
+    shop_candidates: dict[str, list[dict[str, Any]]],
+    item: dict[str, Any],
+    max_spread: float = 1.20,
+) -> list[dict[str, Any]]:
+    non_empty_shops = {
+        shop: cands for shop, cands in shop_candidates.items() if cands
+    }
+    if not non_empty_shops:
+        return []
+
+    if len(non_empty_shops) == 1:
+        only_cands = next(iter(non_empty_shops.values()))
+        best = min(
+            only_cands, key=lambda c: (1 if c["_is_premium"] else 0, c["price"])
+        )
+        return [_strip_internal_fields(best)]
+
+    def find_best_window(
+        ratio: float,
+    ) -> tuple[tuple[int, int, float, int], list[dict[str, Any]]] | None:
+        all_prices = sorted(
+            {c["price"] for cands in non_empty_shops.values() for c in cands}
+        )
+        ratio_pct = int(round(ratio * 100))
+        best_score: tuple[int, int, float, int] | None = None
+        best_chosen: list[dict[str, Any]] | None = None
+
+        for low in all_prices:
+            high = (low * ratio_pct) // 100
+            chosen: list[dict[str, Any]] = []
+            for cands in non_empty_shops.values():
+                in_win = [c for c in cands if low <= c["price"] <= high]
+                if in_win:
+                    best_for_shop = min(
+                        in_win,
+                        key=lambda c: (1 if c["_is_premium"] else 0, c["price"]),
+                    )
+                    chosen.append(best_for_shop)
+
+            if len(chosen) < 2:
+                continue
+
+            prices = sorted(c["price"] for c in chosen)
+            mid_idx = len(prices) // 2
+            median_price = (
+                float(prices[mid_idx])
+                if len(prices) % 2 == 1
+                else (prices[mid_idx - 1] + prices[mid_idx]) / 2.0
+            )
+            std_count = sum(1 for c in chosen if not c["_is_premium"])
+            score = (len(chosen), std_count, -median_price, -prices[0])
+            if best_score is None or score > best_score:
+                best_score = score
+                best_chosen = chosen
+
+        if best_score is None or best_chosen is None:
+            return None
+        return best_score, best_chosen
+
+    result = find_best_window(max_spread)
+    if result is None:
+        result = find_best_window(1.25)
+
+    if result is not None:
+        _, chosen = result
+        offers = [_strip_internal_fields(c) for c in chosen]
+        offers.sort(key=lambda o: o["price"])
+        return offers
+
+    # Fallback when fewer than 2 shops fit even within 25%: pick single offer closest to median
+    preferred_offers = [
+        min(cands, key=lambda c: (1 if c["_is_premium"] else 0, c["price"]))
+        for cands in non_empty_shops.values()
+    ]
+    prices = sorted(c["price"] for c in preferred_offers)
+    mid_idx = len(prices) // 2
+    median_price = (
+        float(prices[mid_idx])
+        if len(prices) % 2 == 1
+        else (prices[mid_idx - 1] + prices[mid_idx]) / 2.0
+    )
+    closest = min(
+        preferred_offers,
+        key=lambda c: (
+            abs(c["price"] - median_price),
+            1 if c["_is_premium"] else 0,
+            c["price"],
+        ),
+    )
+    return [_strip_internal_fields(closest)]
 
 
 def load_previous_prices(today_str: str) -> dict[str, int]:
@@ -827,8 +1409,8 @@ def scrape_shop_for_watchlist(
     shop_name: str,
     scraper_fn: Callable[[str], list[dict[str, Any]]],
     watchlist: list[dict[str, Any]],
-) -> tuple[str, dict[str, dict[str, Any] | None], bool, str | None]:
-    matched_by_item: dict[str, dict[str, Any] | None] = {}
+) -> tuple[str, dict[str, list[dict[str, Any]]], bool, str | None]:
+    matched_by_item: dict[str, list[dict[str, Any]]] = {}
     ok = False
     first_error: str | None = None
 
@@ -836,16 +1418,32 @@ def scrape_shop_for_watchlist(
         try:
             raw_candidates = scraper_fn(item["query"])
             ok = True
-            valid = [c for c in raw_candidates if is_valid_candidate(c, item)]
-            if valid:
-                valid.sort(key=lambda c: c["price"])
-                matched_by_item[item["id"]] = valid[0]
-            else:
-                matched_by_item[item["id"]] = None
+            seen_keys: set[tuple[str, int]] = set()
+            valid: list[dict[str, Any]] = []
+            for cand in raw_candidates:
+                if not is_valid_candidate(cand, item):
+                    continue
+                dedup_key = (
+                    unicodedata.normalize("NFC", cand["product_name"]).strip().lower(),
+                    cand["price"],
+                )
+                if dedup_key in seen_keys:
+                    continue
+                seen_keys.add(dedup_key)
+                title_lower = unicodedata.normalize(
+                    "NFC", cand["product_name"]
+                ).lower()
+                enriched = {
+                    **cand,
+                    "_is_premium": is_premium_variant(title_lower, item),
+                }
+                valid.append(enriched)
+            valid.sort(key=lambda c: (1 if c["_is_premium"] else 0, c["price"]))
+            matched_by_item[item["id"]] = valid
         except Exception as exc:
             if first_error is None:
                 first_error = str(exc)
-            matched_by_item[item["id"]] = None
+            matched_by_item[item["id"]] = []
 
     return shop_name, matched_by_item, ok, first_error
 
@@ -868,8 +1466,8 @@ def main() -> None:
     news_items, news_sources_status = fetch_news()
 
     # 2. Scrape all shops concurrently (each shop handled independently with try/except)
-    shop_results: dict[str, dict[str, dict[str, Any] | None]] = {}
-    shops_status: list[dict[str, Any]] = []
+    shop_results: dict[str, dict[str, list[dict[str, Any]]]] = {}
+    shop_health: dict[str, tuple[bool, str | None]] = {}
 
     with ThreadPoolExecutor(max_workers=len(SHOPS)) as executor:
         futures = [
@@ -879,31 +1477,26 @@ def main() -> None:
         for fut in futures:
             shop_name, matched_map, shop_ok, err = fut.result()
             shop_results[shop_name] = matched_map
-            matched_count = sum(1 for v in matched_map.values() if v is not None)
-            shops_status.append(
-                {
-                    "name": shop_name,
-                    "ok": shop_ok,
-                    "matched_items": matched_count,
-                    "error": None if shop_ok else err,
-                }
-            )
+            shop_health[shop_name] = (shop_ok, err)
 
-    # 3. Assemble component price comparisons + price diff vs previous day
+    # 3. Assemble component price comparisons with <=20% cross-shop consensus + price diff
     components_out: list[dict[str, Any]] = []
+    final_matched_counts: dict[str, int] = {shop_name: 0 for shop_name, _ in SHOPS}
     price_drops = 0
     price_increases = 0
     tracked_with_price = 0
 
     for item in watchlist:
         item_id = item["id"]
-        offers: list[dict[str, Any]] = []
-        for shop_name, _ in SHOPS:
-            offer = shop_results.get(shop_name, {}).get(item_id)
-            if offer is not None:
-                offers.append(offer)
-
-        offers.sort(key=lambda o: o["price"])
+        shop_candidates = {
+            shop_name: shop_results.get(shop_name, {}).get(item_id, [])
+            for shop_name, _ in SHOPS
+        }
+        offers = select_consistent_shop_offers(shop_candidates, item, max_spread=1.20)
+        for offer in offers:
+            final_matched_counts[offer["shop"]] = (
+                final_matched_counts.get(offer["shop"], 0) + 1
+            )
 
         cheapest = offers[0] if offers else None
         cheapest_price = cheapest["price"] if cheapest else None
@@ -937,6 +1530,20 @@ def main() -> None:
                 "offers": offers,
             }
         )
+
+    shops_status = [
+        {
+            "name": shop_name,
+            "ok": shop_health.get(shop_name, (False, None))[0],
+            "matched_items": final_matched_counts.get(shop_name, 0),
+            "error": (
+                None
+                if shop_health.get(shop_name, (False, None))[0]
+                else shop_health.get(shop_name, (False, "Unknown error"))[1]
+            ),
+        }
+        for shop_name, _ in SHOPS
+    ]
 
     snapshot = {
         "date": today_str,

@@ -29,10 +29,15 @@ Mở file `scripts/watchlist.json` và thêm một object mới vào mảng JSON
   "category": "VGA",
   "spec_note": "16GB GDDR7 · Blackwell · 4K Gaming",
   "query": "rtx 5070 ti",
+  "specs": {
+    "gpu_model": "5070",
+    "suffix": "ti",
+    "vram_gb": 16
+  },
   "must_include": ["5070", "ti"],
-  "must_exclude": ["laptop", "pc"],
-  "min_price": 20000000,
-  "max_price": 45000000
+  "must_exclude": ["12gb", "12g"],
+  "min_price_vnd": 28000000,
+  "max_price_vnd": 50000000
 }
 ```
 
@@ -44,9 +49,10 @@ Mở file `scripts/watchlist.json` và thêm một object mới vào mảng JSON
 | `category` | Một trong 8 nhóm: `CPU`, `VGA`, `Mainboard`, `RAM`, `SSD`, `PSU`, `Cooler`, `Case`. |
 | `spec_note` | Mô tả thông số ngắn hiển thị phụ dưới tên linh kiện. |
 | `query` | Từ khóa tìm kiếm gửi tới trang tìm kiếm của các shop (nên ngắn gọn theo mã sản phẩm, ví dụ `"7500f"`, `"rtx 5060"`). |
+| `specs` | Thông số kỹ thuật bắt buộc cho RAM (`ram_type`, `capacity_gb`), SSD (`capacity_tb`, `interface`, `pcie_gen`), VGA (`gpu_model`, `suffix`, `vram_gb`) và PSU (`watts`, `efficiency`). |
 | `must_include` | Danh sách từ khóa bắt buộc có trong tên sản phẩm trả về. |
 | `must_exclude` | Danh sách từ khóa loại trừ để tránh khớp nhầm phiên bản khác (ví dụ loại `"ti"` khi tìm bản thường). |
-| `min_price` / `max_price` | Ngưỡng giá (VNĐ) giúp tự động lọc bỏ phụ kiện giá rẻ hoặc nguyên bộ PC lắp sẵn. |
+| `min_price_vnd` / `max_price_vnd` | Ngưỡng giá sàn/trần (VNĐ) giúp loại bỏ giá ảo, hàng thanh lý, phụ kiện giá rẻ hoặc nguyên bộ PC lắp sẵn. |
 
 Sau khi sửa `scripts/watchlist.json`, bạn có thể chạy thử tại máy:
 
