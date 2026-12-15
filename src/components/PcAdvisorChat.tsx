@@ -43,11 +43,14 @@ export function PcAdvisorChat({ onApplyBuild }: Props) {
       return "";
     }
   });
-  const [keyStatus, setKeyStatus] = useState("");
+  const [keyStatus, setKeyStatus] = useState<{
+    text: string;
+    ok?: boolean;
+  } | null>(null);
 
   function saveKey(v: string) {
     setApiKey(v);
-    setKeyStatus("");
+    setKeyStatus(null);
     try {
       if (v.trim()) localStorage.setItem(KEY_STORAGE, v.trim());
       else localStorage.removeItem(KEY_STORAGE);
@@ -57,7 +60,7 @@ export function PcAdvisorChat({ onApplyBuild }: Props) {
   }
 
   async function testKey() {
-    setKeyStatus("Đang kiểm tra...");
+    setKeyStatus({ text: "Đang kiểm tra..." });
     try {
       const res = await fetch("/api/pc-advisor", {
         method: "POST",
@@ -65,11 +68,21 @@ export function PcAdvisorChat({ onApplyBuild }: Props) {
         body: JSON.stringify({ testKey: true, userApiKey: apiKey.trim() }),
       });
       const j = await res.json();
-      setKeyStatus(
-        j.ok ? `Kết nối OK (${j.model})${j.note ? ` — ${j.note}` : ""}` : (j.error ?? "Không kết nối được.")
-      );
+      if (j.ok) {
+        setKeyStatus({
+          text:
+            j.message ??
+            `Đã tự động phát hiện và kết nối thành công qua ${j.model}`,
+          ok: true,
+        });
+      } else {
+        setKeyStatus({
+          text: j.error ?? "Không kết nối được.",
+          ok: false,
+        });
+      }
     } catch {
-      setKeyStatus("Lỗi mạng.");
+      setKeyStatus({ text: "Lỗi mạng.", ok: false });
     }
   }
 
@@ -179,7 +192,19 @@ export function PcAdvisorChat({ onApplyBuild }: Props) {
               Xóa key
             </button>
           </div>
-          {keyStatus && <p className="text-amber-300">{keyStatus}</p>}
+          {keyStatus && (
+            <p
+              className={
+                keyStatus.ok === true
+                  ? "text-emerald-300"
+                  : keyStatus.ok === false
+                    ? "text-amber-300"
+                    : "text-[#9BA3B0]"
+              }
+            >
+              {keyStatus.text}
+            </p>
+          )}
         </div>
       )}
 
