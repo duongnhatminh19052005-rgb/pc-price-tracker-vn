@@ -5,6 +5,8 @@ import { formatVND } from "@/lib/format";
 import { getLatestData } from "@/lib/data";
 import {
   BUILDER_CATEGORIES,
+  inferCoolerProfile,
+  inferCpuProfile,
   inferGpuProfile,
   type BuildSelection,
 } from "@/lib/pc-builder";
@@ -508,14 +510,252 @@ function extractBudget(text: string): number | null {
   return null;
 }
 
-function extractLatestBudget(messages: AdvisorMessage[]): number | null {
-  for (let i = messages.length - 1; i >= 0; i--) {
-    const m = messages[i];
-    if (m.role !== "user") continue;
-    const budget = extractBudget(m.content);
-    if (budget !== null) return budget;
+function parseAmountVnd(raw: string): number | null {
+  const shorthand = raw.match(
+    /(?<![a-z0-9])(\d{1,3})\s*(?:triệu|trieu|tr|củ|cu)\s*(\d)(?![a-z0-9])/i
+  );
+  if (shorthand) {
+    const base = parseInt(shorthand[1], 10);
+    const frac = parseInt(shorthand[2], 10);
+    const total = Math.round((base + frac / 10) * 1_000_000);
+    if (total >= 500_000 && total <= 1_000_000_000) return total;
+  }
+
+  const trMatch = raw.match(
+    /(?<![a-z0-9])(\d+(?:[.,]\d+)?)\s*(?:triệu|trieu|tr|củ|cu)(?![a-z0-9])/i
+  );
+  if (trMatch) {
+    const val = parseFloat(trMatch[1].replace(",", "."));
+    if (Number.isFinite(val) && val >= 0.5 && val <= 1000) {
+      return Math.round(val * 1_000_000);
+    }
+  }
+
+  const mMatch = raw.match(/(?<![a-z0-9])(\d+(?:[.,]\d+)?)\s*m(?![a-z0-9])/i);
+  if (mMatch) {
+    const val = parseFloat(mMatch[1].replace(",", "."));
+    if (Number.isFinite(val) && val >= 0.5 && val <= 500) {
+      return Math.round(val * 1_000_000);
+    }
+  }
+
+  const kMatch = raw.match(
+    /(?<![a-z0-9])(\d+(?:[.,]\d+)?)\s*(?:k|nghìn|nghin)(?![a-z0-9])/i
+  );
+  if (kMatch) {
+    const val = parseFloat(kMatch[1].replace(",", "."));
+    if (Number.isFinite(val) && val >= 100 && val <= 500_000) {
+      return Math.round(val * 1_000);
+    }
+  }
+
+  const bigMatch = raw.match(
+    /(?<![a-z0-9])(\d{1,3}(?:[.,]\d{3}){2,})(?:\s*(?:đ|d|vnđ|vnd))?(?![a-z0-9])/i
+  );
+  if (bigMatch) {
+    const val = parseInt(bigMatch[1].replace(/[.,]/g, ""), 10);
+    if (Number.isFinite(val) && val >= 500_000 && val <= 1_000_000_000) {
+      return val;
+    }
+  }
+
+  const plainMatch = raw.match(
+    /(?<![a-z0-9])(\d{6,9})(?:\s*(?:đ|d|vnđ|vnd))?(?![a-z0-9])/i
+  );
+  if (plainMatch) {
+    const val = parseInt(plainMatch[1], 10);
+    if (Number.isFinite(val) && val >= 500_000 && val <= 1_000_000_000) {
+      return val;
+    }
+  }
+
+  return null;
+}
+
+type BudgetUpdate =
+  | { kind: "absolute"; budgetVnd: number }
+  | {
+      kind: "absolute_adjust";
+      budgetVnd: number;
+      direction: "increase" | "decrease";
+    }
+  | {
+      kind: "delta";
+      deltaVnd: number;
+      direction: "increase" | "decrease";
+    };
+
+const AMOUNT_CAPTURE =
+  "(\\d+(?:[.,]\\d+)?(?:\\s*(?:triệu|trieu|tr|củ|cu|m|k|nghìn|nghin)(?:\\s*\\d)?)?|\\d{1,3}(?:[.,]\\d{3})+|\\d{6,9})(?:\\s*(?:đ|d|vnđ|vnd))?";
+
+function parseBudgetUpdate(text: string): BudgetUpdate | null {
+  const incAbsRe = new RegExp(
+    `(?:nâng(?:\\s+ngân\\s+sách)?\\s+lên|tăng(?:\\s+ngân\\s+sách)?\\s+lên|đẩy(?:\\s+ngân\\s+sách)?\\s+lên|lên(?:\\s+tới|\\s+mức)?)\\s*${AMOUNT_CAPTURE}`,
+    "i"
+  );
+  const incAbsMatch = text.match(incAbsRe);
+  if (incAbsMatch) {
+    const amt = parseAmountVnd(incAbsMatch[1]);
+    if (amt !== null && amt >= 1_000_000) {
+      return { kind: "absolute_adjust", budgetVnd: amt, direction: "increase" };
+    }
+  }
+
+  const decAbsRe = new RegExp(
+    `(?:giảm(?:\\s+ngân\\s+sách)?\\s+xuống|hạ(?:\\s+ngân\\s+sách)?\\s+xuống|xuống(?:\\s+mức)?)\\s*${AMOUNT_CAPTURE}`,
+    "i"
+  );
+  const decAbsMatch = text.match(decAbsRe);
+  if (decAbsMatch) {
+    const amt = parseAmountVnd(decAbsMatch[1]);
+    if (amt !== null && amt >= 1_000_000) {
+      return { kind: "absolute_adjust", budgetVnd: amt, direction: "decrease" };
+    }
+  }
+
+  const incDeltaRe = new RegExp(
+    `(?:tăng(?:\\s+ngân\\s+sách)?(?:\\s+thêm)?|cộng\\s+thêm|bù\\s+thêm|nhích\\s+thêm|thêm|\\+)\\s*${AMOUNT_CAPTURE}`,
+    "i"
+  );
+  const incDeltaMatch = text.match(incDeltaRe);
+  if (incDeltaMatch) {
+    const amt = parseAmountVnd(incDeltaMatch[1]);
+    if (amt !== null) {
+      return { kind: "delta", deltaVnd: amt, direction: "increase" };
+    }
+  }
+
+  const decDeltaRe = new RegExp(
+    `(?:giảm\\s+bớt|bớt|giảm(?:\\s+ngân\\s+sách)?|hạ|trừ|-)\\s*${AMOUNT_CAPTURE}`,
+    "i"
+  );
+  const decDeltaMatch = text.match(decDeltaRe);
+  if (decDeltaMatch) {
+    const amt = parseAmountVnd(decDeltaMatch[1]);
+    if (amt !== null) {
+      return { kind: "delta", deltaVnd: -amt, direction: "decrease" };
+    }
+  }
+
+  const abs = extractBudget(text);
+  if (abs !== null) {
+    return { kind: "absolute", budgetVnd: abs };
   }
   return null;
+}
+
+interface PreviousBuildContext {
+  selection: Partial<BuildSelection>;
+  actualTotal: number;
+  previousTargetBudget: number | null;
+}
+
+function extractPreviousBuild(
+  messages: AdvisorMessage[],
+  components: TrackedComponent[]
+): PreviousBuildContext | null {
+  const byId = new Map(components.map((c) => [c.id, c]));
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m.role !== "assistant") continue;
+    const partsMatch = m.content.match(/Parts:\s*([^\n]+)/i);
+    if (!partsMatch) continue;
+    const ids = partsMatch[1]
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const selection: Partial<BuildSelection> = {};
+    let actualTotal = 0;
+    let count = 0;
+    for (const id of ids) {
+      const comp = byId.get(id);
+      if (comp && comp.cheapest_price && comp.cheapest_price > 0) {
+        selection[comp.category] = comp.id;
+        actualTotal += comp.cheapest_price;
+        count++;
+      }
+    }
+    if (count === 0) continue;
+    let previousTargetBudget: number | null = null;
+    const budgetMatch = m.content.match(
+      /ngân sách\s+(\d{1,3}(?:[.,]\d{3})+)\s*đ?/i
+    );
+    if (budgetMatch) {
+      const parsed = parseInt(budgetMatch[1].replace(/[.,]/g, ""), 10);
+      if (Number.isFinite(parsed) && parsed >= 1_000_000) {
+        previousTargetBudget = parsed;
+      }
+    }
+    return { selection, actualTotal, previousTargetBudget };
+  }
+  return null;
+}
+
+interface BudgetTimeline {
+  budgetVnd: number;
+  hasExplicitBudget: boolean;
+  isRelativeAdjustment: boolean;
+  isBudgetIncrease: boolean;
+  latestDeltaAmount: number | null;
+}
+
+function resolveBudgetTimeline(
+  messages: AdvisorMessage[],
+  previousBuild: PreviousBuildContext | null
+): BudgetTimeline {
+  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
+  let runningBudget: number | null = null;
+  let latestUpdate: BudgetUpdate | null = null;
+
+  for (let i = 0; i < userTexts.length; i++) {
+    const upd = parseBudgetUpdate(userTexts[i]);
+    if (i === userTexts.length - 1) latestUpdate = upd;
+    if (!upd) continue;
+    if (upd.kind === "absolute" || upd.kind === "absolute_adjust") {
+      runningBudget = upd.budgetVnd;
+    } else {
+      const base =
+        runningBudget ??
+        previousBuild?.previousTargetBudget ??
+        previousBuild?.actualTotal ??
+        25_000_000;
+      runningBudget = Math.max(1_000_000, base + upd.deltaVnd);
+    }
+  }
+
+  const budgetVnd =
+    runningBudget ??
+    previousBuild?.previousTargetBudget ??
+    previousBuild?.actualTotal ??
+    25_000_000;
+  const hasExplicitBudget =
+    runningBudget !== null || (previousBuild?.previousTargetBudget ?? null) !== null;
+
+  const hasPriorContext = userTexts.length > 1 || previousBuild !== null;
+  const isRelativeAdjustment =
+    hasPriorContext &&
+    latestUpdate !== null &&
+    (latestUpdate.kind === "delta" || latestUpdate.kind === "absolute_adjust");
+
+  const prevRef =
+    previousBuild?.previousTargetBudget ?? previousBuild?.actualTotal ?? null;
+  const isBudgetIncrease =
+    previousBuild !== null &&
+    ((latestUpdate !== null &&
+      latestUpdate.kind !== "absolute" &&
+      latestUpdate.direction === "increase") ||
+      (prevRef !== null && budgetVnd > prevRef));
+
+  const latestDeltaAmount =
+    latestUpdate?.kind === "delta" ? Math.abs(latestUpdate.deltaVnd) : null;
+
+  return {
+    budgetVnd,
+    hasExplicitBudget,
+    isRelativeAdjustment,
+    isBudgetIncrease,
+    latestDeltaAmount,
+  };
 }
 
 function hasStrictBudgetKeyword(messages: AdvisorMessage[]): boolean {
@@ -523,7 +763,7 @@ function hasStrictBudgetKeyword(messages: AdvisorMessage[]): boolean {
   if (userTexts.length === 0) return false;
   let targetText = userTexts[userTexts.length - 1];
   for (let i = userTexts.length - 1; i >= 0; i--) {
-    if (extractBudget(userTexts[i]) !== null) {
+    if (parseBudgetUpdate(userTexts[i]) !== null) {
       targetText = userTexts[i];
       break;
     }
@@ -602,6 +842,7 @@ function formatAuthoritativeSummary(
   actualTotal: number,
   targetBudgetVnd: number,
   strictBudget: boolean,
+  toleranceLabel: string,
   upgradeReason: string,
   commentary: string
 ): string {
@@ -621,7 +862,7 @@ function formatAuthoritativeSummary(
     const reasonSuffix = cleanReason ? ` ${cleanReason}` : "";
     const scope = strictBudget
       ? "so với ngân sách"
-      : "nằm trong biên độ ±10% của ngân sách";
+      : `nằm trong biên độ ${toleranceLabel} của ngân sách`;
     prefix = `Tổng chi phí thực tế: ${formatVndPlain(actualTotal)} (${scope} ${formatVndPlain(targetBudgetVnd)}, nhỉnh hơn ${formatVndPlain(diff)}${reasonSuffix}).`;
   }
 
@@ -658,6 +899,8 @@ interface AdvisorIntent {
   budgetVnd: number;
   hasExplicitBudget: boolean;
   strictBudget: boolean;
+  isRelativeAdjustment: boolean;
+  isBudgetIncrease: boolean;
   priority: AutoBuildPriority;
   needsHighVram: boolean;
   lockedPartIds: string[];
@@ -677,6 +920,8 @@ Hãy đọc toàn bộ lịch sử chat và tin nhắn mới nhất để trích
 {
   "budgetVnd": 50000000,
   "strictBudget": false,
+  "isRelativeAdjustment": false,
+  "budgetDirection": "new" | "increase" | "decrease" | "same",
   "priority": "gpu" | "cpu" | "ram-ssd" | "balanced",
   "needsHighVram": true,
   "lockedPartIds": [],
@@ -684,8 +929,10 @@ Hãy đọc toàn bộ lịch sử chat và tin nhắn mới nhất để trích
 }
 
 Quy tắc:
-- budgetVnd: Ngân sách mục tiêu bằng VNĐ (VD "50 triệu" -> 50000000). Nếu không nêu rõ thì trả về 25000000.
-- strictBudget: true CHỈ KHI người dùng ghi rõ "tối đa", "không vượt quá", "cứng", "không quá". Mặc định là false (cho phép linh hoạt ±10%).
+- budgetVnd: Tổng ngân sách mục tiêu MỚI bằng VNĐ. Nếu người dùng điều chỉnh tương đối từ cấu hình trước (VD trước đó 50 triệu rồi nói "thêm 5 triệu", "tăng 3tr", "bớt 5 triệu", "nâng lên 55 triệu"), PHẢI tính tổng mới (50000000 + 5000000 = 55000000) chứ KHÔNG trả về số chênh lệch 5000000. Nếu không nêu rõ thì trả về 25000000.
+- isRelativeAdjustment: true nếu tin nhắn mới nhất là lệnh điều chỉnh ngân sách tương đối/nối tiếp từ cấu hình trước ("thêm X triệu", "tăng X triệu", "bớt X triệu", "nâng lên X triệu", "giảm xuống X triệu"). Mặc định false.
+- budgetDirection: "increase" nếu tăng ngân sách so với lượt trước, "decrease" nếu giảm, "same" nếu giữ nguyên, "new" nếu là yêu cầu mới đầu tiên.
+- strictBudget: true CHỈ KHI người dùng ghi rõ "tối đa", "không vượt quá", "cứng", "không quá". Mặc định là false (cho phép linh hoạt ±5%, hoặc ±3% khi điều chỉnh tương đối).
 - priority: chọn "gpu" nếu ưu tiên Gaming / FPS / AI / LLM / Blender / Đồ họa / 3D; "cpu" nếu ưu tiên CPU; "ram-ssd" nếu chỉ thiên về Dev / Docker / nhiều RAM không game/AI; còn lại "balanced".
 - needsHighVram: true nếu nhắc AI, LLM, Stable Diffusion, ComfyUI, Blender, dựng phim 3D/4K, render, đồ họa.
 - lockedPartIds: CHỈ điền ID hợp lệ từ DANH MỤC dưới đây nếu người dùng chỉ đích danh linh kiện cụ thể hoặc yêu cầu giữ/đổi từ cấu hình trước (tối đa 1 ID mỗi loại). Nếu không yêu cầu cụ thể thì để [].
@@ -699,11 +946,12 @@ async function extractAdvisorIntent(
   apiKey: string,
   messages: AdvisorMessage[],
   components: TrackedComponent[],
-  discoveryQueue: string[]
+  discoveryQueue: string[],
+  previousBuild: PreviousBuildContext | null
 ): Promise<{ intent: AdvisorIntent; keyInvalid: boolean }> {
   const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
   const latestUserText = userTexts[userTexts.length - 1] ?? "";
-  const localBudget = extractLatestBudget(messages);
+  const timeline = resolveBudgetTimeline(messages, previousBuild);
   const combinedUserText = userTexts.join(" ");
   const latestHasWorkload =
     detectPriority(latestUserText) !== "balanced" ||
@@ -713,9 +961,11 @@ async function extractAdvisorIntent(
   const localPriority = detectPriority(analysisText);
   const localNeedsHighVram = detectNeedsHighVram(analysisText);
   const localIntent: AdvisorIntent = {
-    budgetVnd: localBudget ?? 25_000_000,
-    hasExplicitBudget: localBudget !== null,
+    budgetVnd: timeline.budgetVnd,
+    hasExplicitBudget: timeline.hasExplicitBudget,
     strictBudget: hasStrictBudgetKeyword(messages),
+    isRelativeAdjustment: timeline.isRelativeAdjustment,
+    isBudgetIncrease: timeline.isBudgetIncrease,
     priority: localPriority,
     needsHighVram: localNeedsHighVram,
     lockedPartIds: [],
@@ -776,6 +1026,24 @@ async function extractAdvisorIntent(
           parsedBudget = rawNum;
         }
       }
+      if (
+        timeline.latestDeltaAmount !== null &&
+        parsedBudget === timeline.latestDeltaAmount &&
+        localIntent.budgetVnd > parsedBudget
+      ) {
+        parsedBudget = localIntent.budgetVnd;
+      }
+
+      const finalBudget = parsedBudget ?? localIntent.budgetVnd;
+      const isRelativeAdjustment =
+        Boolean(data.isRelativeAdjustment) || localIntent.isRelativeAdjustment;
+      const prevRef =
+        previousBuild?.previousTargetBudget ?? previousBuild?.actualTotal ?? null;
+      const isBudgetIncrease =
+        previousBuild !== null &&
+        (data.budgetDirection === "increase" ||
+          localIntent.isBudgetIncrease ||
+          (prevRef !== null && finalBudget > prevRef));
 
       const validPriority =
         data.priority === "gpu" ||
@@ -802,10 +1070,12 @@ async function extractAdvisorIntent(
 
       return {
         intent: {
-          budgetVnd: parsedBudget ?? localIntent.budgetVnd,
+          budgetVnd: finalBudget,
           hasExplicitBudget:
             parsedBudget !== null || localIntent.hasExplicitBudget,
           strictBudget: Boolean(data.strictBudget) || localIntent.strictBudget,
+          isRelativeAdjustment,
+          isBudgetIncrease,
           priority: validPriority,
           needsHighVram:
             typeof data.needsHighVram === "boolean"
@@ -833,6 +1103,7 @@ async function explainSolvedBuildWithGemini(
   actualTotal: number,
   targetBudgetVnd: number,
   strictBudget: boolean,
+  toleranceLabel: string,
   userGoalSummary: string,
   latestUserMessage: string,
   components: TrackedComponent[]
@@ -852,7 +1123,7 @@ async function explainSolvedBuildWithGemini(
   } else if (diff < 0) {
     budgetContext = `Ngân sách mục tiêu: ${formatVndPlain(targetBudgetVnd)}. Tổng thực tế 8 món: ${formatVndPlain(actualTotal)} (còn dư ${formatVndPlain(-diff)}).`;
   } else {
-    budgetContext = `Ngân sách mục tiêu: ${formatVndPlain(targetBudgetVnd)}. Tổng thực tế 8 món: ${formatVndPlain(actualTotal)} (${strictBudget ? "vượt" : "nằm trong biên độ ±10%, nhỉnh hơn"} ${formatVndPlain(diff)}).`;
+    budgetContext = `Ngân sách mục tiêu: ${formatVndPlain(targetBudgetVnd)}. Tổng thực tế 8 món: ${formatVndPlain(actualTotal)} (${strictBudget ? "vượt" : `nằm trong biên độ ${toleranceLabel}, nhỉnh hơn`} ${formatVndPlain(diff)}).`;
   }
 
   const prompt = `Bạn là chuyên gia tư vấn build PC tại Việt Nam.
@@ -1001,6 +1272,7 @@ export async function POST(req: Request) {
   }
   const components = data.components;
   const byId = new Map(components.map((c) => [c.id, c]));
+  const previousBuild = extractPreviousBuild(messages, components);
 
   const apiKey = userApiKey || process.env.GEMINI_API_KEY?.trim() || "";
   const discoveryQueue = apiKey
@@ -1012,15 +1284,43 @@ export async function POST(req: Request) {
     apiKey,
     messages,
     components,
-    discoveryQueue
+    discoveryQueue,
+    previousBuild
   );
 
-  // Bước 2: Giải thuật tối ưu cấu hình trong biên độ [0.90, 1.10] (hoặc trần cứng nếu yêu cầu)
+  // Bước 2: Giải thuật tối ưu cấu hình trong biên độ ±5% (hoặc ±3% khi điều chỉnh tương đối)
   const targetBudgetVnd = intent.budgetVnd;
-  const minBudgetVnd = Math.round(targetBudgetVnd * 0.9);
+  const minRatio = intent.isRelativeAdjustment ? 0.95 : 0.93;
+  const maxRatio = intent.isRelativeAdjustment ? 1.03 : 1.05;
+  const toleranceLabel = intent.isRelativeAdjustment ? "±3%" : "±5%";
+  const minBudgetVnd = Math.round(targetBudgetVnd * minRatio);
   const maxBudgetVnd = intent.strictBudget
     ? targetBudgetVnd
-    : Math.round(targetBudgetVnd * 1.1);
+    : Math.round(targetBudgetVnd * maxRatio);
+
+  // Chống tụt cấp CPU / Tản nhiệt khi người dùng tăng ngân sách từ cấu hình cũ
+  let minCpuCores = 0;
+  let minCpuComposite = 0;
+  let minCpuGamingIndex = 0;
+  let minCoolerScore = 0;
+  if (intent.isBudgetIncrease && previousBuild) {
+    const prevCpuComp = previousBuild.selection.CPU
+      ? byId.get(previousBuild.selection.CPU)
+      : undefined;
+    if (prevCpuComp) {
+      const prevCpuP = inferCpuProfile(prevCpuComp);
+      minCpuCores = prevCpuP.cores;
+      minCpuComposite =
+        prevCpuP.gamingIndex * 0.5 + prevCpuP.multiCoreIndex * 0.5;
+      minCpuGamingIndex = Math.max(0, prevCpuP.gamingIndex - 4);
+    }
+    const prevCoolerComp = previousBuild.selection.Cooler
+      ? byId.get(previousBuild.selection.Cooler)
+      : undefined;
+    if (prevCoolerComp) {
+      minCoolerScore = inferCoolerProfile(prevCoolerComp).coolingScore;
+    }
+  }
 
   let autoRes = autoBuildPc(
     {
@@ -1030,9 +1330,31 @@ export async function POST(req: Request) {
       priority: intent.priority,
       needsHighVram: intent.needsHighVram,
       lockedParts: intent.lockedPartIds,
+      minCpuCores,
+      minCpuComposite,
+      minCpuGamingIndex,
+      minCoolerScore,
     },
     components
   );
+
+  if (!autoRes.ok && minCoolerScore > 76) {
+    autoRes = autoBuildPc(
+      {
+        budgetVnd: maxBudgetVnd,
+        targetBudgetVnd,
+        minBudgetVnd,
+        priority: intent.priority,
+        needsHighVram: intent.needsHighVram,
+        lockedParts: intent.lockedPartIds,
+        minCpuCores,
+        minCpuComposite,
+        minCpuGamingIndex,
+        minCoolerScore: 76,
+      },
+      components
+    );
+  }
 
   let lockNotice: string | undefined;
   if (!autoRes.ok && intent.lockedPartIds.length > 0) {
@@ -1044,6 +1366,10 @@ export async function POST(req: Request) {
         priority: intent.priority,
         needsHighVram: intent.needsHighVram,
         lockedParts: [],
+        minCpuCores,
+        minCpuComposite,
+        minCpuGamingIndex,
+        minCoolerScore: Math.min(minCoolerScore, 76),
       },
       components
     );
@@ -1077,6 +1403,7 @@ export async function POST(req: Request) {
       autoRes.totalPrice,
       targetBudgetVnd,
       intent.strictBudget,
+      toleranceLabel,
       intent.userGoalSummary,
       latestUserText,
       components
@@ -1093,6 +1420,7 @@ export async function POST(req: Request) {
           autoRes.totalPrice,
           targetBudgetVnd,
           intent.strictBudget,
+          toleranceLabel,
           explained.upgradeReason,
           explained.summary
         ),
@@ -1131,6 +1459,7 @@ export async function POST(req: Request) {
       autoRes.totalPrice,
       targetBudgetVnd,
       intent.strictBudget,
+      toleranceLabel,
       localUpgradeReason,
       autoRes.rationale
     ),

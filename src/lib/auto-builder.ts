@@ -94,6 +94,10 @@ export interface AutoBuildRequest {
   targetBudgetVnd?: number;
   minBudgetVnd?: number;
   needsHighVram?: boolean;
+  minCpuCores?: number;
+  minCpuComposite?: number;
+  minCpuGamingIndex?: number;
+  minCoolerScore?: number;
 }
 
 export interface AutoBuildSuccess {
@@ -601,6 +605,18 @@ function findLowestCostCompatibleTuple(
   return bestMin;
 }
 
+function isHighEndVga(vga: PriceEntry<GpuProfile>): boolean {
+  if (vga.prof.gamingScore >= 88) return true;
+  return /4080|5070-ti|5080|5090|9070-xt/.test(vga.comp.id.toLowerCase());
+}
+
+function isCpuAdequateForHighEndVga(cpu: PriceEntry<CpuProfile>): boolean {
+  if (cpu.prof.cores < 8) return false;
+  const id = cpu.comp.id.toLowerCase();
+  if (id.includes("x3d") || /ultra-[79]|265k|270k|285k/.test(id)) return true;
+  return cpu.prof.gamingIndex >= 85 || cpu.prof.multiCoreIndex >= 80;
+}
+
 export function autoBuildPc(
   request: AutoBuildRequest,
   components: TrackedComponent[]
@@ -615,6 +631,10 @@ export function autoBuildPc(
       ? Math.min(budgetVnd, Math.round(request.minBudgetVnd))
       : 0;
   const needsHighVram = Boolean(request.needsHighVram);
+  const minCpuCores = request.minCpuCores ?? 0;
+  const minCpuComposite = request.minCpuComposite ?? 0;
+  const minCpuGamingIndex = request.minCpuGamingIndex ?? 0;
+  const minCoolerScore = request.minCoolerScore ?? 0;
   const byCategory: Record<ComponentCategory, TrackedComponent[]> = {
     CPU: [],
     Mainboard: [],
@@ -793,7 +813,17 @@ export function autoBuildPc(
 
   const searchCpus = lockCpuId
     ? cpuEntries.filter((c) => c.comp.id === lockCpuId)
-    : cpuEntries;
+    : minCpuCores > 0 || minCpuComposite > 0 || minCpuGamingIndex > 0
+      ? cpuEntries.filter((c) => {
+          const composite =
+            c.prof.gamingIndex * 0.5 + c.prof.multiCoreIndex * 0.5;
+          return (
+            c.prof.cores >= minCpuCores &&
+            composite >= minCpuComposite &&
+            c.prof.gamingIndex >= minCpuGamingIndex
+          );
+        })
+      : cpuEntries;
   const searchMbs = lockMbId
     ? mbEntries.filter((m) => m.comp.id === lockMbId)
     : mbEntries;
@@ -821,12 +851,16 @@ export function autoBuildPc(
   const affordSsds = lockSsdId
     ? searchSsds
     : searchSsds.filter((s) => isSsdAdequateForBuild(s.prof, targetBudgetVnd));
-  const affordPairs =
+  const basePairs =
     lockCaseId || targetBudgetVnd < BUDGET_TIER_HIGH_ALL
       ? filteredCoolerCasePairs
       : filteredCoolerCasePairs.filter((p) =>
           isAirflowCaseForHighTier(p.pcCase.prof)
         );
+  const affordPairs =
+    !lockCoolerId && minCoolerScore > 0
+      ? basePairs.filter((p) => p.cooler.prof.coolingScore >= minCoolerScore)
+      : basePairs;
 
   let best: TupleCandidate | null = null;
   let bestScore = -Infinity;
@@ -942,7 +976,7 @@ export function autoBuildPc(
           continue;
         }
 
-        const maxBudgetFitBonus = minBudgetVnd > 0 ? 16 : 4;
+        const maxBudgetFitBonus = minBudgetVnd > 0 ? 22 : 4;
         const pairUpperBound =
           mbMaxCooling + maxBudgetFitBonus + (request.priority === "gpu" ? 6 : 0);
 
@@ -990,6 +1024,10 @@ export function autoBuildPc(
               budgetVnd
             ) {
               break;
+            }
+            const highEndVga = isHighEndVga(vga);
+            if (!lockCpuId && highEndVga && !isCpuAdequateForHighEndVga(cpu)) {
+              continue;
             }
             if (vga.prof.lengthMm > mbMaxGpuLen) continue;
             const minBaseWatts = cpu.prof.tdpW + vga.prof.tdpW + 150;
@@ -1053,6 +1091,13 @@ export function autoBuildPc(
                   if (totalPrice > budgetVnd) {
                     break;
                   }
+                  if (
+                    !lockCoolerId &&
+                    highEndVga &&
+                    pair.cooler.prof.type === "air-single"
+                  ) {
+                    continue;
+                  }
                   if (pair.cooler.prof.radiatorMm > 0 && !psuAllowsAio) {
                     continue;
                   }
@@ -1067,8 +1112,20 @@ export function autoBuildPc(
                     const relError =
                       Math.abs(totalPrice - targetBudgetVnd) /
                       Math.max(1, targetBudgetVnd);
-                    const proximityBonus = Math.max(0, 1 - relError / 0.15) * 4;
-                    budgetFitBonus = (inBand ? 12 : 0) + proximityBonus;
+                    const proximityBonus = Math.max(0, 1 - relError / 0.08) * 8;
+                    const farDeviationPenalty =
+                      relError > 0.05 ? (relError - 0.05) * 80 : 0;
+                    const overshootPenalty =
+                      totalPrice > targetBudgetVnd
+                        ? ((totalPrice - targetBudgetVnd) /
+                            Math.max(1, targetBudgetVnd)) *
+                          40
+                        : 0;
+                    budgetFitBonus =
+                      (inBand ? 14 : 0) +
+                      proximityBonus -
+                      farDeviationPenalty -
+                      overshootPenalty;
                   } else {
                     budgetFitBonus = Math.min(1, totalPrice / budgetVnd) * 4;
                   }
