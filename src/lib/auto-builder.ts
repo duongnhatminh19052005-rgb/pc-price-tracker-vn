@@ -91,6 +91,9 @@ export interface AutoBuildRequest {
   priority: AutoBuildPriority;
   lockedParts?: string[];
   lockedPartId?: string;
+  targetBudgetVnd?: number;
+  minBudgetVnd?: number;
+  needsHighVram?: boolean;
 }
 
 export interface AutoBuildSuccess {
@@ -239,7 +242,8 @@ function scoreCoreBase(
   ssdP: SsdProfile,
   psuP: PsuProfile,
   priority: AutoBuildPriority,
-  budgetVnd: number
+  budgetVnd: number,
+  needsHighVram = false
 ): number {
   const gpuScore =
     gpuP.gamingScore * 0.5 +
@@ -260,12 +264,32 @@ function scoreCoreBase(
         ? mbP.socket === "AM5" || mbP.socket === "LGA1851"
           ? 80
           : 72
-        : 60) +
-    mbVrmSynergy +
-    // Ngân sách từ 28 triệu: ưu tiên nền tảng đời mới DDR5 (AM5 / LGA1851)
-    (budgetVnd >= 28_000_000 && (mbP.socket === "AM5" || mbP.socket === "LGA1851") && ramP.type === "DDR5"
-      ? 14
-      : 0);
+        : 60) + mbVrmSynergy;
+
+  const isModernDdr5 =
+    (mbP.socket === "AM5" || mbP.socket === "LGA1851") && ramP.type === "DDR5";
+  const isLegacyDdr4 = mbP.socket === "AM4" || ramP.type === "DDR4";
+  const platformBonus =
+    budgetVnd >= 30_000_000
+      ? isModernDdr5
+        ? 9
+        : isLegacyDdr4
+          ? -6
+          : 0
+      : budgetVnd >= 28_000_000 && isModernDdr5
+        ? 4
+        : 0;
+
+  let vramNeedBonus = 0;
+  if (needsHighVram) {
+    if (gpuP.vramGb >= 16) {
+      vramNeedBonus = 8 + (gpuP.vendor === "NVIDIA" ? 3 : 0);
+    } else if (gpuP.vramGb >= 12) {
+      vramNeedBonus = 2;
+    } else if (budgetVnd >= 28_000_000) {
+      vramNeedBonus = -5;
+    }
+  }
 
   const ramScore =
     (ramP.capacityGb >= 64 ? 100 : ramP.capacityGb >= 32 ? 80 : 42) -
@@ -297,19 +321,20 @@ function scoreCoreBase(
     ramBottleneck +
     entryCpuFlagshipGpuPenalty;
 
+  let baseScore: number;
   switch (priority) {
     case "gpu":
-      return (
+      baseScore =
         gpuScore * 0.56 +
         cpuP.gamingIndex * 0.16 +
         ramScore * 0.1 +
         ssdScore * 0.06 +
         mbScore * 0.06 +
         psuScore * 0.06 -
-        bottleneckPenalty * 0.5
-      );
+        bottleneckPenalty * 0.5;
+      break;
     case "cpu":
-      return (
+      baseScore =
         cpuP.multiCoreIndex * 0.34 +
         cpuP.gamingIndex * 0.24 +
         mbScore * 0.14 +
@@ -317,40 +342,42 @@ function scoreCoreBase(
         gpuScore * 0.1 +
         ssdScore * 0.04 +
         psuScore * 0.02 -
-        bottleneckPenalty * 0.4
-      );
+        bottleneckPenalty * 0.4;
+      break;
     case "ram-ssd":
-      return (
+      baseScore =
         ramScore * 0.38 +
         ssdScore * 0.28 +
         cpuP.multiCoreIndex * 0.14 +
         gpuScore * 0.12 +
         mbScore * 0.04 +
         psuScore * 0.04 -
-        bottleneckPenalty * 0.4
-      );
+        bottleneckPenalty * 0.4;
+      break;
     case "lock":
-      return (
+      baseScore =
         gpuScore * 0.28 +
         cpuScore * 0.28 +
         ramScore * 0.18 +
         ssdScore * 0.1 +
         mbScore * 0.08 +
         psuScore * 0.08 -
-        bottleneckPenalty * 0.9
-      );
+        bottleneckPenalty * 0.9;
+      break;
     case "balanced":
     default:
-      return (
+      baseScore =
         gpuScore * 0.3 +
         cpuScore * 0.28 +
         ramScore * 0.16 +
         ssdScore * 0.1 +
         mbScore * 0.08 +
         psuScore * 0.08 -
-        bottleneckPenalty * 1.1
-      );
+        bottleneckPenalty * 1.1;
+      break;
   }
+
+  return baseScore + platformBonus + vramNeedBonus;
 }
 
 function findLowestCostCompatibleTuple(
@@ -579,6 +606,15 @@ export function autoBuildPc(
   components: TrackedComponent[]
 ): AutoBuildResult {
   const budgetVnd = Math.max(0, Math.round(request.budgetVnd));
+  const targetBudgetVnd =
+    request.targetBudgetVnd && request.targetBudgetVnd > 0
+      ? Math.round(request.targetBudgetVnd)
+      : budgetVnd;
+  const minBudgetVnd =
+    request.minBudgetVnd && request.minBudgetVnd > 0
+      ? Math.min(budgetVnd, Math.round(request.minBudgetVnd))
+      : 0;
+  const needsHighVram = Boolean(request.needsHighVram);
   const byCategory: Record<ComponentCategory, TrackedComponent[]> = {
     CPU: [],
     Mainboard: [],
@@ -784,9 +820,9 @@ export function autoBuildPc(
 
   const affordSsds = lockSsdId
     ? searchSsds
-    : searchSsds.filter((s) => isSsdAdequateForBuild(s.prof, budgetVnd));
+    : searchSsds.filter((s) => isSsdAdequateForBuild(s.prof, targetBudgetVnd));
   const affordPairs =
-    lockCaseId || budgetVnd < BUDGET_TIER_HIGH_ALL
+    lockCaseId || targetBudgetVnd < BUDGET_TIER_HIGH_ALL
       ? filteredCoolerCasePairs
       : filteredCoolerCasePairs.filter((p) =>
           isAirflowCaseForHighTier(p.pcCase.prof)
@@ -867,7 +903,7 @@ export function autoBuildPc(
             cpu.prof,
             mb.prof,
             allowMidLga1700Ddr4,
-            budgetVnd
+            targetBudgetVnd
           )
         ) {
           continue;
@@ -906,8 +942,9 @@ export function autoBuildPc(
           continue;
         }
 
+        const maxBudgetFitBonus = minBudgetVnd > 0 ? 16 : 4;
         const pairUpperBound =
-          mbMaxCooling + 4 + (request.priority === "gpu" ? 6 : 0);
+          mbMaxCooling + maxBudgetFitBonus + (request.priority === "gpu" ? 6 : 0);
 
         for (const ram of searchRams) {
           if (
@@ -936,7 +973,7 @@ export function autoBuildPc(
           }
           if (
             !lockRamId &&
-            !checkRamAdequateFast(cpu.prof, ram.prof, budgetVnd)
+            !checkRamAdequateFast(cpu.prof, ram.prof, targetBudgetVnd)
           ) {
             continue;
           }
@@ -973,7 +1010,12 @@ export function autoBuildPc(
               if (psu.prof.watts < minBaseWatts) continue;
               if (
                 !lockPsuId &&
-                !checkPsuAdequateFast(cpu.prof, vga.prof, psu.prof, budgetVnd)
+                !checkPsuAdequateFast(
+                  cpu.prof,
+                  vga.prof,
+                  psu.prof,
+                  targetBudgetVnd
+                )
               ) {
                 continue;
               }
@@ -999,7 +1041,8 @@ export function autoBuildPc(
                   ssd.prof,
                   psu.prof,
                   request.priority,
-                  budgetVnd
+                  targetBudgetVnd,
+                  needsHighVram
                 );
                 if (coreBaseScore + pairUpperBound <= bestScore - 1e-9) {
                   continue;
@@ -1017,8 +1060,19 @@ export function autoBuildPc(
                     continue;
                   }
 
-                  const utilizationBonus =
-                    Math.min(1, totalPrice / budgetVnd) * 4;
+                  let budgetFitBonus: number;
+                  if (minBudgetVnd > 0) {
+                    const inBand =
+                      totalPrice >= minBudgetVnd && totalPrice <= budgetVnd;
+                    const relError =
+                      Math.abs(totalPrice - targetBudgetVnd) /
+                      Math.max(1, targetBudgetVnd);
+                    const proximityBonus = Math.max(0, 1 - relError / 0.15) * 4;
+                    budgetFitBonus = (inBand ? 12 : 0) + proximityBonus;
+                  } else {
+                    budgetFitBonus = Math.min(1, totalPrice / budgetVnd) * 4;
+                  }
+
                   let vgaShareBonus = 0;
                   if (request.priority === "gpu") {
                     const vgaShare = vga.price / Math.max(1, totalPrice);
@@ -1033,7 +1087,7 @@ export function autoBuildPc(
                   const score =
                     coreBaseScore +
                     pair.coolingBonus +
-                    utilizationBonus +
+                    budgetFitBonus +
                     vgaShareBonus;
 
                   if (score > bestScore) {

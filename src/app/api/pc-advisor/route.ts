@@ -4,8 +4,8 @@ import { autoBuildPc, type AutoBuildPriority } from "@/lib/auto-builder";
 import { formatVND } from "@/lib/format";
 import { getLatestData } from "@/lib/data";
 import {
-  analyzeBuild,
   BUILDER_CATEGORIES,
+  inferGpuProfile,
   type BuildSelection,
 } from "@/lib/pc-builder";
 import type {
@@ -518,34 +518,91 @@ function extractLatestBudget(messages: AdvisorMessage[]): number | null {
   return null;
 }
 
+function hasStrictBudgetKeyword(messages: AdvisorMessage[]): boolean {
+  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
+  if (userTexts.length === 0) return false;
+  let targetText = userTexts[userTexts.length - 1];
+  for (let i = userTexts.length - 1; i >= 0; i--) {
+    if (extractBudget(userTexts[i]) !== null) {
+      targetText = userTexts[i];
+      break;
+    }
+  }
+  return /(tối đa|toi da|không vượt quá|khong vuot qua|ko vượt quá|không quá|khong qua|ngân sách cứng|ngan sach cung|chốt cứng|chot cung|\bcứng\b)/i.test(
+    targetText
+  );
+}
+
 function detectPriority(text: string): AutoBuildPriority {
   const t = text.toLowerCase();
   if (/(ưu tiên\s*cpu|uu tien\s*cpu|cpu mạnh|cpu manh)/.test(t)) return "cpu";
   if (
-    /(?:\bai\b|\bllm\b|blender|render|đồ họa|do hoa|stable diffusion|game|gaming|chơi|vga|card đồ họa|card do hoa)/.test(
+    /(?:\bai\b|\bllm\b|ollama|stable\s*diffusion|comfyui|blender|render|đồ họa|do hoa|dựng phim|dung phim|\b3d\b|\b4k\b|game|gaming|chơi|\bfps\b|esport|valorant|cs2|1440p|2k|vga|card đồ họa|card do hoa)/.test(
       t
     )
   ) {
     return "gpu";
   }
-  if (/(dev|lập trình|lap trinh|code|docker|compile|nhiều ram|nhieu ram|ưu tiên ram)/.test(t)) {
+  if (
+    /(dev|lập trình|lap trinh|\bcode\b|docker|compile|nhiều ram|nhieu ram|ưu tiên ram)/.test(
+      t
+    )
+  ) {
     return "ram-ssd";
   }
   return "balanced";
 }
 
+function detectNeedsHighVram(text: string): boolean {
+  return /(?:\bai\b|\bllm\b|ollama|stable\s*diffusion|comfyui|blender|dựng phim|dung phim|\b3d\b|\b4k\b|render|đồ họa|do hoa|machine learning|deep learning|pytorch|cuda|vram)/i.test(
+    text
+  );
+}
+
 function describeNeed(text: string, priority: AutoBuildPriority): string {
   const t = text.toLowerCase();
-  if (/(?:\bai\b|\bllm\b|stable diffusion)/.test(t)) return "chạy Local AI / LLM";
-  if (/blender|render|đồ họa|do hoa/.test(t)) return "render 3D / đồ họa";
-  if (/(dev|lập trình|lap trinh|code|docker)/.test(t)) return "lập trình và chạy Docker";
-  if (/(game|gaming|chơi)/.test(t) || priority === "gpu") return "chơi game";
+  if (/(?:\bai\b|\bllm\b|ollama|stable\s*diffusion|comfyui)/.test(t)) {
+    return "chạy Local AI / LLM";
+  }
+  if (/blender|render|đồ họa|do hoa|dựng phim|dung phim/.test(t)) {
+    return "render 3D / đồ họa";
+  }
+  if (/(dev|lập trình|lap trinh|\bcode\b|docker)/.test(t)) {
+    return "lập trình và chạy Docker";
+  }
+  if (/(game|gaming|chơi|\bfps\b)/.test(t) || priority === "gpu") {
+    return "chơi game";
+  }
   return "sử dụng đa dụng";
+}
+
+function buildLocalGoalSummary(text: string, priority: AutoBuildPriority): string {
+  const t = text.toLowerCase();
+  const parts: string[] = [];
+  if (/(game|gaming|chơi|\bfps\b|esport|valorant|cs2)/.test(t)) {
+    parts.push("gaming FPS");
+  }
+  if (/(?:\bai\b|\bllm\b|ollama|stable\s*diffusion|comfyui)/.test(t)) {
+    parts.push("AI / LLM");
+  }
+  if (/blender|render|đồ họa|do hoa|dựng phim|dung phim|\b3d\b|\b4k\b/.test(t)) {
+    parts.push("đồ họa / render 3D");
+  }
+  if (/(dev|lập trình|lap trinh|\bcode\b|docker|compile)/.test(t)) {
+    parts.push("lập trình / code");
+  }
+  if (parts.length > 1) {
+    return `${parts.slice(0, -1).join(", ")} và ${parts[parts.length - 1]}`;
+  }
+  if (parts.length === 1) return parts[0];
+  return describeNeed(text, priority);
 }
 
 function formatAuthoritativeSummary(
   actualTotal: number,
-  budgetVnd: number | null,
+  targetBudgetVnd: number,
+  strictBudget: boolean,
+  upgradeReason: string,
   commentary: string
 ): string {
   const cleanedCommentary = commentary
@@ -553,18 +610,19 @@ function formatAuthoritativeSummary(
     .replace(/^(?:tổng\s+(?:chi phí|giá|tiền|cấu hình)[^.!?\n]*[.!?]?\s*)+/i, "")
     .trim();
 
+  const diff = actualTotal - targetBudgetVnd;
   let prefix: string;
-  if (budgetVnd !== null) {
-    const diff = budgetVnd - actualTotal;
-    if (diff > 0) {
-      prefix = `Tổng chi phí thực tế: ${formatVndPlain(actualTotal)} (nằm gọn trong ngân sách ${formatVndPlain(budgetVnd)}, còn dư ${formatVndPlain(diff)}).`;
-    } else if (diff === 0) {
-      prefix = `Tổng chi phí thực tế: ${formatVndPlain(actualTotal)} (khớp chính xác ngân sách ${formatVndPlain(budgetVnd)}).`;
-    } else {
-      prefix = `Tổng chi phí thực tế: ${formatVndPlain(actualTotal)} (vượt ngân sách ${formatVndPlain(budgetVnd)} là ${formatVndPlain(-diff)}).`;
-    }
+  if (diff === 0) {
+    prefix = `Tổng chi phí thực tế: ${formatVndPlain(actualTotal)} (khớp chính xác ngân sách ${formatVndPlain(targetBudgetVnd)}).`;
+  } else if (diff < 0) {
+    prefix = `Tổng chi phí thực tế: ${formatVndPlain(actualTotal)} (nằm gọn trong ngân sách ${formatVndPlain(targetBudgetVnd)}, còn dư ${formatVndPlain(-diff)}).`;
   } else {
-    prefix = `Tổng chi phí thực tế: ${formatVndPlain(actualTotal)}.`;
+    const cleanReason = upgradeReason.trim().replace(/^[,\s]+/, "");
+    const reasonSuffix = cleanReason ? ` ${cleanReason}` : "";
+    const scope = strictBudget
+      ? "so với ngân sách"
+      : "nằm trong biên độ ±10% của ngân sách";
+    prefix = `Tổng chi phí thực tế: ${formatVndPlain(actualTotal)} (${scope} ${formatVndPlain(targetBudgetVnd)}, nhỉnh hơn ${formatVndPlain(diff)}${reasonSuffix}).`;
   }
 
   return cleanedCommentary ? `${prefix} ${cleanedCommentary}` : prefix;
@@ -574,174 +632,16 @@ function localReason(cat: ComponentCategory, c: TrackedComponent, need: string):
   const price = `${formatVND(c.cheapest_price ?? 0)} tại ${c.cheapest_shop ?? "shop rẻ nhất"}`;
   const note = c.spec_note.replace(/\s*·\s*/g, ", ");
   const lead: Record<ComponentCategory, string> = {
-    CPU: `Mình chọn ${c.name} làm bộ xử lý vì đủ sức cho nhu cầu ${need}`,
+    CPU: `Mình chọn ${c.name} làm bộ xử lý vì đủ sức đáp ứng nhu cầu ${need}`,
     Mainboard: `${c.name} là bo mạch phù hợp để ghép với CPU đã chọn, đủ cấp điện ổn định cho nhu cầu ${need}`,
-    RAM: `${c.name} cho dung lượng và băng thông vừa đủ để đa nhiệm mượt khi ${need}`,
+    RAM: `${c.name} cho dung lượng và băng thông vừa đủ để đa nhiệm mượt với nhu cầu ${need}`,
     VGA: `${c.name} là card đồ họa được dồn ngân sách vì ảnh hưởng nhiều nhất tới trải nghiệm ${need}`,
-    SSD: `${c.name} giúp tải game, dự án và dữ liệu nhanh, phù hợp khi ${need}`,
+    SSD: `${c.name} giúp tải game, dự án và dữ liệu nhanh, phù hợp với nhu cầu ${need}`,
     PSU: `${c.name} cấp nguồn đủ công suất và có dư địa an toàn cho CPU + card đồ họa`,
     Cooler: `${c.name} giữ nhiệt độ CPU ổn định khi chạy tải nặng lâu`,
     Case: `${c.name} có luồng gió tốt và đủ chỗ cho card đồ họa cùng tản nhiệt đã chọn`,
   };
   return `${lead[cat]}. Thông số: ${note}. Giá hiện tại ${price}.`;
-}
-
-function buildLocal(
-  messages: AdvisorMessage[],
-  components: TrackedComponent[],
-  notice?: string
-): AdvisorResponse | null {
-  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
-  const budget = extractLatestBudget(messages) ?? 25_000_000;
-  const priority = detectPriority(userTexts.join(" "));
-  const res = autoBuildPc({ budgetVnd: budget, priority }, components);
-  if (!res.ok) return null;
-  const byId = new Map(components.map((c) => [c.id, c]));
-  const need = describeNeed(userTexts.join(" "), priority);
-  const explanations: AdvisorExplanation[] = BUILDER_CATEGORIES.map((cat) => {
-    const c = byId.get(res.selection[cat])!;
-    return {
-      category: cat,
-      part_id: c.id,
-      text: localReason(cat, c, need),
-    };
-  });
-  return {
-    ok: true,
-    source: "local",
-    model: "auto-builder",
-    selected_part_ids: BUILDER_CATEGORIES.map((c) => res.selection[c]),
-    selection: res.selection,
-    summary: formatAuthoritativeSummary(res.totalPrice, budget, res.rationale),
-    explanations,
-    total_price: res.totalPrice,
-    notice,
-  };
-}
-
-function buildPrompt(components: TrackedComponent[], budgetVnd: number | null): string {
-  const sections = BUILDER_CATEGORIES.map((cat) => {
-    const items = components
-      .filter((c) => c.category === cat && c.cheapest_price !== null && c.cheapest_price > 0)
-      .sort((a, b) => (a.cheapest_price ?? 0) - (b.cheapest_price ?? 0))
-      .map(
-        (c) =>
-          `- [${c.id}] ${c.name} — ${formatVndPlain(c.cheapest_price!)} | Shop rẻ nhất: ${c.cheapest_shop ?? "N/A"} | ${c.spec_note}`
-      )
-      .join("\n");
-    return `### ${cat}\n${items}`;
-  }).join("\n\n");
-
-  const budgetConstraint =
-    budgetVnd !== null
-      ? `- Ngân sách tối đa người dùng đặt ra là ${formatVndPlain(budgetVnd)} (${budgetVnd}đ) — TỔNG 8 MÓN BẮT BUỘC <= ${formatVndPlain(budgetVnd)}.`
-      : `- Bám sát ngân sách nếu người dùng đề cập (hoặc chọn cấu hình cân đối hợp lý nếu không nêu số tiền cụ thể).`;
-
-  return `Bạn là chuyên gia tư vấn build PC tại Việt Nam. Chỉ được chọn linh kiện từ danh sách giá thực tế hôm nay bên dưới.
-Chọn ĐÚNG 8 linh kiện, mỗi loại 1 món: CPU, Mainboard, RAM, VGA, SSD, PSU, Cooler, Case.
-Yêu cầu tương thích & kỹ thuật:
-- Tương thích socket/chuẩn RAM, nguồn đủ công suất, cân bằng tier.
-- CPU Intel Core Ultra (LGA1851) cần main Z890/B860 + RAM DDR5; CPU X3D hoặc Core Ultra Plus cần tản tốt và nguồn >= 750W Gold.
-- Ngân sách từ 30.000.000đ trở lên: ưu tiên nền tảng đời mới AM5 (Ryzen 7000/9000) hoặc LGA1851 (Intel Core Ultra Series 2 / Plus) + RAM DDR5; tránh AM4/DDR4 trừ khi ngân sách dưới 20 triệu hoặc người dùng yêu cầu riêng.
-- Nếu người dùng nhắc AI / Local AI / LLM / Stable Diffusion: ưu tiên card từ 16GB VRAM trở lên (RTX 5060 Ti 16GB, RTX 4060 Ti 16GB, RTX 5070 Ti 16GB, RTX 5080 16GB) nhưng vẫn phải nằm trong ngân sách.
-
-Quy tắc toán học & ngân sách (BẮT BUỘC):
-${budgetConstraint}
-- Phân bổ ngân sách tham chiếu: VGA thường chiếm ~40–50% ngân sách (khi ưu tiên Gaming / Blender / Local AI), CPU ~15–22%, 6 món còn lại (Mainboard + RAM + SSD + PSU + Cooler + Case) chiếm ~30–40%.
-- Trước khi xuất JSON, BẮT BUỘC cộng nhẩm giá thực tế của đúng 8 món đã chọn và đảm bảo Tổng 8 món <= Ngân sách. Không được vượt ngân sách dù chỉ 1 đồng.
-
-Định dạng JSON trả về (chỉ trả JSON thuần):
-{"selected_part_ids": [8 id], "summary": "1-2 câu đánh giá hiệu năng và sự cân đối của cấu hình cho đúng nhu cầu người dùng (không cần bịa tổng chi phí vì hệ thống sẽ tự tính)", "explanations": [{"category":"CPU","part_id":"id","text":"1-3 câu giải thích tự nhiên vì sao chọn món này cho đúng nhu cầu người dùng, kèm giá thực tế và shop rẻ nhất"} x8]}
-Viết tiếng Việt. Tuyệt đối không bịa id ngoài danh sách.
-
-DANH SÁCH LINH KIỆN & GIÁ THỰC TẾ HÔM NAY:
-${sections}`;
-}
-
-type CandidateInspection =
-  | { kind: "malformed" }
-  | {
-      kind: "parsed";
-      selection: BuildSelection;
-      actualTotal: number;
-      compatErrors: string[];
-      overBudgetBy: number;
-      summaryRaw: string;
-      explanations: AdvisorExplanation[];
-      rawJsonText: string;
-    };
-
-function inspectGeminiCandidate(
-  raw: string,
-  components: TrackedComponent[],
-  budgetVnd: number | null,
-  need: string
-): CandidateInspection {
-  try {
-    const start = raw.indexOf("{");
-    const end = raw.lastIndexOf("}");
-    if (start < 0 || end <= start) return { kind: "malformed" };
-    const rawJsonText = raw.slice(start, end + 1);
-    const data = JSON.parse(rawJsonText);
-    const ids: unknown = data.selected_part_ids;
-    if (!Array.isArray(ids) || ids.length !== 8) return { kind: "malformed" };
-
-    const byId = new Map(components.map((c) => [c.id, c]));
-    const selection = {} as BuildSelection;
-    for (const id of ids) {
-      const c = byId.get(String(id));
-      if (!c || !c.cheapest_price || c.cheapest_price <= 0 || selection[c.category]) {
-        return { kind: "malformed" };
-      }
-      selection[c.category] = c.id;
-    }
-    if (BUILDER_CATEGORIES.some((cat) => !selection[cat])) {
-      return { kind: "malformed" };
-    }
-
-    let actualTotal = 0;
-    for (const cat of BUILDER_CATEGORIES) {
-      actualTotal += byId.get(selection[cat])!.cheapest_price ?? 0;
-    }
-
-    const analysis = analyzeBuild(selection, components);
-    const compatErrors = analysis.compatibility
-      .filter((i) => i.level === "error")
-      .map((i) => `${i.title}: ${i.detail}`);
-    const overBudgetBy =
-      budgetVnd !== null && actualTotal > budgetVnd ? actualTotal - budgetVnd : 0;
-
-    const explanations: AdvisorExplanation[] = BUILDER_CATEGORIES.map((cat) => {
-      const found = Array.isArray(data.explanations)
-        ? data.explanations.find(
-            (e: { part_id?: string; category?: string }) =>
-              e.part_id === selection[cat] || e.category === cat
-          )
-        : null;
-      const c = byId.get(selection[cat])!;
-      return {
-        category: cat as ComponentCategory,
-        part_id: c.id,
-        text:
-          typeof found?.text === "string" && found.text.trim()
-            ? found.text.trim()
-            : localReason(cat, c, need),
-      };
-    });
-
-    return {
-      kind: "parsed",
-      selection,
-      actualTotal,
-      compatErrors,
-      overBudgetBy,
-      summaryRaw: String(data.summary ?? ""),
-      explanations,
-      rawJsonText,
-    };
-  } catch {
-    return { kind: "malformed" };
-  }
 }
 
 function formatSelectedPartsList(
@@ -754,253 +654,287 @@ function formatSelectedPartsList(
   }).join("\n");
 }
 
-async function explainFixedBuildWithGemini(
-  apiKey: string,
-  model: string,
-  selection: BuildSelection,
-  actualTotal: number,
-  budgetVnd: number | null,
-  userRequestSummary: string,
-  components: TrackedComponent[],
-  need: string
-): Promise<{ summary: string; explanations: AdvisorExplanation[] } | null> {
-  const byId = new Map(components.map((c) => [c.id, c]));
-  const partsText = formatSelectedPartsList(selection, byId);
-  const budgetLine =
-    budgetVnd !== null
-      ? `Ngân sách người dùng: ${formatVndPlain(budgetVnd)}. Tổng thực tế 8 món: ${formatVndPlain(actualTotal)}.`
-      : `Tổng thực tế 8 món: ${formatVndPlain(actualTotal)}.`;
-
-  const prompt = `Bạn là chuyên gia tư vấn build PC tại Việt Nam.
-Yêu cầu của người dùng: "${userRequestSummary.slice(0, 600)}"
-${budgetLine}
-
-Dưới đây là ĐÚNG 8 linh kiện đã được chọn sẵn và chốt giá thực tế (tuyệt đối không thay đổi linh kiện hay giá):
-${partsText}
-
-Hãy viết giải thích tiếng Việt tự nhiên cho đúng 8 linh kiện trên. Trả về JSON thuần:
-{"summary": "1-2 câu nhận xét hiệu năng & sự phù hợp của cấu hình này với nhu cầu người dùng", "explanations": [{"category": "CPU", "part_id": "id", "text": "1-3 câu giải thích tự nhiên vì sao món này hợp nhu cầu người dùng, kèm đúng giá thực tế và shop rẻ nhất"} x8]}`;
-
-  const r = await geminiRequestWithRetry(apiKey, model, {
-    contents: [{ role: "user", parts: [{ text: prompt }] }],
-    json: true,
-    timeoutMs: 20_000,
-  });
-  if (!r.ok || !r.text) return null;
-
-  try {
-    const start = r.text.indexOf("{");
-    const end = r.text.lastIndexOf("}");
-    if (start < 0 || end <= start) return null;
-    const data = JSON.parse(r.text.slice(start, end + 1));
-
-    const explanations: AdvisorExplanation[] = BUILDER_CATEGORIES.map((cat) => {
-      const c = byId.get(selection[cat])!;
-      const found = Array.isArray(data.explanations)
-        ? data.explanations.find(
-            (e: { part_id?: string; category?: string }) =>
-              e.part_id === c.id || e.category === cat
-          )
-        : null;
-      return {
-        category: cat,
-        part_id: c.id,
-        text:
-          typeof found?.text === "string" && found.text.trim()
-            ? found.text.trim()
-            : localReason(cat, c, need),
-      };
-    });
-
-    return {
-      summary: typeof data.summary === "string" ? data.summary : "",
-      explanations,
-    };
-  } catch {
-    return null;
-  }
+interface AdvisorIntent {
+  budgetVnd: number;
+  hasExplicitBudget: boolean;
+  strictBudget: boolean;
+  priority: AutoBuildPriority;
+  needsHighVram: boolean;
+  lockedPartIds: string[];
+  userGoalSummary: string;
+  parsedBy: "gemini" | "local";
+  workingModel?: string;
 }
 
-async function callGeminiWithDiscovery(
+function buildIntentExtractionPrompt(components: TrackedComponent[]): string {
+  const catalog = components
+    .filter((c) => c.cheapest_price !== null && c.cheapest_price > 0)
+    .map((c) => `${c.id} | ${c.category} | ${c.name}`)
+    .join("\n");
+
+  return `Bạn là bộ phân tích ý định xây dựng cấu hình PC từ hội thoại tiếng Việt.
+Hãy đọc toàn bộ lịch sử chat và tin nhắn mới nhất để trích xuất yêu cầu hiện tại của người dùng thành JSON thuần:
+{
+  "budgetVnd": 50000000,
+  "strictBudget": false,
+  "priority": "gpu" | "cpu" | "ram-ssd" | "balanced",
+  "needsHighVram": true,
+  "lockedPartIds": [],
+  "userGoalSummary": "tóm tắt ngắn gọn tỷ lệ & nhu cầu bằng tiếng Việt"
+}
+
+Quy tắc:
+- budgetVnd: Ngân sách mục tiêu bằng VNĐ (VD "50 triệu" -> 50000000). Nếu không nêu rõ thì trả về 25000000.
+- strictBudget: true CHỈ KHI người dùng ghi rõ "tối đa", "không vượt quá", "cứng", "không quá". Mặc định là false (cho phép linh hoạt ±10%).
+- priority: chọn "gpu" nếu ưu tiên Gaming / FPS / AI / LLM / Blender / Đồ họa / 3D; "cpu" nếu ưu tiên CPU; "ram-ssd" nếu chỉ thiên về Dev / Docker / nhiều RAM không game/AI; còn lại "balanced".
+- needsHighVram: true nếu nhắc AI, LLM, Stable Diffusion, ComfyUI, Blender, dựng phim 3D/4K, render, đồ họa.
+- lockedPartIds: CHỈ điền ID hợp lệ từ DANH MỤC dưới đây nếu người dùng chỉ đích danh linh kiện cụ thể hoặc yêu cầu giữ/đổi từ cấu hình trước (tối đa 1 ID mỗi loại). Nếu không yêu cầu cụ thể thì để [].
+- userGoalSummary: ví dụ "70% gaming FPS, 30% làm việc AI, đồ họa và lập trình".
+
+DANH MỤC HỢP LỆ (id | loại | tên):
+${catalog}`;
+}
+
+async function extractAdvisorIntent(
   apiKey: string,
   messages: AdvisorMessage[],
-  components: TrackedComponent[]
-): Promise<AdvisorResponse | null> {
-  const discovery = await discoverAvailableModels(apiKey);
-  let baseContents = messages.slice(-12).map((m) => ({
+  components: TrackedComponent[],
+  discoveryQueue: string[]
+): Promise<{ intent: AdvisorIntent; keyInvalid: boolean }> {
+  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
+  const latestUserText = userTexts[userTexts.length - 1] ?? "";
+  const localBudget = extractLatestBudget(messages);
+  const combinedUserText = userTexts.join(" ");
+  const latestHasWorkload =
+    detectPriority(latestUserText) !== "balanced" ||
+    detectNeedsHighVram(latestUserText);
+  const analysisText = latestHasWorkload ? latestUserText : combinedUserText;
+
+  const localPriority = detectPriority(analysisText);
+  const localNeedsHighVram = detectNeedsHighVram(analysisText);
+  const localIntent: AdvisorIntent = {
+    budgetVnd: localBudget ?? 25_000_000,
+    hasExplicitBudget: localBudget !== null,
+    strictBudget: hasStrictBudgetKeyword(messages),
+    priority: localPriority,
+    needsHighVram: localNeedsHighVram,
+    lockedPartIds: [],
+    userGoalSummary: buildLocalGoalSummary(analysisText, localPriority),
+    parsedBy: "local",
+  };
+
+  if (!apiKey || discoveryQueue.length === 0) {
+    return { intent: localIntent, keyInvalid: false };
+  }
+
+  let contents = messages.slice(-12).map((m) => ({
     role: m.role === "assistant" ? "model" : "user",
     parts: [{ text: m.content.slice(0, 2000) }],
   }));
-  while (baseContents.length > 0 && baseContents[0].role !== "user") {
-    baseContents = baseContents.slice(1);
+  while (contents.length > 0 && contents[0].role !== "user") {
+    contents = contents.slice(1);
   }
-  if (baseContents.length === 0) return null;
+  if (contents.length === 0) {
+    return { intent: localIntent, keyInvalid: false };
+  }
 
-  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
-  const userTextCombined = userTexts.join(" ");
-  const budgetVnd = extractLatestBudget(messages);
-  const priority = detectPriority(userTextCombined);
-  const need = describeNeed(userTextCombined, priority);
-  const byId = new Map(components.map((c) => [c.id, c]));
-  const system = buildPrompt(components, budgetVnd);
+  const byId = new Map(
+    components
+      .filter((c) => c.cheapest_price !== null && c.cheapest_price > 0)
+      .map((c) => [c.id, c])
+  );
+  const system = buildIntentExtractionPrompt(components);
 
-  for (const model of discovery.queue) {
-    const r1 = await geminiRequestWithRetry(apiKey, model, {
+  for (const model of discoveryQueue) {
+    const r = await geminiRequestWithRetry(apiKey, model, {
       system,
-      contents: baseContents,
+      contents,
       json: true,
-      timeoutMs: 25_000,
+      timeoutMs: 18_000,
     });
-    if (!r1.ok) {
-      if (isInvalidApiKeyFailure(r1)) break;
-      continue;
-    }
-
-    const check1 = inspectGeminiCandidate(
-      r1.text ?? "",
-      components,
-      budgetVnd,
-      need
-    );
-    if (check1.kind === "malformed") {
-      continue;
-    }
-
-    if (check1.overBudgetBy === 0 && check1.compatErrors.length === 0) {
-      return {
-        ok: true,
-        source: "gemini",
-        model,
-        selected_part_ids: BUILDER_CATEGORIES.map((c) => check1.selection[c]),
-        selection: check1.selection,
-        summary: formatAuthoritativeSummary(
-          check1.actualTotal,
-          budgetVnd,
-          check1.summaryRaw
-        ),
-        explanations: check1.explanations,
-        total_price: check1.actualTotal,
-      };
-    }
-
-    // Lần sửa 1: phản hồi tổng thực tế + lỗi tương thích cho Gemini tự hạ cấp
-    const issueParts: string[] = [];
-    if (check1.overBudgetBy > 0 && budgetVnd !== null) {
-      issueParts.push(
-        `đang vượt quá ngân sách ${formatVndPlain(budgetVnd)} tới ${formatVndPlain(check1.overBudgetBy)}`
-      );
-    }
-    if (check1.compatErrors.length > 0) {
-      issueParts.push(`mắc lỗi tương thích: ${check1.compatErrors.join("; ")}`);
-    }
-    const targetCap =
-      budgetVnd !== null
-        ? formatVndPlain(budgetVnd)
-        : formatVndPlain(check1.actualTotal);
-    const pickedList = formatSelectedPartsList(check1.selection, byId);
-    const feedback = `Cấu hình bạn vừa chọn có tổng thực tế là ${formatVndPlain(check1.actualTotal)}, ${issueParts.join(" và ")}.
-8 món bạn vừa chọn gồm:
-${pickedList}
-
-Hãy hạ cấp VGA/SSD/CPU/Cooler xuống các mã rẻ hơn có trong danh sách${check1.compatErrors.length > 0 ? " và sửa triệt để lỗi tương thích" : ""} để tổng 8 món BẮT BUỘC nhỏ hơn hoặc bằng ${targetCap} và viết lại summary + explanations tương ứng. Chỉ trả về JSON thuần đúng cấu trúc.`;
-
-    const r2 = await geminiRequestWithRetry(apiKey, model, {
-      system,
-      contents: [
-        ...baseContents,
-        { role: "model", parts: [{ text: check1.rawJsonText }] },
-        { role: "user", parts: [{ text: feedback }] },
-      ],
-      json: true,
-      timeoutMs: 25_000,
-    });
-    if (r2.ok && r2.text) {
-      const check2 = inspectGeminiCandidate(r2.text, components, budgetVnd, need);
-      if (
-        check2.kind === "parsed" &&
-        check2.overBudgetBy === 0 &&
-        check2.compatErrors.length === 0
-      ) {
-        return {
-          ok: true,
-          source: "gemini",
-          model,
-          selected_part_ids: BUILDER_CATEGORIES.map((c) => check2.selection[c]),
-          selection: check2.selection,
-          summary: formatAuthoritativeSummary(
-            check2.actualTotal,
-            budgetVnd,
-            check2.summaryRaw
-          ),
-          explanations: check2.explanations,
-          total_price: check2.actualTotal,
-        };
+    if (!r.ok) {
+      if (isInvalidApiKeyFailure(r)) {
+        return { intent: localIntent, keyInvalid: true };
       }
+      continue;
     }
+    if (!r.text) continue;
 
-    // Chốt chặn an toàn tuyệt đối: dùng autoBuildPc chốt 8 món chuẩn trong ngân sách
-    const targetBudget = budgetVnd ?? check1.actualTotal;
-    const autoRes = autoBuildPc({ budgetVnd: targetBudget, priority }, components);
-    if (!autoRes.ok) {
-      return null;
-    }
+    try {
+      const start = r.text.indexOf("{");
+      const end = r.text.lastIndexOf("}");
+      if (start < 0 || end <= start) continue;
+      const data = JSON.parse(r.text.slice(start, end + 1));
 
-    const rewritten = await explainFixedBuildWithGemini(
-      apiKey,
-      model,
-      autoRes.selection,
-      autoRes.totalPrice,
-      budgetVnd,
-      userTextCombined,
-      components,
-      need
-    );
+      let parsedBudget: number | null = null;
+      if (typeof data.budgetVnd === "number" && Number.isFinite(data.budgetVnd)) {
+        const rawNum =
+          data.budgetVnd >= 1 && data.budgetVnd <= 1000
+            ? Math.round(data.budgetVnd * 1_000_000)
+            : Math.round(data.budgetVnd);
+        if (rawNum >= 1_000_000 && rawNum <= 500_000_000) {
+          parsedBudget = rawNum;
+        }
+      }
 
-    if (rewritten) {
+      const validPriority =
+        data.priority === "gpu" ||
+        data.priority === "cpu" ||
+        data.priority === "ram-ssd" ||
+        data.priority === "balanced"
+          ? (data.priority as AutoBuildPriority)
+          : localIntent.priority;
+
+      const validLocksByCat = new Map<ComponentCategory, string>();
+      if (Array.isArray(data.lockedPartIds)) {
+        for (const rawId of data.lockedPartIds) {
+          const comp = byId.get(String(rawId));
+          if (comp && !validLocksByCat.has(comp.category)) {
+            validLocksByCat.set(comp.category, comp.id);
+          }
+        }
+      }
+
+      const goalSummary =
+        typeof data.userGoalSummary === "string" && data.userGoalSummary.trim()
+          ? data.userGoalSummary.trim()
+          : localIntent.userGoalSummary;
+
       return {
-        ok: true,
-        source: "gemini",
-        model,
-        selected_part_ids: BUILDER_CATEGORIES.map((c) => autoRes.selection[c]),
-        selection: autoRes.selection,
-        summary: formatAuthoritativeSummary(
-          autoRes.totalPrice,
-          budgetVnd,
-          rewritten.summary
-        ),
-        explanations: rewritten.explanations,
-        total_price: autoRes.totalPrice,
-        notice:
-          "Hệ thống đã tự động cân đối lại 8 linh kiện để đảm bảo tương thích và nằm gọn trong ngân sách của bạn.",
+        intent: {
+          budgetVnd: parsedBudget ?? localIntent.budgetVnd,
+          hasExplicitBudget:
+            parsedBudget !== null || localIntent.hasExplicitBudget,
+          strictBudget: Boolean(data.strictBudget) || localIntent.strictBudget,
+          priority: validPriority,
+          needsHighVram:
+            typeof data.needsHighVram === "boolean"
+              ? data.needsHighVram
+              : localIntent.needsHighVram,
+          lockedPartIds: Array.from(validLocksByCat.values()),
+          userGoalSummary: goalSummary,
+          parsedBy: "gemini",
+          workingModel: model,
+        },
+        keyInvalid: false,
       };
+    } catch {
+      continue;
     }
+  }
 
-    const localExplanations: AdvisorExplanation[] = BUILDER_CATEGORIES.map((cat) => {
-      const c = byId.get(autoRes.selection[cat])!;
-      return {
-        category: cat,
-        part_id: c.id,
-        text: localReason(cat, c, need),
-      };
+  return { intent: localIntent, keyInvalid: false };
+}
+
+async function explainSolvedBuildWithGemini(
+  apiKey: string,
+  modelOrder: string[],
+  selection: BuildSelection,
+  actualTotal: number,
+  targetBudgetVnd: number,
+  strictBudget: boolean,
+  userGoalSummary: string,
+  latestUserMessage: string,
+  components: TrackedComponent[]
+): Promise<{
+  model: string;
+  upgradeReason: string;
+  summary: string;
+  explanations: AdvisorExplanation[];
+} | null> {
+  const byId = new Map(components.map((c) => [c.id, c]));
+  const partsText = formatSelectedPartsList(selection, byId);
+  const diff = actualTotal - targetBudgetVnd;
+
+  let budgetContext: string;
+  if (diff === 0) {
+    budgetContext = `Ngân sách mục tiêu: ${formatVndPlain(targetBudgetVnd)}. Tổng thực tế 8 món: ${formatVndPlain(actualTotal)} (khớp chính xác).`;
+  } else if (diff < 0) {
+    budgetContext = `Ngân sách mục tiêu: ${formatVndPlain(targetBudgetVnd)}. Tổng thực tế 8 món: ${formatVndPlain(actualTotal)} (còn dư ${formatVndPlain(-diff)}).`;
+  } else {
+    budgetContext = `Ngân sách mục tiêu: ${formatVndPlain(targetBudgetVnd)}. Tổng thực tế 8 món: ${formatVndPlain(actualTotal)} (${strictBudget ? "vượt" : "nằm trong biên độ ±10%, nhỉnh hơn"} ${formatVndPlain(diff)}).`;
+  }
+
+  const prompt = `Bạn là chuyên gia tư vấn build PC tại Việt Nam.
+Tin nhắn người dùng: "${latestUserMessage.slice(0, 600)}"
+Nhu cầu tổng hợp: ${userGoalSummary}
+${budgetContext}
+
+Dưới đây là ĐÚNG 8 linh kiện đã được hệ thống tối ưu chọn sẵn và chốt giá thực tế (tuyệt đối không thay đổi linh kiện hay con số giá):
+${partsText}
+
+Hãy viết bài tư vấn và giải thích chi tiết từng món theo đúng nhu cầu người dùng. Trả về JSON thuần:
+{
+  "upgradeReason": "${diff > 0 ? "cụm ngắn bắt đầu bằng 'để ...' giải thích lợi ích đáng giá của phần chênh lệch (VD: 'để lên thẳng VGA 16GB VRAM và nền tảng DDR5')" : ""}",
+  "summary": "1-2 câu đánh giá hiệu năng tổng thể & sự phù hợp của cấu hình này với nhu cầu người dùng (KHÔNG viết lại tổng chi phí vì hệ thống sẽ tự chèn ở đầu)",
+  "explanations": [
+    {"category": "CPU", "part_id": "id", "text": "1-3 câu giải thích tự nhiên vì sao chọn món này cho đúng nhu cầu người dùng, kèm đúng giá thực tế và shop rẻ nhất"}
+  ]
+}
+Lưu ý: explanations phải có đủ 8 phần tử cho CPU, Mainboard, RAM, VGA, SSD, PSU, Cooler, Case.`;
+
+  for (const model of modelOrder) {
+    const r = await geminiRequestWithRetry(apiKey, model, {
+      contents: [{ role: "user", parts: [{ text: prompt }] }],
+      json: true,
+      timeoutMs: 25_000,
     });
-    return {
-      ok: true,
-      source: "local",
-      model: "auto-builder",
-      selected_part_ids: BUILDER_CATEGORIES.map((c) => autoRes.selection[c]),
-      selection: autoRes.selection,
-      summary: formatAuthoritativeSummary(
-        autoRes.totalPrice,
-        budgetVnd,
-        autoRes.rationale
-      ),
-      explanations: localExplanations,
-      total_price: autoRes.totalPrice,
-      notice:
-        "AI chọn cấu hình vượt ngân sách hoặc không tương thích — hệ thống đã tự động cân đối lại 8 linh kiện chuẩn trong ngân sách.",
-    };
+    if (!r.ok) {
+      if (isInvalidApiKeyFailure(r)) break;
+      continue;
+    }
+    if (!r.text) continue;
+
+    try {
+      const start = r.text.indexOf("{");
+      const end = r.text.lastIndexOf("}");
+      if (start < 0 || end <= start) continue;
+      const data = JSON.parse(r.text.slice(start, end + 1));
+
+      const explanations: AdvisorExplanation[] = BUILDER_CATEGORIES.map((cat) => {
+        const c = byId.get(selection[cat])!;
+        const found = Array.isArray(data.explanations)
+          ? data.explanations.find(
+              (e: { part_id?: string; category?: string }) =>
+                e.part_id === c.id || e.category === cat
+            )
+          : null;
+        return {
+          category: cat,
+          part_id: c.id,
+          text:
+            typeof found?.text === "string" && found.text.trim()
+              ? found.text.trim()
+              : localReason(cat, c, userGoalSummary),
+        };
+      });
+
+      return {
+        model,
+        upgradeReason:
+          typeof data.upgradeReason === "string" ? data.upgradeReason.trim() : "",
+        summary: typeof data.summary === "string" ? data.summary : "",
+        explanations,
+      };
+    } catch {
+      continue;
+    }
   }
   return null;
+}
+
+function buildLocalUpgradeReason(
+  diff: number,
+  selection: BuildSelection,
+  byId: Map<string, TrackedComponent>
+): string {
+  if (diff <= 0) return "";
+  const gpuComp = byId.get(selection.VGA);
+  const gpuProf = inferGpuProfile(gpuComp);
+  if (gpuProf.vramGb >= 16) {
+    return `để lên thẳng VGA ${gpuProf.vramGb}GB VRAM và tối ưu hiệu năng`;
+  }
+  return "để tối ưu hiệu năng tổng thể trong biên độ cho phép";
 }
 
 export async function POST(req: Request) {
@@ -1066,23 +1000,143 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: "Chưa có dữ liệu giá." }, { status: 503 });
   }
   const components = data.components;
+  const byId = new Map(components.map((c) => [c.id, c]));
 
   const apiKey = userApiKey || process.env.GEMINI_API_KEY?.trim() || "";
-  let notice: string | undefined;
-  if (apiKey) {
-    const parsed = await callGeminiWithDiscovery(apiKey, messages, components);
-    if (parsed) return NextResponse.json(parsed);
-    notice = "Gemini tạm thời không phản hồi hợp lệ — đang dùng bộ tư vấn nội bộ.";
-  } else {
-    notice = "Chưa cấu hình GEMINI_API_KEY — đang dùng bộ tư vấn nội bộ.";
+  const discoveryQueue = apiKey
+    ? (await discoverAvailableModels(apiKey)).queue
+    : [];
+
+  // Bước 1: Bóc tách ý định (Gemini hoặc fallback từ khóa nội bộ)
+  const { intent, keyInvalid } = await extractAdvisorIntent(
+    apiKey,
+    messages,
+    components,
+    discoveryQueue
+  );
+
+  // Bước 2: Giải thuật tối ưu cấu hình trong biên độ [0.90, 1.10] (hoặc trần cứng nếu yêu cầu)
+  const targetBudgetVnd = intent.budgetVnd;
+  const minBudgetVnd = Math.round(targetBudgetVnd * 0.9);
+  const maxBudgetVnd = intent.strictBudget
+    ? targetBudgetVnd
+    : Math.round(targetBudgetVnd * 1.1);
+
+  let autoRes = autoBuildPc(
+    {
+      budgetVnd: maxBudgetVnd,
+      targetBudgetVnd,
+      minBudgetVnd,
+      priority: intent.priority,
+      needsHighVram: intent.needsHighVram,
+      lockedParts: intent.lockedPartIds,
+    },
+    components
+  );
+
+  let lockNotice: string | undefined;
+  if (!autoRes.ok && intent.lockedPartIds.length > 0) {
+    autoRes = autoBuildPc(
+      {
+        budgetVnd: maxBudgetVnd,
+        targetBudgetVnd,
+        minBudgetVnd,
+        priority: intent.priority,
+        needsHighVram: intent.needsHighVram,
+        lockedParts: [],
+      },
+      components
+    );
+    if (autoRes.ok) {
+      lockNotice =
+        "Linh kiện yêu cầu riêng không khớp ngân sách hoặc xung đột tương thích — hệ thống đã tự tối ưu lại cấu hình 8 món phù hợp.";
+    }
   }
 
-  const local = buildLocal(messages, components, notice);
-  if (!local) {
+  if (!autoRes.ok) {
     return NextResponse.json(
       { ok: false, error: "Ngân sách quá thấp để build đủ 8 linh kiện." },
       { status: 422 }
     );
   }
-  return NextResponse.json(local);
+
+  // Bước 3: Dùng Gemini viết bài tư vấn & giải thích chi tiết từng món (fallback nội bộ nếu cần)
+  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
+  const latestUserText = userTexts[userTexts.length - 1] ?? "";
+  const diff = autoRes.totalPrice - targetBudgetVnd;
+
+  if (apiKey && !keyInvalid && discoveryQueue.length > 0) {
+    const modelOrder = [
+      ...(intent.workingModel ? [intent.workingModel] : []),
+      ...discoveryQueue.filter((m) => m !== intent.workingModel),
+    ];
+    const explained = await explainSolvedBuildWithGemini(
+      apiKey,
+      modelOrder,
+      autoRes.selection,
+      autoRes.totalPrice,
+      targetBudgetVnd,
+      intent.strictBudget,
+      intent.userGoalSummary,
+      latestUserText,
+      components
+    );
+
+    if (explained) {
+      const response: AdvisorResponse = {
+        ok: true,
+        source: "gemini",
+        model: explained.model,
+        selected_part_ids: BUILDER_CATEGORIES.map((c) => autoRes.selection[c]),
+        selection: autoRes.selection,
+        summary: formatAuthoritativeSummary(
+          autoRes.totalPrice,
+          targetBudgetVnd,
+          intent.strictBudget,
+          explained.upgradeReason,
+          explained.summary
+        ),
+        explanations: explained.explanations,
+        total_price: autoRes.totalPrice,
+        notice: lockNotice,
+      };
+      return NextResponse.json(response);
+    }
+  }
+
+  const localUpgradeReason = buildLocalUpgradeReason(
+    diff,
+    autoRes.selection,
+    byId
+  );
+  const localExplanations: AdvisorExplanation[] = BUILDER_CATEGORIES.map((cat) => {
+    const c = byId.get(autoRes.selection[cat])!;
+    return {
+      category: cat,
+      part_id: c.id,
+      text: localReason(cat, c, intent.userGoalSummary),
+    };
+  });
+  const fallbackNotice = !apiKey
+    ? "Chưa cấu hình GEMINI_API_KEY — đang dùng bộ tư vấn nội bộ."
+    : "Gemini tạm thời không phản hồi hợp lệ — đang dùng bộ tư vấn nội bộ.";
+
+  const response: AdvisorResponse = {
+    ok: true,
+    source: "local",
+    model: "auto-builder",
+    selected_part_ids: BUILDER_CATEGORIES.map((c) => autoRes.selection[c]),
+    selection: autoRes.selection,
+    summary: formatAuthoritativeSummary(
+      autoRes.totalPrice,
+      targetBudgetVnd,
+      intent.strictBudget,
+      localUpgradeReason,
+      autoRes.rationale
+    ),
+    explanations: localExplanations,
+    total_price: autoRes.totalPrice,
+    notice: lockNotice ? `${lockNotice} ${fallbackNotice}` : fallbackNotice,
+  };
+  return NextResponse.json(response);
 }
