@@ -25,6 +25,7 @@ const CATEGORY_BADGE_CLASSES: Record<ComponentCategory, string> = {
   PSU: "border-slate-400/25 bg-slate-400/10 text-slate-300",
   Cooler: "border-orange-500/25 bg-orange-500/10 text-orange-300",
   Case: "border-blue-500/25 bg-blue-500/10 text-blue-300",
+  Monitor: "border-violet-500/25 bg-violet-500/10 text-violet-300",
 };
 
 const CATEGORY_SEARCH_ALIASES: Record<ComponentCategory, string> = {
@@ -36,6 +37,7 @@ const CATEGORY_SEARCH_ALIASES: Record<ComponentCategory, string> = {
   PSU: "psu nguon may tinh",
   Cooler: "cooler tan nhiet tan khi tan nuoc aio air",
   Case: "case vo case vo may thung may chassis",
+  Monitor: "man hinh monitor ips oled 144hz 180hz 240hz",
 };
 
 function normalizeSearch(text: string): string {

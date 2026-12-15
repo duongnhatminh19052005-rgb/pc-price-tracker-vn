@@ -115,12 +115,6 @@ GLOBAL_EXCLUDE_PHRASES = [
     "thanh lý",
     "trưng bày",
     "refurbished",
-    "màn hình gaming",
-    "màn hình máy tính",
-    "màn hình cong",
-    "màn hình đồ họa",
-    "màn hình văn phòng",
-    "màn hình lcd",
     "balo",
     "ghế",
     "chuột",
@@ -182,6 +176,15 @@ GLOBAL_EXCLUDE_PHRASES = [
     "egpu",
     "demo",
     "xả kho hàng lỗi",
+]
+
+NON_MONITOR_EXCLUDE_PHRASES = [
+    "màn hình gaming",
+    "màn hình máy tính",
+    "màn hình cong",
+    "màn hình đồ họa",
+    "màn hình văn phòng",
+    "màn hình lcd",
 ]
 
 CATEGORY_RULES: dict[str, dict[str, list[str]]] = {
@@ -347,6 +350,38 @@ CATEGORY_RULES: dict[str, dict[str, list[str]]] = {
             "giá đỡ",
             "dây riser",
             "phụ kiện",
+        ],
+    },
+    "Monitor": {
+        "require_any": [
+            "màn hình",
+            "man hinh",
+            "monitor",
+            "lcd",
+            "inch",
+            "ips",
+            "oled",
+        ],
+        "forbid_any": [
+            "card màn hình",
+            "vga ",
+            "rtx ",
+            "gtx ",
+            "rx ",
+            "arm màn hình",
+            "tay nâng",
+            "giá treo",
+            "treo màn hình",
+            "đèn treo màn hình",
+            "lightbar",
+            "tấm lọc",
+            "kính cường lực",
+            "bộ chia",
+            "mainboard",
+            "bo mạch chủ",
+            "nguồn máy tính",
+            "vỏ case",
+            "tản nhiệt",
         ],
     },
 }
@@ -1219,6 +1254,49 @@ def validate_mainboard_specs(title_lower: str, specs: dict[str, Any]) -> bool:
     return True
 
 
+def validate_monitor_specs(
+    title_lower: str, title_compact: str, specs: dict[str, Any]
+) -> bool:
+    must_any = specs.get("must_include_any") or []
+    if must_any and not any(
+        token_matches(title_lower, title_compact, tok) for tok in must_any
+    ):
+        return False
+
+    res = str(specs.get("resolution") or "").lower().strip()
+    if res == "2k":
+        if re.search(
+            r"(?<![a-z0-9])(?:4k|uhd|3840\s*x\s*2160|full\s*hd|fhd|1080p)(?![a-z0-9])",
+            title_lower,
+        ):
+            return False
+    elif res == "4k":
+        if "dual" not in title_lower and re.search(
+            r"(?<![a-z0-9])(?:full\s*hd|fhd|1080p|2k|qhd|wqhd|1440p)(?![a-z0-9])",
+            title_lower,
+        ):
+            return False
+    elif res == "1080p":
+        if re.search(
+            r"(?<![a-z0-9])(?:4k|uhd|2160p|2k|qhd|wqhd|1440p)(?![a-z0-9])",
+            title_lower,
+        ):
+            return False
+
+    size_inch = specs.get("size_inch")
+    if size_inch is not None:
+        sz = int(size_inch)
+        other_sizes = re.findall(
+            r'(?<![a-z0-9.])(2[3457]|3[24])(?:\.\d)?\s*(?:"|inch)',
+            title_lower,
+        )
+        for o in other_sizes:
+            if abs(int(o) - sz) > 1:
+                return False
+
+    return True
+
+
 def is_valid_candidate(candidate: dict[str, Any], item: dict[str, Any]) -> bool:
     title = unicodedata.normalize("NFC", candidate["product_name"])
     price = candidate["price"]
@@ -1236,6 +1314,11 @@ def is_valid_candidate(candidate: dict[str, Any], item: dict[str, Any]) -> bool:
     for phrase in GLOBAL_EXCLUDE_PHRASES:
         if phrase in title_lower:
             return False
+
+    if item["category"] != "Monitor":
+        for phrase in NON_MONITOR_EXCLUDE_PHRASES:
+            if phrase in title_lower:
+                return False
 
     cat_rule = CATEGORY_RULES.get(item["category"], {})
     req_any = cat_rule.get("require_any", [])
@@ -1265,6 +1348,10 @@ def is_valid_candidate(candidate: dict[str, Any], item: dict[str, Any]) -> bool:
         if category == "PSU" and not validate_psu_specs(title_lower, specs):
             return False
         if category == "Mainboard" and not validate_mainboard_specs(title_lower, specs):
+            return False
+        if category == "Monitor" and not validate_monitor_specs(
+            title_lower, title_compact, specs
+        ):
             return False
 
     return True

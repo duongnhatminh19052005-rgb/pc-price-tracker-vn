@@ -1,7 +1,7 @@
 import { formatVND } from "./format";
-import type { ComponentCategory, ShopOffer, TrackedComponent } from "./types";
+import type { BuilderCategory, ShopOffer, TrackedComponent } from "./types";
 
-export const BUILDER_CATEGORIES: ComponentCategory[] = [
+export const BUILDER_CATEGORIES: BuilderCategory[] = [
   "CPU",
   "Mainboard",
   "RAM",
@@ -12,7 +12,7 @@ export const BUILDER_CATEGORIES: ComponentCategory[] = [
   "Case",
 ];
 
-export type BuildSelection = Record<ComponentCategory, string>;
+export type BuildSelection = Record<BuilderCategory, string>;
 
 export interface PresetBuild {
   id: string;
@@ -1755,6 +1755,256 @@ export function inferCaseProfile(comp?: TrackedComponent): CaseProfile {
   };
 }
 
+export type MonitorResolution = "1080p" | "1440p" | "4K";
+export type MonitorPanelType = "IPS" | "OLED" | "VA";
+export type MonitorSegment =
+  | "esports-1080p"
+  | "gaming-2k"
+  | "esports-pro"
+  | "creator-work";
+
+export interface MonitorProfile {
+  sizeInch: number;
+  resolution: MonitorResolution;
+  refreshHz: number;
+  panel: MonitorPanelType;
+  colorAccuracy: number; // 0-100
+  colorGamutLabel: string;
+  ergonomicPivot: boolean;
+  usbCPowerDelivery: boolean;
+  segment: MonitorSegment;
+}
+
+const MONITOR_PROFILES: Record<string, MonitorProfile> = {
+  "mon-aoc-24g42e": {
+    sizeInch: 24,
+    resolution: "1080p",
+    refreshHz: 180,
+    panel: "IPS",
+    colorAccuracy: 78,
+    colorGamutLabel: "99% sRGB",
+    ergonomicPivot: false,
+    usbCPowerDelivery: false,
+    segment: "esports-1080p",
+  },
+  "mon-asus-vg249q3a": {
+    sizeInch: 24,
+    resolution: "1080p",
+    refreshHz: 180,
+    panel: "IPS",
+    colorAccuracy: 79,
+    colorGamutLabel: "99% sRGB",
+    ergonomicPivot: false,
+    usbCPowerDelivery: false,
+    segment: "esports-1080p",
+  },
+  "mon-msi-mag-255f": {
+    sizeInch: 25,
+    resolution: "1080p",
+    refreshHz: 240,
+    panel: "IPS",
+    colorAccuracy: 77,
+    colorGamutLabel: "99% sRGB",
+    ergonomicPivot: false,
+    usbCPowerDelivery: false,
+    segment: "esports-1080p",
+  },
+  "mon-gigabyte-gs27qa": {
+    sizeInch: 27,
+    resolution: "1440p",
+    refreshHz: 180,
+    panel: "IPS",
+    colorAccuracy: 82,
+    colorGamutLabel: "100% sRGB",
+    ergonomicPivot: false,
+    usbCPowerDelivery: false,
+    segment: "gaming-2k",
+  },
+  "mon-msi-mag-275qf": {
+    sizeInch: 27,
+    resolution: "1440p",
+    refreshHz: 210,
+    panel: "IPS",
+    colorAccuracy: 86,
+    colorGamutLabel: "95% DCI-P3",
+    ergonomicPivot: false,
+    usbCPowerDelivery: false,
+    segment: "gaming-2k",
+  },
+  "mon-asus-xg27acs": {
+    sizeInch: 27,
+    resolution: "1440p",
+    refreshHz: 180,
+    panel: "IPS",
+    colorAccuracy: 90,
+    colorGamutLabel: "97% DCI-P3",
+    ergonomicPivot: true,
+    usbCPowerDelivery: true,
+    segment: "gaming-2k",
+  },
+  "mon-lg-27gs75q": {
+    sizeInch: 27,
+    resolution: "1440p",
+    refreshHz: 180,
+    panel: "IPS",
+    colorAccuracy: 85,
+    colorGamutLabel: "99% sRGB",
+    ergonomicPivot: true,
+    usbCPowerDelivery: false,
+    segment: "gaming-2k",
+  },
+  "mon-asus-vg27aqm5a": {
+    sizeInch: 27,
+    resolution: "1440p",
+    refreshHz: 300,
+    panel: "IPS",
+    colorAccuracy: 88,
+    colorGamutLabel: "95% DCI-P3",
+    ergonomicPivot: true,
+    usbCPowerDelivery: false,
+    segment: "esports-pro",
+  },
+  "mon-gigabyte-m27up": {
+    sizeInch: 27,
+    resolution: "4K",
+    refreshHz: 160,
+    panel: "IPS",
+    colorAccuracy: 91,
+    colorGamutLabel: "95% DCI-P3",
+    ergonomicPivot: true,
+    usbCPowerDelivery: true,
+    segment: "esports-pro",
+  },
+  "mon-aoc-q27g4zd": {
+    sizeInch: 27,
+    resolution: "1440p",
+    refreshHz: 280,
+    panel: "OLED",
+    colorAccuracy: 96,
+    colorGamutLabel: "99% DCI-P3",
+    ergonomicPivot: true,
+    usbCPowerDelivery: false,
+    segment: "esports-pro",
+  },
+  "mon-asus-xg27ucs": {
+    sizeInch: 27,
+    resolution: "4K",
+    refreshHz: 160,
+    panel: "IPS",
+    colorAccuracy: 92,
+    colorGamutLabel: "95% DCI-P3",
+    ergonomicPivot: true,
+    usbCPowerDelivery: true,
+    segment: "esports-pro",
+  },
+  "mon-dell-u2424h": {
+    sizeInch: 24,
+    resolution: "1080p",
+    refreshHz: 120,
+    panel: "IPS",
+    colorAccuracy: 93,
+    colorGamutLabel: "100% sRGB",
+    ergonomicPivot: true,
+    usbCPowerDelivery: false,
+    segment: "creator-work",
+  },
+  "mon-asus-pa278qv": {
+    sizeInch: 27,
+    resolution: "1440p",
+    refreshHz: 75,
+    panel: "IPS",
+    colorAccuracy: 95,
+    colorGamutLabel: "100% sRGB Calman",
+    ergonomicPivot: true,
+    usbCPowerDelivery: false,
+    segment: "creator-work",
+  },
+  "mon-lg-27up850": {
+    sizeInch: 27,
+    resolution: "4K",
+    refreshHz: 60,
+    panel: "IPS",
+    colorAccuracy: 94,
+    colorGamutLabel: "95% DCI-P3",
+    ergonomicPivot: true,
+    usbCPowerDelivery: true,
+    segment: "creator-work",
+  },
+  "mon-dell-u2724d": {
+    sizeInch: 27,
+    resolution: "1440p",
+    refreshHz: 120,
+    panel: "IPS",
+    colorAccuracy: 97,
+    colorGamutLabel: "98% DCI-P3 / IPS Black",
+    ergonomicPivot: true,
+    usbCPowerDelivery: false,
+    segment: "creator-work",
+  },
+};
+
+export function inferMonitorProfile(comp?: TrackedComponent): MonitorProfile {
+  if (comp && MONITOR_PROFILES[comp.id]) return MONITOR_PROFILES[comp.id];
+  const raw = `${comp?.name ?? ""} ${comp?.spec_note ?? ""}`.toLowerCase();
+
+  const sizeMatch = raw.match(/(2[3457]|3[24])(?:\.\d)?\s*(?:"|inch)/i);
+  const sizeInch = sizeMatch ? Number(sizeMatch[1]) : 27;
+
+  const resolution: MonitorResolution =
+    /(?<![a-z0-9])(?:4k|uhd|2160p|3840)(?![a-z0-9])/i.test(raw)
+      ? "4K"
+      : /(?<![a-z0-9])(?:2k|qhd|wqhd|1440p|2560)(?![a-z0-9])/i.test(raw)
+        ? "1440p"
+        : "1080p";
+
+  const hzMatch = raw.match(/(\d{2,3})\s*hz/i);
+  const refreshHz = hzMatch ? Number(hzMatch[1]) : 165;
+
+  const panel: MonitorPanelType = /oled/i.test(raw)
+    ? "OLED"
+    : /\bva\b/i.test(raw)
+      ? "VA"
+      : "IPS";
+
+  const isCreatorBrand =
+    /ultrasharp|proart|creator|đồ họa|chuẩn màu|ips black|calman/i.test(raw);
+  const colorAccuracy =
+    panel === "OLED" ? 96 : isCreatorBrand ? 94 : /dci-p3/i.test(raw) ? 88 : 80;
+  const colorGamutMatch = raw.match(/(\d{2,3}%\s*(?:dci-p3|srgb))/i);
+  const colorGamutLabel = colorGamutMatch
+    ? colorGamutMatch[1].toUpperCase()
+    : panel === "OLED"
+      ? "99% DCI-P3"
+      : "99% sRGB";
+
+  const ergonomicPivot = /xoay dọc|pivot|công thái|ultrasharp|proart|strix|ultragear/i.test(
+    raw
+  );
+  const usbCPowerDelivery = /usb-c|type-c|pd\s*\d+w/i.test(raw);
+
+  const segment: MonitorSegment = isCreatorBrand
+    ? "creator-work"
+    : (resolution === "1440p" && refreshHz >= 240) ||
+        (resolution === "4K" && refreshHz >= 144) ||
+        panel === "OLED"
+      ? "esports-pro"
+      : resolution === "1440p"
+        ? "gaming-2k"
+        : "esports-1080p";
+
+  return {
+    sizeInch,
+    resolution,
+    refreshHz,
+    panel,
+    colorAccuracy,
+    colorGamutLabel,
+    ergonomicPivot,
+    usbCPowerDelivery,
+    segment,
+  };
+}
+
 export function checkMainboardAdequateFast(
   cpu: CpuProfile,
   mb: MbProfile,
@@ -2019,9 +2269,9 @@ export function isCaseCompatibleWithParts(
 export function resolveSelection(
   selection: BuildSelection,
   components: TrackedComponent[]
-): Record<ComponentCategory, TrackedComponent | undefined> {
+): Record<BuilderCategory, TrackedComponent | undefined> {
   const byId = new Map(components.map((c) => [c.id, c]));
-  const result = {} as Record<ComponentCategory, TrackedComponent | undefined>;
+  const result = {} as Record<BuilderCategory, TrackedComponent | undefined>;
 
   for (const cat of BUILDER_CATEGORIES) {
     const picked = byId.get(selection[cat]);
@@ -2642,7 +2892,7 @@ export function analyzeBuild(
 }
 
 export interface SingleShopPartQuote {
-  category: ComponentCategory;
+  category: BuilderCategory;
   componentId: string;
   componentName: string;
   offer: ShopOffer | null;
@@ -2659,8 +2909,8 @@ export interface SingleShopBuildSummary {
   matchedCheapestBaseline: number;
   diffVsMultiShop: number;
   fullDiffVsMultiShop: number | null;
-  missingParts: Array<{ category: ComponentCategory; name: string }>;
-  parts: Record<ComponentCategory, SingleShopPartQuote | null>;
+  missingParts: Array<{ category: BuilderCategory; name: string }>;
+  parts: Record<BuilderCategory, SingleShopPartQuote | null>;
   isCheapestComplete: boolean;
 }
 
@@ -2722,7 +2972,7 @@ export function compareSingleShopBuilds(
   const summaries: SingleShopBuildSummary[] = [];
 
   for (const shopName of allShopNamesSet) {
-    const partsRecord: Record<ComponentCategory, SingleShopPartQuote | null> = {
+    const partsRecord: Record<BuilderCategory, SingleShopPartQuote | null> = {
       CPU: null,
       Mainboard: null,
       RAM: null,
@@ -2736,7 +2986,7 @@ export function compareSingleShopBuilds(
     let availableCount = 0;
     let totalPrice = 0;
     let matchedCheapestBaseline = 0;
-    const missingParts: Array<{ category: ComponentCategory; name: string }> = [];
+    const missingParts: Array<{ category: BuilderCategory; name: string }> = [];
 
     for (const cat of BUILDER_CATEGORIES) {
       const part = resolved[cat];
@@ -2827,15 +3077,25 @@ export function generateQuoteText(
   components: TrackedComponent[],
   analysis: BuildAnalysis,
   snapshotDate: string,
-  singleShop?: SingleShopBuildSummary | null
+  singleShop?: SingleShopBuildSummary | null,
+  includedMonitor?: TrackedComponent | null
 ): string {
   const resolved = resolveSelection(selection, components);
   const vnd = new Intl.NumberFormat("vi-VN");
+  const monitorCheapestPrice = includedMonitor?.cheapest_price ?? 0;
 
   if (singleShop) {
+    const shopMonitorOffer = includedMonitor
+      ? findLowestShopOffer(includedMonitor, singleShop.shopName)
+      : null;
+    const monitorPriceForShop =
+      shopMonitorOffer?.price ?? monitorCheapestPrice;
+    const combinedShopTotal =
+      singleShop.totalPrice + (includedMonitor ? monitorPriceForShop : 0);
+
     const lines: string[] = [
       `=== BÁO GIÁ BUILD TRỌN BỘ TẠI ${singleShop.shopName.toUpperCase()} (${snapshotDate}) - PCGiá.vn ===`,
-      `Chào shop ${singleShop.shopName}, mình muốn chốt báo giá & lắp ráp cấu hình PC đầy đủ 8 món sau:`,
+      `Chào shop ${singleShop.shopName}, mình muốn chốt báo giá & lắp ráp cấu hình PC đầy đủ 8 món${includedMonitor ? " (kèm màn hình)" : ""} sau:`,
       "",
     ];
 
@@ -2857,11 +3117,34 @@ export function generateQuoteText(
       }
     }
 
+    if (includedMonitor) {
+      lines.push(`[Monitor] ${includedMonitor.name}`);
+      if (shopMonitorOffer) {
+        lines.push(`  - Mã tại shop: ${shopMonitorOffer.product_name}`);
+        lines.push(
+          `  - Giá tại ${singleShop.shopName}: ${vnd.format(shopMonitorOffer.price)} ₫`
+        );
+        lines.push(`  - Link sản phẩm: ${shopMonitorOffer.url}`);
+      } else if (includedMonitor.cheapest_price) {
+        lines.push(
+          `  - Hết tại ${singleShop.shopName}; giá rẻ nhất thị trường: ${vnd.format(includedMonitor.cheapest_price)} ₫ (${includedMonitor.cheapest_shop ?? "shop"})`
+        );
+        if (includedMonitor.cheapest_url) {
+          lines.push(`  - Link tham khảo: ${includedMonitor.cheapest_url}`);
+        }
+      }
+    }
+
     lines.push("");
     if (singleShop.isComplete) {
       lines.push(
-        `TỔNG CỘNG TRỌN BỘ TẠI ${singleShop.shopName.toUpperCase()} (${singleShop.availableCount}/${singleShop.totalRequired} món): ${vnd.format(singleShop.totalPrice)} ₫`
+        `TỔNG CỘNG THÙNG PC TẠI ${singleShop.shopName.toUpperCase()} (${singleShop.availableCount}/${singleShop.totalRequired} món): ${vnd.format(singleShop.totalPrice)} ₫`
       );
+      if (includedMonitor) {
+        lines.push(
+          `TỔNG DỰ TOÁN KÈM MÀN HÌNH: ${vnd.format(combinedShopTotal)} ₫`
+        );
+      }
       if (singleShop.diffVsMultiShop > 0) {
         lines.push(
           `Chênh lệch so với mua ghép lẻ nhiều shop: +${vnd.format(singleShop.diffVsMultiShop)} ₫`
@@ -2875,8 +3158,13 @@ export function generateQuoteText(
       }
     } else {
       lines.push(
-        `TẠM TÍNH TẠI ${singleShop.shopName.toUpperCase()} (${singleShop.availableCount}/${singleShop.totalRequired} món sẵn hàng): ${vnd.format(singleShop.totalPrice)} ₫`
+        `TẠM TÍNH THÙNG PC TẠI ${singleShop.shopName.toUpperCase()} (${singleShop.availableCount}/${singleShop.totalRequired} món sẵn hàng): ${vnd.format(singleShop.totalPrice)} ₫`
       );
+      if (includedMonitor) {
+        lines.push(
+          `TẠM TÍNH KÈM MÀN HÌNH: ${vnd.format(combinedShopTotal)} ₫`
+        );
+      }
       lines.push(
         `Lưu ý thiếu ${singleShop.missingParts.length} món: ${singleShop.missingParts.map((m) => `[${m.category}] ${m.name}`).join(", ")}`
       );
@@ -2895,7 +3183,9 @@ export function generateQuoteText(
       `Local AI: ${analysis.localAi.vramGb}GB VRAM · ${analysis.localAi.bandwidthGbps} GB/s (${analysis.localAi.ecosystem})`
     );
     lines.push(
-      `Lưu ý: Đã bao gồm Tản nhiệt CPU & Vỏ Case (chưa gồm màn hình, chuột, bàn phím).`
+      includedMonitor
+        ? `Lưu ý: Đã bao gồm Tản nhiệt CPU, Vỏ Case & Màn hình đề xuất (chưa gồm chuột, bàn phím).`
+        : `Lưu ý: Đã bao gồm Tản nhiệt CPU & Vỏ Case (chưa gồm màn hình, chuột, bàn phím).`
     );
 
     return lines.join("\n");
@@ -2923,10 +3213,36 @@ export function generateQuoteText(
     }
   }
 
+  if (includedMonitor) {
+    const monPriceTxt = includedMonitor.cheapest_price
+      ? `${vnd.format(includedMonitor.cheapest_price)} ₫`
+      : "Chưa có giá";
+    const monShopTxt = includedMonitor.cheapest_shop
+      ? `Tại ${includedMonitor.cheapest_shop}`
+      : "Hết hàng";
+    lines.push(`[Monitor] ${includedMonitor.name}`);
+    if (includedMonitor.cheapest_product_name) {
+      lines.push(`  - Mã thực tế: ${includedMonitor.cheapest_product_name}`);
+    }
+    lines.push(`  - Giá tốt nhất: ${monPriceTxt} (${monShopTxt})`);
+    if (includedMonitor.cheapest_url) {
+      lines.push(`  - Link mua: ${includedMonitor.cheapest_url}`);
+    }
+  }
+
   lines.push("");
-  lines.push(
-    `TỔNG CỘNG (8 linh kiện trọn bộ): ${vnd.format(analysis.totalPrice)} ₫`
-  );
+  if (includedMonitor) {
+    lines.push(
+      `TỔNG THÙNG PC (8 linh kiện): ${vnd.format(analysis.totalPrice)} ₫`
+    );
+    lines.push(
+      `TỔNG CỘNG (Thùng PC + Màn hình): ${vnd.format(analysis.totalPrice + monitorCheapestPrice)} ₫`
+    );
+  } else {
+    lines.push(
+      `TỔNG CỘNG (8 linh kiện trọn bộ): ${vnd.format(analysis.totalPrice)} ₫`
+    );
+  }
   lines.push(
     `Công suất ước tính: ~${analysis.estimatedWatts}W | Nguồn đang chọn: ${analysis.selectedPsuWatts}W`
   );
@@ -2940,7 +3256,9 @@ export function generateQuoteText(
     `Local AI: ${analysis.localAi.vramGb}GB VRAM · ${analysis.localAi.bandwidthGbps} GB/s (${analysis.localAi.ecosystem})`
   );
   lines.push(
-    `Lưu ý: Đã bao gồm Tản nhiệt CPU & Vỏ Case (chưa gồm màn hình, chuột, bàn phím).`
+    includedMonitor
+      ? `Lưu ý: Đã bao gồm Tản nhiệt CPU, Vỏ Case & Màn hình đề xuất (chưa gồm chuột, bàn phím).`
+      : `Lưu ý: Đã bao gồm Tản nhiệt CPU & Vỏ Case (chưa gồm màn hình, chuột, bàn phím).`
   );
 
   return lines.join("\n");

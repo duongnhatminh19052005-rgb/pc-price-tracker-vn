@@ -12,6 +12,7 @@ import {
   inferCpuProfile,
   inferGpuProfile,
   inferMbProfile,
+  inferMonitorProfile,
   inferPsuProfile,
   inferRamProfile,
   inferSsdProfile,
@@ -24,11 +25,13 @@ import {
   type CpuProfile,
   type GpuProfile,
   type MbProfile,
+  type MonitorProfile,
+  type MonitorResolution,
   type PsuProfile,
   type RamProfile,
   type SsdProfile,
 } from "./pc-builder";
-import type { ComponentCategory, TrackedComponent } from "./types";
+import type { BuilderCategory, TrackedComponent } from "./types";
 
 export type AutoBuildPriority = "gpu" | "cpu" | "ram-ssd" | "balanced" | "lock";
 
@@ -643,7 +646,7 @@ export function autoBuildPc(
   const minCpuComposite = request.minCpuComposite ?? 0;
   const minCpuGamingIndex = request.minCpuGamingIndex ?? 0;
   const minCoolerScore = request.minCoolerScore ?? 0;
-  const byCategory: Record<ComponentCategory, TrackedComponent[]> = {
+  const byCategory: Record<BuilderCategory, TrackedComponent[]> = {
     CPU: [],
     Mainboard: [],
     RAM: [],
@@ -655,7 +658,11 @@ export function autoBuildPc(
   };
 
   for (const c of components) {
-    if (c.cheapest_price !== null && c.cheapest_price > 0) {
+    if (
+      c.category !== "Monitor" &&
+      c.cheapest_price !== null &&
+      c.cheapest_price > 0
+    ) {
       byCategory[c.category]?.push(c);
     }
   }
@@ -770,14 +777,18 @@ export function autoBuildPc(
     request.lockedParts ??
     (request.lockedPartId ? [request.lockedPartId] : []);
 
-  const lockedByCategory: Partial<Record<ComponentCategory, TrackedComponent>> =
+  const lockedByCategory: Partial<Record<BuilderCategory, TrackedComponent>> =
     {};
 
   for (const id of requestedLockIds) {
     const found = components.find(
-      (c) => c.id === id && c.cheapest_price !== null && c.cheapest_price > 0
+      (c) =>
+        c.id === id &&
+        c.category !== "Monitor" &&
+        c.cheapest_price !== null &&
+        c.cheapest_price > 0
     );
-    if (found) {
+    if (found && found.category !== "Monitor") {
       lockedByCategory[found.category] = found;
     }
   }
@@ -1616,4 +1627,359 @@ export function autoBuildPc(
     allocationSummary,
     rationale: rationaleMap[request.priority],
   };
+}
+
+export type MonitorWorkloadFocus =
+  | "fps"
+  | "mixed-fps-ai"
+  | "ai-creator"
+  | "dev-work"
+  | "balanced";
+
+export interface RecommendMonitorRequest {
+  vgaComp?: TrackedComponent;
+  pcBuildPrice: number;
+  workload: MonitorWorkloadFocus;
+  targetMonitorBudgetVnd?: number;
+  maxMonitorBudgetVnd?: number;
+  preferredResolution?: MonitorResolution | null;
+  minRefreshHz?: number | null;
+  limit?: number;
+}
+
+export interface MonitorRecommendation {
+  monitor: TrackedComponent;
+  profile: MonitorProfile;
+  roleLabel: string;
+  reason: string;
+  score: number;
+}
+
+export function canVgaDrive4KGaming(vgaComp?: TrackedComponent): boolean {
+  if (!vgaComp) return false;
+  const id = vgaComp.id.toLowerCase();
+  if (/4070|4080|4090|5070|5080|5090|9070|7900/.test(id)) {
+    return true;
+  }
+  if (
+    /1650|2060|3050|3060|3070|4060|5050|5060|6600|6750|7600|7700|9060/.test(
+      id
+    )
+  ) {
+    return false;
+  }
+  return inferGpuProfile(vgaComp).gamingScore >= 78;
+}
+
+function buildMonitorReason(
+  mon: TrackedComponent,
+  prof: MonitorProfile,
+  workload: MonitorWorkloadFocus,
+  vgaName: string
+): string {
+  const resText =
+    prof.resolution === "4K"
+      ? "độ phân giải 4K sắc nét"
+      : prof.resolution === "1440p"
+        ? "độ phân giải 2K QHD"
+        : "độ phân giải Full HD dễ kéo FPS";
+  const panelText = `${prof.panel} ${prof.refreshHz}Hz (${prof.colorGamutLabel})`;
+
+  if (workload === "fps") {
+    return `${mon.name} dùng tấm nền ${panelText} với ${resText}, giúp khai thác tối đa tốc độ khung hình của ${vgaName} trong game FPS và AAA.`;
+  }
+  if (workload === "mixed-fps-ai") {
+    return `${mon.name} sở hữu ${resText}, ${panelText}${prof.ergonomicPivot ? " cùng chân đế xoay dọc tiện code" : ""} — cân bằng mượt mà cả chiến FPS lẫn làm AI / đồ họa.`;
+  }
+  if (workload === "ai-creator") {
+    return `${mon.name} cho ${resText}, tấm nền ${panelText}${prof.usbCPowerDelivery ? " và cổng USB-C cấp nguồn" : ""}, hiển thị chuẩn màu cho Blender 3D, chỉnh sửa ảnh/video và Local AI.`;
+  }
+  if (workload === "dev-work") {
+    return `${mon.name} (${prof.sizeInch}" ${resText}, ${panelText}${prof.ergonomicPivot ? ", chân đế xoay dọc công thái học" : ""}) giúp hiển thị nhiều dòng code, tài liệu rõ nét và đỡ mỏi mắt.`;
+  }
+  return `${mon.name} kết hợp ${resText} và ${panelText}, tương xứng với sức mạnh ${vgaName} cho nhu cầu làm việc lẫn giải trí hằng ngày.`;
+}
+
+function isMonitorCompliantForBuild(
+  prof: MonitorProfile,
+  vgaCan4K: boolean,
+  vgaScore: number,
+  pcBuildPrice: number,
+  workload: MonitorWorkloadFocus
+): boolean {
+  const isGamingFocus =
+    workload === "fps" ||
+    workload === "mixed-fps-ai" ||
+    workload === "balanced";
+
+  // Không gợi ý màn 4K gaming cho VGA yếu dưới RTX 4070 / RX 9070
+  if (!vgaCan4K && prof.resolution === "4K") {
+    if (prof.refreshHz >= 120 || isGamingFocus) return false;
+  }
+
+  // Không gợi ý màn 1080p <= 120Hz (60/75/100/120Hz) cho dàn gaming từ 30 triệu trở lên
+  if (
+    pcBuildPrice >= 30_000_000 &&
+    isGamingFocus &&
+    prof.resolution === "1080p" &&
+    prof.refreshHz <= 120
+  ) {
+    return false;
+  }
+
+  // Không gợi ý màn 1080p nói chung nếu VGA đã từ phân khúc 2K (>= 67) và PC >= 30 triệu cho gaming/mixed
+  if (
+    pcBuildPrice >= 30_000_000 &&
+    (workload === "fps" || workload === "mixed-fps-ai") &&
+    vgaScore >= 66 &&
+    prof.resolution === "1080p"
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
+export function scoreMonitorForBuild(
+  mon: TrackedComponent,
+  prof: MonitorProfile,
+  req: {
+    vgaComp?: TrackedComponent;
+    pcBuildPrice: number;
+    workload: MonitorWorkloadFocus;
+    targetMonitorBudgetVnd?: number;
+    preferredResolution?: MonitorResolution | null;
+    minRefreshHz?: number | null;
+  }
+): number {
+  const price = mon.cheapest_price ?? 0;
+  const gpuP = req.vgaComp ? inferGpuProfile(req.vgaComp) : null;
+  const vgaScore = gpuP?.gamingScore ?? (req.pcBuildPrice >= 45_000_000 ? 84 : req.pcBuildPrice >= 30_000_000 ? 74 : 56);
+  const vgaCan4K = req.vgaComp
+    ? canVgaDrive4KGaming(req.vgaComp)
+    : req.pcBuildPrice >= 42_000_000;
+
+  let score = 0;
+
+  if (req.workload === "fps") {
+    if (vgaScore < 65) {
+      score += prof.resolution === "1080p" ? 42 : prof.resolution === "1440p" ? 24 : -50;
+      score += Math.min(35, (prof.refreshHz / 240) * 35);
+    } else if (vgaScore < 86) {
+      score += prof.resolution === "1440p" ? 50 : prof.resolution === "4K" && vgaCan4K ? 32 : 8;
+      score += prof.refreshHz >= 180 ? 32 : prof.refreshHz >= 144 ? 22 : -30;
+    } else {
+      score += prof.resolution === "1440p" ? 48 : prof.resolution === "4K" ? 46 : -20;
+      score += prof.refreshHz >= 240 ? 38 : prof.refreshHz >= 160 ? 28 : -35;
+      if (prof.panel === "OLED") score += 14;
+    }
+    if (prof.segment === "creator-work") score -= 28;
+  } else if (req.workload === "mixed-fps-ai") {
+    if (vgaScore < 65) {
+      score += prof.resolution === "1440p" ? 34 : prof.resolution === "1080p" ? 28 : -30;
+    } else {
+      score += prof.resolution === "1440p" ? 50 : prof.resolution === "4K" && vgaCan4K ? 40 : 0;
+    }
+    score += prof.refreshHz >= 180 ? 30 : prof.refreshHz >= 120 ? 18 : -25;
+    score += (prof.colorAccuracy - 75) * 0.6;
+    if (prof.ergonomicPivot) score += 6;
+    if (prof.panel === "OLED") score += 10;
+  } else if (req.workload === "ai-creator") {
+    score += prof.resolution === "4K" ? 44 : prof.resolution === "1440p" ? 38 : 6;
+    score += (prof.colorAccuracy - 70) * 1.4;
+    if (prof.segment === "creator-work" || prof.panel === "OLED") score += 16;
+    if (prof.usbCPowerDelivery) score += 8;
+    if (prof.ergonomicPivot) score += 8;
+    if (prof.refreshHz >= 120) score += 10;
+  } else if (req.workload === "dev-work") {
+    score += prof.resolution === "1440p" ? 44 : prof.resolution === "4K" ? 36 : 16;
+    score += prof.ergonomicPivot ? 22 : 0;
+    score += (prof.colorAccuracy - 70) * 0.9;
+    score += prof.refreshHz >= 120 ? 14 : 6;
+    if (prof.segment === "creator-work") score += 16;
+    if (prof.usbCPowerDelivery) score += 6;
+  } else {
+    // balanced
+    if (vgaScore < 64) {
+      score += prof.resolution === "1080p" ? 34 : prof.resolution === "1440p" ? 30 : -20;
+    } else {
+      score += prof.resolution === "1440p" ? 44 : prof.resolution === "4K" && vgaCan4K ? 34 : 10;
+    }
+    score += prof.refreshHz >= 165 ? 24 : prof.refreshHz >= 120 ? 16 : 6;
+    score += (prof.colorAccuracy - 75) * 0.5;
+  }
+
+  if (req.preferredResolution && prof.resolution === req.preferredResolution) {
+    score += 36;
+  } else if (req.preferredResolution && prof.resolution !== req.preferredResolution) {
+    score -= 24;
+  }
+
+  if (req.minRefreshHz && prof.refreshHz >= req.minRefreshHz) {
+    score += 22;
+  } else if (req.minRefreshHz && prof.refreshHz < req.minRefreshHz) {
+    score -= 28;
+  }
+
+  // Phù hợp tầm giá so với ngân sách màn hình mục tiêu (hoặc ~15-22% thùng PC)
+  const targetMon =
+    req.targetMonitorBudgetVnd ??
+    Math.min(14_000_000, Math.max(2_700_000, Math.round(req.pcBuildPrice * 0.18)));
+  const relDiff = Math.abs(price - targetMon) / Math.max(1, targetMon);
+  score += Math.max(-24, 18 - relDiff * 30);
+
+  return score;
+}
+
+export function recommendMonitorsForBuild(
+  req: RecommendMonitorRequest,
+  components: TrackedComponent[]
+): MonitorRecommendation[] {
+  const limit = Math.max(1, req.limit ?? 2);
+  const pricedMonitors = components
+    .filter((c) => c.category === "Monitor" && c.cheapest_price && c.cheapest_price > 0)
+    .map((monitor) => ({
+      monitor,
+      profile: inferMonitorProfile(monitor),
+      price: monitor.cheapest_price ?? 0,
+    }));
+
+  if (pricedMonitors.length === 0) return [];
+
+  const gpuP = req.vgaComp ? inferGpuProfile(req.vgaComp) : null;
+  const vgaScore =
+    gpuP?.gamingScore ??
+    (req.pcBuildPrice >= 45_000_000 ? 84 : req.pcBuildPrice >= 30_000_000 ? 74 : 56);
+  const vgaCan4K = req.vgaComp
+    ? canVgaDrive4KGaming(req.vgaComp)
+    : req.pcBuildPrice >= 42_000_000;
+
+  // 1. Lọc chống lệch chuẩn VGA <-> Màn hình
+  let pool = pricedMonitors.filter((item) =>
+    isMonitorCompliantForBuild(
+      item.profile,
+      vgaCan4K,
+      vgaScore,
+      req.pcBuildPrice,
+      req.workload
+    )
+  );
+  if (pool.length === 0) {
+    pool = pricedMonitors.filter(
+      (item) => vgaCan4K || item.profile.resolution !== "4K"
+    );
+  }
+  if (pool.length === 0) pool = pricedMonitors;
+
+  // 2. Lọc theo ngân sách tối đa nếu có
+  if (req.maxMonitorBudgetVnd && req.maxMonitorBudgetVnd > 0) {
+    const withinBudget = pool.filter(
+      (item) => item.price <= req.maxMonitorBudgetVnd!
+    );
+    if (withinBudget.length > 0) pool = withinBudget;
+  }
+
+  // 3. Với gaming FPS / mixed >= 30tr, ưu tiên >= 144Hz và 2K/4K
+  const isFpsOrMixed =
+    req.workload === "fps" || req.workload === "mixed-fps-ai";
+  if (isFpsOrMixed) {
+    const highHz = pool.filter((item) => item.profile.refreshHz >= 144);
+    if (highHz.length > 0) pool = highHz;
+  }
+
+  // 4. Nếu user yêu cầu rõ độ phân giải / tần số quét
+  if (req.preferredResolution) {
+    const resMatched = pool.filter(
+      (item) => item.profile.resolution === req.preferredResolution
+    );
+    if (resMatched.length > 0) pool = resMatched;
+  }
+  if (req.minRefreshHz && req.minRefreshHz > 0) {
+    const hzMatched = pool.filter(
+      (item) => item.profile.refreshHz >= req.minRefreshHz!
+    );
+    if (hzMatched.length > 0) pool = hzMatched;
+  }
+
+  const ranked = pool
+    .map((item) => ({
+      ...item,
+      score: scoreMonitorForBuild(item.monitor, item.profile, {
+        vgaComp: req.vgaComp,
+        pcBuildPrice: req.pcBuildPrice,
+        workload: req.workload,
+        targetMonitorBudgetVnd: req.targetMonitorBudgetVnd,
+        preferredResolution: req.preferredResolution,
+        minRefreshHz: req.minRefreshHz,
+      }),
+    }))
+    .sort((a, b) => b.score - a.score || a.price - b.price);
+
+  const vgaName = req.vgaComp?.name ?? "GPU trong cấu hình";
+  const picked: MonitorRecommendation[] = [];
+
+  if (ranked[0]) {
+    picked.push({
+      monitor: ranked[0].monitor,
+      profile: ranked[0].profile,
+      roleLabel: "Phù hợp nhất",
+      reason: buildMonitorReason(
+        ranked[0].monitor,
+        ranked[0].profile,
+        req.workload,
+        vgaName
+      ),
+      score: ranked[0].score,
+    });
+  }
+
+  while (picked.length < limit && ranked.length > picked.length) {
+    const primary = picked[0];
+    const usedIds = new Set(picked.map((p) => p.monitor.id));
+    const candidates = ranked.filter((r) => !usedIds.has(r.monitor.id));
+    // Tìm phương án thứ 2 mang tính bổ sung (khác độ phân giải / OLED / creator / Hz cao hơn / tiết kiệm hơn)
+    const diverse = candidates.sort((a, b) => {
+      const aDiff =
+        (a.profile.resolution !== primary.profile.resolution ? 12 : 0) +
+        (a.profile.panel !== primary.profile.panel ? 10 : 0) +
+        (a.profile.segment !== primary.profile.segment ? 8 : 0) +
+        (Math.abs(a.profile.refreshHz - primary.profile.refreshHz) >= 60 ? 6 : 0);
+      const bDiff =
+        (b.profile.resolution !== primary.profile.resolution ? 12 : 0) +
+        (b.profile.panel !== primary.profile.panel ? 10 : 0) +
+        (b.profile.segment !== primary.profile.segment ? 8 : 0) +
+        (Math.abs(b.profile.refreshHz - primary.profile.refreshHz) >= 60 ? 6 : 0);
+      return b.score + bDiff - (a.score + aDiff);
+    })[0];
+
+    if (!diverse) break;
+
+    let roleLabel = "Lựa chọn thay thế";
+    if (diverse.profile.panel === "OLED") {
+      roleLabel = "Nâng cấp QD-OLED";
+    } else if (diverse.profile.resolution === "4K" && primary.profile.resolution !== "4K") {
+      roleLabel = "Lên 4K sắc nét";
+    } else if (diverse.profile.segment === "creator-work" && primary.profile.segment !== "creator-work") {
+      roleLabel = "Ưu tiên chuẩn màu / Code";
+    } else if (diverse.profile.refreshHz > primary.profile.refreshHz) {
+      roleLabel = `Tần số quét ${diverse.profile.refreshHz}Hz`;
+    } else if ((diverse.monitor.cheapest_price ?? 0) < (primary.monitor.cheapest_price ?? 0)) {
+      roleLabel = "Tiết kiệm chi phí";
+    }
+
+    picked.push({
+      monitor: diverse.monitor,
+      profile: diverse.profile,
+      roleLabel,
+      reason: buildMonitorReason(
+        diverse.monitor,
+        diverse.profile,
+        req.workload,
+        vgaName
+      ),
+      score: diverse.score,
+    });
+  }
+
+  return picked;
 }

@@ -2191,5 +2191,258 @@
     "must_exclude": [],
     "min_price_vnd": 5100000,
     "max_price_vnd": 13700000
+  },
+  {
+    "id": "mon-aoc-24g42e",
+    "name": "Màn hình AOC 24G4 / 24G42E (24\" FHD Fast IPS 180Hz)",
+    "category": "Monitor",
+    "spec_note": "24\" · FHD 1080p · Fast IPS 180Hz · 0.5ms · 99% sRGB",
+    "query": "aoc 24g4",
+    "must_include": [
+      "aoc"
+    ],
+    "must_exclude": [],
+    "specs": {
+      "must_include_any": [
+        "24g4",
+        "24g42e"
+      ],
+      "resolution": "1080p"
+    },
+    "min_price_vnd": 2000000,
+    "max_price_vnd": 4500000
+  },
+  {
+    "id": "mon-asus-vg249q3a",
+    "name": "Màn hình ASUS TUF Gaming VG249Q3A (24\" FHD Fast IPS 180Hz)",
+    "category": "Monitor",
+    "spec_note": "23.8\" · FHD 1080p · Fast IPS 180Hz · 1ms · 99% sRGB",
+    "query": "vg249q3a",
+    "must_include": [
+      "vg249q3a"
+    ],
+    "must_exclude": [],
+    "specs": {
+      "resolution": "1080p"
+    },
+    "min_price_vnd": 2200000,
+    "max_price_vnd": 4500000
+  },
+  {
+    "id": "mon-msi-mag-255f",
+    "name": "Màn hình MSI MAG 255F X24 (25\" FHD Rapid IPS 240Hz)",
+    "category": "Monitor",
+    "spec_note": "24.5\" · FHD 1080p · Rapid IPS 240Hz · 0.5ms · eSports",
+    "query": "mag 255f",
+    "must_include": [
+      "255f"
+    ],
+    "must_exclude": [],
+    "specs": {
+      "resolution": "1080p"
+    },
+    "min_price_vnd": 2200000,
+    "max_price_vnd": 4500000
+  },
+  {
+    "id": "mon-gigabyte-gs27qa",
+    "name": "Màn hình Gigabyte GS27QA (27\" 2K QHD IPS 180Hz)",
+    "category": "Monitor",
+    "spec_note": "27\" · 2K QHD · IPS 180Hz · 1ms · 100% sRGB",
+    "query": "gs27qa",
+    "must_include": [
+      "gs27qa"
+    ],
+    "must_exclude": [],
+    "specs": {
+      "resolution": "2k"
+    },
+    "min_price_vnd": 3200000,
+    "max_price_vnd": 6500000
+  },
+  {
+    "id": "mon-msi-mag-275qf",
+    "name": "Màn hình MSI MAG 275QF E21 (27\" 2K QHD Rapid IPS 210Hz)",
+    "category": "Monitor",
+    "spec_note": "27\" · 2K QHD · Rapid IPS 210Hz · 0.5ms · 95% DCI-P3",
+    "query": "275qf",
+    "must_include": [
+      "275qf"
+    ],
+    "must_exclude": [],
+    "specs": {
+      "resolution": "2k"
+    },
+    "min_price_vnd": 3800000,
+    "max_price_vnd": 7500000
+  },
+  {
+    "id": "mon-asus-xg27acs",
+    "name": "Màn hình ASUS ROG Strix XG27ACS (27\" 2K QHD Fast IPS 180Hz+)",
+    "category": "Monitor",
+    "spec_note": "27\" · 2K QHD · Fast IPS 180Hz · 1ms · 97% DCI-P3 · USB-C · Xoay dọc",
+    "query": "xg27acs",
+    "must_include": [
+      "asus"
+    ],
+    "must_exclude": [],
+    "specs": {
+      "must_include_any": [
+        "xg27acs",
+        "xg27acsr"
+      ],
+      "resolution": "2k"
+    },
+    "min_price_vnd": 5000000,
+    "max_price_vnd": 9500000
+  },
+  {
+    "id": "mon-lg-27gs75q",
+    "name": "Màn hình LG UltraGear 27GS75Q-B (27\" 2K QHD IPS 180Hz)",
+    "category": "Monitor",
+    "spec_note": "27\" · 2K QHD · IPS 180Hz (200Hz OC) · 1ms · 99% sRGB · Xoay dọc",
+    "query": "27gs75q",
+    "must_include": [
+      "27gs75q"
+    ],
+    "must_exclude": [],
+    "specs": {
+      "resolution": "2k"
+    },
+    "min_price_vnd": 5200000,
+    "max_price_vnd": 9500000
+  },
+  {
+    "id": "mon-asus-vg27aqm5a",
+    "name": "Màn hình ASUS TUF Gaming VG27AQM5A (27\" 2K QHD Fast IPS 300Hz)",
+    "category": "Monitor",
+    "spec_note": "27\" · 2K QHD · Fast IPS 300Hz · 0.3ms · 95% DCI-P3 · Esport Pro",
+    "query": "vg27aqm5a",
+    "must_include": [
+      "vg27aqm5a"
+    ],
+    "must_exclude": [],
+    "specs": {
+      "resolution": "2k"
+    },
+    "min_price_vnd": 5000000,
+    "max_price_vnd": 10000000
+  },
+  {
+    "id": "mon-gigabyte-m27up",
+    "name": "Màn hình Gigabyte M27UP (27\" 4K UHD IPS 160Hz · USB-C)",
+    "category": "Monitor",
+    "spec_note": "27\" · 4K UHD · IPS 160Hz · 1ms · 95% DCI-P3 · KVM USB-C",
+    "query": "m27up",
+    "must_include": [
+      "m27up"
+    ],
+    "must_exclude": [],
+    "specs": {
+      "resolution": "4k"
+    },
+    "min_price_vnd": 8000000,
+    "max_price_vnd": 15000000
+  },
+  {
+    "id": "mon-aoc-q27g4zd",
+    "name": "Màn hình AOC Q27G4ZD (27\" 2K QHD QD-OLED 280Hz)",
+    "category": "Monitor",
+    "spec_note": "27\" · 2K QHD · QD-OLED 280Hz · 0.03ms · 99% DCI-P3 · HDR400",
+    "query": "q27g4zd",
+    "must_include": [
+      "q27g4zd"
+    ],
+    "must_exclude": [],
+    "specs": {
+      "resolution": "2k"
+    },
+    "min_price_vnd": 10000000,
+    "max_price_vnd": 18000000
+  },
+  {
+    "id": "mon-asus-xg27ucs",
+    "name": "Màn hình ASUS ROG Strix XG27UCS (27\" 4K UHD Fast IPS 160Hz · USB-C)",
+    "category": "Monitor",
+    "spec_note": "27\" · 4K UHD · Fast IPS 160Hz · 1ms · 95% DCI-P3 · USB-C · Xoay dọc",
+    "query": "xg27ucs",
+    "must_include": [
+      "xg27ucs"
+    ],
+    "must_exclude": [],
+    "specs": {
+      "resolution": "4k"
+    },
+    "min_price_vnd": 10000000,
+    "max_price_vnd": 18000000
+  },
+  {
+    "id": "mon-dell-u2424h",
+    "name": "Màn hình Dell UltraSharp U2424H (24\" FHD IPS 120Hz · Xoay dọc)",
+    "category": "Monitor",
+    "spec_note": "24\" · FHD 1080p · IPS 120Hz · 100% sRGB · Xoay dọc · Hub USB",
+    "query": "u2424h",
+    "must_include": [
+      "u2424h"
+    ],
+    "must_exclude": [],
+    "specs": {
+      "resolution": "1080p"
+    },
+    "min_price_vnd": 4200000,
+    "max_price_vnd": 7500000
+  },
+  {
+    "id": "mon-asus-pa278qv",
+    "name": "Màn hình ASUS ProArt PA278QV (27\" 2K WQHD IPS · 100% sRGB · Xoay dọc)",
+    "category": "Monitor",
+    "spec_note": "27\" · 2K QHD · IPS 75Hz · 100% sRGB Calman Verified · Xoay dọc",
+    "query": "pa278qv",
+    "must_include": [
+      "pa278qv"
+    ],
+    "must_exclude": [],
+    "specs": {
+      "resolution": "2k"
+    },
+    "min_price_vnd": 6200000,
+    "max_price_vnd": 11000000
+  },
+  {
+    "id": "mon-lg-27up850",
+    "name": "Màn hình LG 27UP850K / 27UP850N (27\" 4K UHD IPS · USB-C 90W)",
+    "category": "Monitor",
+    "spec_note": "27\" · 4K UHD · IPS 60Hz · 95% DCI-P3 · USB-C 90W · Xoay dọc",
+    "query": "27up850",
+    "must_include": [
+      "lg"
+    ],
+    "must_exclude": [],
+    "specs": {
+      "must_include_any": [
+        "27up850n",
+        "27up850k",
+        "27up850"
+      ],
+      "resolution": "4k"
+    },
+    "min_price_vnd": 7000000,
+    "max_price_vnd": 12500000
+  },
+  {
+    "id": "mon-dell-u2724d",
+    "name": "Màn hình Dell UltraSharp U2724D (27\" 2K QHD IPS Black 120Hz · Xoay dọc)",
+    "category": "Monitor",
+    "spec_note": "27\" · 2K QHD · IPS Black 120Hz · 98% DCI-P3 100% sRGB · Xoay dọc",
+    "query": "u2724d",
+    "must_include": [
+      "u2724d"
+    ],
+    "must_exclude": [],
+    "specs": {
+      "resolution": "2k"
+    },
+    "min_price_vnd": 7800000,
+    "max_price_vnd": 14500000
   }
 ]

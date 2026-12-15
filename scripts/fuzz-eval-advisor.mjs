@@ -1118,6 +1118,470 @@ function buildScenarios(rng, catalogInfo) {
   ];
 
   scenarios.push(...qaScenarios);
+
+  const monitorScenarios = [
+    // --- Case B: Combined PC + Monitor Budgets (10 scenarios) ---
+    {
+      id: "MON-001",
+      kind: "monitor-single",
+      turns: [
+        {
+          prompt: "Cả bộ PC và màn hình 22 triệu chơi game eSports FPS",
+          expectedBudgetVnd: 22_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: true,
+          isGaming: true,
+        },
+      ],
+    },
+    {
+      id: "MON-002",
+      kind: "monitor-single",
+      turns: [
+        {
+          prompt: "Trọn bộ PC và màn hình 25 triệu học tập lập trình code",
+          expectedBudgetVnd: 25_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: true,
+        },
+      ],
+    },
+    {
+      id: "MON-003",
+      kind: "monitor-single",
+      turns: [
+        {
+          prompt: "Build PC kèm màn hình 30 triệu chơi game FPS",
+          expectedBudgetVnd: 30_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: true,
+          isGaming: true,
+        },
+      ],
+    },
+    {
+      id: "MON-004",
+      kind: "monitor-single",
+      turns: [
+        {
+          prompt: "Cả bộ PC và màn hình 35 triệu chơi game 2K FPS",
+          expectedBudgetVnd: 35_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: true,
+          isGaming: true,
+          validateMonitor: (body) => {
+            const m = body.recommended_monitors[0];
+            if (m.resolution !== "1440p" || m.refresh_hz < 144) {
+              return `expected 2K 144Hz+, got ${m.resolution} ${m.refresh_hz}Hz (${m.name})`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "MON-005",
+      kind: "monitor-single",
+      turns: [
+        {
+          prompt: "Build PC tối đa 40 triệu full bộ màn hình render Blender đồ họa",
+          expectedBudgetVnd: 40_000_000,
+          isRelative: false,
+          strict: true,
+          includesMonitor: true,
+          needsHighVram: true,
+        },
+      ],
+    },
+    {
+      id: "MON-006",
+      kind: "monitor-single",
+      turns: [
+        {
+          prompt: "PC kèm màn hình 45 triệu chạy Local AI LLM và code",
+          expectedBudgetVnd: 45_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: true,
+          needsHighVram: true,
+        },
+      ],
+    },
+    {
+      id: "MON-007",
+      kind: "monitor-single",
+      turns: [
+        {
+          prompt: "Cả bộ PC và màn hình 50 triệu 70% fps 30% AI đồ họa",
+          expectedBudgetVnd: 50_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: true,
+          needsHighVram: true,
+          isGaming: true,
+          validateMonitor: (body) => {
+            const m = body.recommended_monitors[0];
+            if (m.resolution === "1080p" || m.refresh_hz < 120) {
+              return `50M mixed FPS+AI monitor should be 2K/4K >=120Hz, got ${m.resolution} ${m.refresh_hz}Hz`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "MON-008",
+      kind: "monitor-single",
+      turns: [
+        {
+          prompt: "Trọn bộ PC và màn hình 60 triệu chiến game 2K 240Hz mượt",
+          expectedBudgetVnd: 60_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: true,
+          isGaming: true,
+          validateMonitor: (body) => {
+            const m = body.recommended_monitors[0];
+            if (m.resolution === "1080p" || m.refresh_hz < 160) {
+              return `60M gaming 2K monitor should be >=160Hz non-1080p, got ${m.resolution} ${m.refresh_hz}Hz`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "MON-009",
+      kind: "monitor-single",
+      turns: [
+        {
+          prompt: "Cả bộ PC và màn hình 75 triệu chiến game 4K ultra",
+          expectedBudgetVnd: 75_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: true,
+          isGaming: true,
+        },
+      ],
+    },
+    {
+      id: "MON-010",
+      kind: "monitor-single",
+      turns: [
+        {
+          prompt: "Cả bộ PC và màn hình 14 triệu chơi game",
+          expectedBudgetVnd: 14_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: true,
+          isGaming: true,
+        },
+      ],
+    },
+
+    // --- Case B Multi-turn Adjustments (3 scenarios) ---
+    {
+      id: "MON-011",
+      kind: "monitor-multi",
+      turns: [
+        {
+          prompt: "Cả bộ PC và màn hình 35 triệu chơi game 2K FPS",
+          expectedBudgetVnd: 35_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: true,
+          isGaming: true,
+        },
+        {
+          prompt: "thêm 5 triệu đi",
+          expectedBudgetVnd: 40_000_000,
+          isRelative: true,
+          strict: false,
+          isIncrease: true,
+          includesMonitor: true,
+          isGaming: true,
+        },
+      ],
+    },
+    {
+      id: "MON-012",
+      kind: "monitor-multi",
+      turns: [
+        {
+          prompt: "Build PC kèm màn hình 45 triệu chạy AI và game",
+          expectedBudgetVnd: 45_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: true,
+          needsHighVram: true,
+          isGaming: true,
+        },
+        {
+          prompt: "bớt 5 triệu",
+          expectedBudgetVnd: 40_000_000,
+          isRelative: true,
+          strict: false,
+          includesMonitor: true,
+          needsHighVram: true,
+          isGaming: true,
+        },
+      ],
+    },
+    {
+      id: "MON-013",
+      kind: "monitor-multi",
+      turns: [
+        {
+          prompt: "Cả bộ PC và màn hình 32 triệu gaming FPS",
+          expectedBudgetVnd: 32_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: true,
+          isGaming: true,
+        },
+        {
+          prompt: "đổi sang CPU Intel",
+          expectedBudgetVnd: 32_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: true,
+          expectedVendor: "Intel",
+          isGaming: true,
+        },
+      ],
+    },
+
+    // --- Case A: PC-only Budget with Matched Monitor Suggestions (4 scenarios) ---
+    {
+      id: "MON-014",
+      kind: "monitor-single",
+      turns: [
+        {
+          prompt: "Build PC 20 triệu chơi game FPS",
+          expectedBudgetVnd: 20_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: false,
+          isGaming: true,
+          validateMonitor: (body) => {
+            const m = body.recommended_monitors[0];
+            if (m.resolution === "4K") {
+              return `20M FPS build must not recommend 4K monitor, got ${m.name}`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "MON-015",
+      kind: "monitor-single",
+      turns: [
+        {
+          prompt: "Build PC 35 triệu chơi game 2K FPS",
+          expectedBudgetVnd: 35_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: false,
+          isGaming: true,
+          validateMonitor: (body) => {
+            const m = body.recommended_monitors[0];
+            if (m.resolution === "1080p" || m.refresh_hz < 144) {
+              return `35M 2K FPS build should recommend >=144Hz non-1080p monitor, got ${m.resolution} ${m.refresh_hz}Hz`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "MON-016",
+      kind: "monitor-single",
+      turns: [
+        {
+          prompt: "50 triệu 70% fps 30% Ai đồ họa và code",
+          expectedBudgetVnd: 50_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: false,
+          needsHighVram: true,
+          isGaming: true,
+          validateMonitor: (body) => {
+            const m = body.recommended_monitors[0];
+            if (m.resolution === "1080p") {
+              return `50M build must not recommend 1080p monitor, got ${m.name}`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "MON-017",
+      kind: "monitor-single",
+      turns: [
+        {
+          prompt: "Build PC 35 triệu cho lập trình Dev Docker và thiết kế đồ họa",
+          expectedBudgetVnd: 35_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: false,
+          needsHighVram: true,
+          validateMonitor: (body) => {
+            const m = body.recommended_monitors[0];
+            if (m.panel !== "IPS" && m.panel !== "OLED") {
+              return `Dev/creator monitor should be IPS or OLED, got ${m.panel}`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+
+    // --- Monitor Q&A and Mixed Conversation Chains (5 scenarios) ---
+    {
+      id: "MON-018",
+      kind: "monitor-qa",
+      turns: [
+        {
+          mode: "question_only",
+          prompt: "Tư vấn màn hình 2K chơi FPS tầm 6 triệu",
+          validateQa: (body) => {
+            const mons = body.recommended_monitors ?? [];
+            if (mons.length === 0) return "missing recommended_monitors";
+            const m = mons[0];
+            if (m.resolution !== "1440p" || m.refresh_hz < 144) {
+              return `expected 2K 144Hz+, got ${m.resolution} ${m.refresh_hz}Hz (${m.name})`;
+            }
+            if (m.price > 7_000_000) {
+              return `monitor price ${formatVnd(m.price)} exceeds ~6M tolerance`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "MON-019",
+      kind: "monitor-qa",
+      turns: [
+        {
+          prompt: "50 triệu 70% fps 30% Ai đồ họa và code",
+          expectedBudgetVnd: 50_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: false,
+          needsHighVram: true,
+          isGaming: true,
+        },
+        {
+          mode: "question_only",
+          prompt: "Dàn này nên mua màn hình gì?",
+          validateQa: (body, prevResult, ctx) => {
+            const mons = body.recommended_monitors ?? [];
+            if (mons.length === 0) return "missing recommended_monitors";
+            const vgaComp = ctx.byId.get(prevResult.selection.VGA);
+            const m = mons[0];
+            if (!ctx.canVgaDrive4KGaming(vgaComp) && m.resolution === "4K") {
+              return `recommended 4K monitor ${m.name} for non-4K VGA ${vgaComp?.name}`;
+            }
+            if (m.resolution === "1080p") {
+              return `50M build Q&A recommended 1080p monitor ${m.name}`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "MON-020",
+      kind: "monitor-qa",
+      turns: [
+        {
+          mode: "question_only",
+          prompt: "Màn hình đồ họa chuẩn màu tầm 8-10 triệu cho làm việc và code",
+          validateQa: (body) => {
+            const mons = body.recommended_monitors ?? [];
+            if (mons.length === 0) return "missing recommended_monitors";
+            const m = mons[0];
+            if (m.price > 11_500_000) {
+              return `price ${formatVnd(m.price)} above 10M range`;
+            }
+            if (m.panel !== "IPS" && m.panel !== "OLED") {
+              return `expected IPS/OLED panel for color work, got ${m.panel}`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "MON-021",
+      kind: "monitor-qa",
+      turns: [
+        {
+          mode: "question_only",
+          prompt: "Dell UltraSharp U2724D giá bao nhiêu?",
+          validateQa: (body, _prev, ctx) => {
+            const u2724d = ctx.byId.get("mon-dell-u2724d");
+            if (!u2724d || !u2724d.cheapest_price) return null;
+            const expectedPlain = new Intl.NumberFormat("vi-VN").format(
+              u2724d.cheapest_price
+            );
+            if (!body.summary.includes(expectedPlain)) {
+              return `missing exact price ${expectedPlain} in summary`;
+            }
+            const mons = body.recommended_monitors ?? [];
+            if (mons.length === 0 || mons[0].id !== "mon-dell-u2724d") {
+              return `expected mon-dell-u2724d in recommended_monitors`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "MON-022",
+      kind: "monitor-qa",
+      turns: [
+        {
+          prompt: "Build PC 35 triệu chơi game FPS",
+          expectedBudgetVnd: 35_000_000,
+          isRelative: false,
+          strict: false,
+          includesMonitor: false,
+          isGaming: true,
+        },
+        {
+          mode: "question_only",
+          prompt: "dàn này mua màn hình gì hợp?",
+          validateQa: (body) => {
+            const mons = body.recommended_monitors ?? [];
+            if (mons.length === 0) return "missing recommended_monitors";
+            if (mons[0].resolution === "1080p" && mons[0].refresh_hz <= 120) {
+              return `35M gaming Q&A recommended 1080p <=120Hz monitor`;
+            }
+            return null;
+          },
+        },
+        {
+          prompt: "thêm 5 triệu đi",
+          expectedBudgetVnd: 40_000_000,
+          isRelative: true,
+          strict: false,
+          isIncrease: true,
+          includesMonitor: false,
+          isGaming: true,
+        },
+      ],
+    },
+  ];
+
+  scenarios.push(...monitorScenarios);
   return scenarios;
 }
 
@@ -1126,10 +1590,13 @@ async function runScenario(scenario, baseUrl, context) {
     components,
     byId,
     globalMinBuildPrice,
+    globalMinCombinedPrice,
     analyzeBuild,
     inferCpuProfile,
     inferGpuProfile,
     inferCoolerProfile,
+    inferMonitorProfile,
+    canVgaDrive4KGaming,
     computeCpuPowerScore,
   } = context;
 
@@ -1199,6 +1666,19 @@ async function runScenario(scenario, baseUrl, context) {
           turns: turnLogs,
         };
       }
+      if (Array.isArray(body.recommended_monitors)) {
+        for (const monCard of body.recommended_monitors) {
+          const monComp = byId.get(monCard.id);
+          if (!monComp || monComp.category !== "Monitor" || monComp.cheapest_price !== monCard.price) {
+            return {
+              id: scenario.id,
+              passed: false,
+              reason: `Turn ${ti + 1} Q&A invalid monitor card ${monCard.id} price=${monCard.price}`,
+              turns: turnLogs,
+            };
+          }
+        }
+      }
       if (turn.validateQa) {
         const qaErr = turn.validateQa(body, prevResult, context);
         if (qaErr) {
@@ -1229,12 +1709,16 @@ async function runScenario(scenario, baseUrl, context) {
       ? turn.expectedBudgetVnd
       : Math.round(turn.expectedBudgetVnd * maxRatio);
 
-    if (maxAllowed < globalMinBuildPrice) {
+    const minFeasibleFloor = turn.includesMonitor
+      ? globalMinCombinedPrice
+      : globalMinBuildPrice;
+
+    if (maxAllowed < minFeasibleFloor) {
       if (status !== 422 || body.ok !== false) {
         return {
           id: scenario.id,
           passed: false,
-          reason: `Turn ${ti + 1} ("${turn.prompt}") infeasible budget max=${formatVnd(maxAllowed)} < globalMin=${formatVnd(globalMinBuildPrice)} expected HTTP 422, got HTTP ${status}`,
+          reason: `Turn ${ti + 1} ("${turn.prompt}") infeasible budget max=${formatVnd(maxAllowed)} < floor=${formatVnd(minFeasibleFloor)} expected HTTP 422, got HTTP ${status}`,
           turns: turnLogs,
         };
       }
@@ -1306,6 +1790,45 @@ async function runScenario(scenario, baseUrl, context) {
       };
     }
 
+    // Monitor contract check for every build response
+    const expectMonIncluded = Boolean(turn.includesMonitor);
+    if (body.includes_monitor !== expectMonIncluded) {
+      return {
+        id: scenario.id,
+        passed: false,
+        reason: `Turn ${ti + 1} ("${turn.prompt}") expected includes_monitor=${expectMonIncluded}, got ${body.includes_monitor}`,
+        turns: turnLogs,
+      };
+    }
+    if (!Array.isArray(body.recommended_monitors) || body.recommended_monitors.length < 1) {
+      return {
+        id: scenario.id,
+        passed: false,
+        reason: `Turn ${ti + 1} missing recommended_monitors`,
+        turns: turnLogs,
+      };
+    }
+    for (const monCard of body.recommended_monitors) {
+      const monComp = byId.get(monCard.id);
+      if (!monComp || monComp.category !== "Monitor" || monComp.cheapest_price !== monCard.price) {
+        return {
+          id: scenario.id,
+          passed: false,
+          reason: `Turn ${ti + 1} invalid recommended_monitor ${monCard.id} price=${monCard.price}`,
+          turns: turnLogs,
+        };
+      }
+    }
+    const primaryMonitor = body.recommended_monitors[0];
+    if (body.combined_total_price !== body.total_price + primaryMonitor.price) {
+      return {
+        id: scenario.id,
+        passed: false,
+        reason: `Turn ${ti + 1} combined_total_price mismatch: ${body.combined_total_price} != ${body.total_price} + ${primaryMonitor.price}`,
+        turns: turnLogs,
+      };
+    }
+
     // Invariant 2: Exact budget band + authoritative summary
     if (
       typeof body.summary !== "string" ||
@@ -1319,11 +1842,14 @@ async function runScenario(scenario, baseUrl, context) {
       };
     }
 
-    if (body.total_price < minAllowed || body.total_price > maxAllowed) {
+    const checkedTotal = expectMonIncluded
+      ? body.combined_total_price
+      : body.total_price;
+    if (checkedTotal < minAllowed || checkedTotal > maxAllowed) {
       return {
         id: scenario.id,
         passed: false,
-        reason: `Turn ${ti + 1} ("${turn.prompt}") total ${formatVnd(body.total_price)} outside [${formatVnd(minAllowed)}, ${formatVnd(maxAllowed)}] (target=${formatVnd(turn.expectedBudgetVnd)}, rel=${turn.isRelative}, strict=${turn.strict})`,
+        reason: `Turn ${ti + 1} ("${turn.prompt}") ${expectMonIncluded ? "combined " : ""}total ${formatVnd(checkedTotal)} outside [${formatVnd(minAllowed)}, ${formatVnd(maxAllowed)}] (target=${formatVnd(turn.expectedBudgetVnd)}, rel=${turn.isRelative}, strict=${turn.strict})`,
         turns: turnLogs,
       };
     }
@@ -1334,6 +1860,51 @@ async function runScenario(scenario, baseUrl, context) {
     const cpuProf = inferCpuProfile(cpuComp);
     const gpuProf = inferGpuProfile(vgaComp);
     const coolerProf = inferCoolerProfile(coolerComp);
+    const monProf = inferMonitorProfile(byId.get(primaryMonitor.id));
+
+    // VGA <-> Monitor Anti-Mismatch Invariant
+    const isGamingTurn =
+      Boolean(turn.isGaming) ||
+      /(?:game|gaming|chơi|\bfps\b|valorant|cs2|esport|1440p|\b2k\b)/i.test(
+        turn.prompt
+      );
+    if (
+      !canVgaDrive4KGaming(vgaComp) &&
+      monProf.resolution === "4K" &&
+      (monProf.refreshHz >= 120 || isGamingTurn)
+    ) {
+      return {
+        id: scenario.id,
+        passed: false,
+        reason: `Turn ${ti + 1} recommended 4K gaming monitor ${primaryMonitor.name} for sub-4070/9070 VGA ${vgaComp.name}`,
+        turns: turnLogs,
+      };
+    }
+    if (
+      isGamingTurn &&
+      (body.total_price >= 30_000_000 ||
+        (expectMonIncluded && body.combined_total_price >= 30_000_000)) &&
+      monProf.resolution === "1080p" &&
+      monProf.refreshHz <= 120
+    ) {
+      return {
+        id: scenario.id,
+        passed: false,
+        reason: `Turn ${ti + 1} recommended 1080p <=120Hz monitor ${primaryMonitor.name} for 30M+ gaming build`,
+        turns: turnLogs,
+      };
+    }
+    if (turn.validateMonitor) {
+      const monErr = turn.validateMonitor(body, prevResult, context);
+      if (monErr) {
+        return {
+          id: scenario.id,
+          passed: false,
+          reason: `Turn ${ti + 1} ("${turn.prompt}") monitor assertion failed: ${monErr}`,
+          turns: turnLogs,
+        };
+      }
+    }
 
     if (turn.expectCoolerType && coolerProf.type !== turn.expectCoolerType) {
       return {
@@ -1427,9 +1998,10 @@ async function runScenario(scenario, baseUrl, context) {
     turnLogs.push({
       turn: ti + 1,
       prompt: turn.prompt,
-      total: body.total_price,
+      total: checkedTotal,
       cpu: cpuComp.id,
       vga: vgaComp.id,
+      monitor: primaryMonitor.id,
     });
 
     prevResult = body;
@@ -1495,6 +2067,9 @@ async function main() {
       components
     );
     const globalMinBuildPrice = probeMin.ok ? 0 : probeMin.globalMinPrice;
+    const cheapestMon = priced.find((c) => c.category === "Monitor");
+    const globalMinMonitorPrice = cheapestMon?.cheapest_price ?? 0;
+    const globalMinCombinedPrice = globalMinBuildPrice + globalMinMonitorPrice;
 
     let baseUrl = process.env.EVAL_BASE_URL;
     if (!baseUrl) {
@@ -1514,6 +2089,8 @@ async function main() {
       components,
       byId,
       globalMinBuildPrice,
+      globalMinMonitorPrice,
+      globalMinCombinedPrice,
       analyzeBuild: pcBuilder.analyzeBuild,
       inferCpuProfile: pcBuilder.inferCpuProfile,
       inferGpuProfile: pcBuilder.inferGpuProfile,
@@ -1521,6 +2098,8 @@ async function main() {
       inferCaseProfile: pcBuilder.inferCaseProfile,
       inferPsuProfile: pcBuilder.inferPsuProfile,
       inferMbProfile: pcBuilder.inferMbProfile,
+      inferMonitorProfile: pcBuilder.inferMonitorProfile,
+      canVgaDrive4KGaming: autoBuilder.canVgaDrive4KGaming,
       computeCpuPowerScore: autoBuilder.computeCpuPowerScore,
     };
 
@@ -1544,10 +2123,10 @@ async function main() {
     const totalTurns = results.reduce((sum, r) => sum + r.turns.length, 0);
 
     console.log(
-      `\n=== PC Advisor Fuzz Evaluation (seed=${seed}, globalMin=${formatVnd(globalMinBuildPrice)}) ===`
+      `\n=== PC Advisor Fuzz Evaluation (seed=${seed}, globalMinPC=${formatVnd(globalMinBuildPrice)}, globalMinCombined=${formatVnd(globalMinCombinedPrice)}) ===`
     );
     console.log(
-      `Scenarios: ${results.length} total (${scenarios.filter((s) => s.kind.startsWith("single")).length} single-turn, ${scenarios.filter((s) => s.kind.startsWith("multi")).length} multi-turn, ${scenarios.filter((s) => s.kind.startsWith("qa")).length} Q&A) | Turns verified: ${totalTurns}`
+      `Scenarios: ${results.length} total (${scenarios.filter((s) => s.kind.startsWith("single")).length} single-turn, ${scenarios.filter((s) => s.kind.startsWith("multi")).length} multi-turn, ${scenarios.filter((s) => s.kind.startsWith("qa")).length} Q&A, ${scenarios.filter((s) => s.kind.startsWith("monitor")).length} monitor) | Turns verified: ${totalTurns}`
     );
     console.log(
       `Result: ${passed.length}/${results.length} PASSED | ${failed.length} FAILED`

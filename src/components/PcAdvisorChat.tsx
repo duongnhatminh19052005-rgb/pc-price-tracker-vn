@@ -1,10 +1,19 @@
 "use client";
 
 import { useRef, useState, useEffect } from "react";
-import { Bot, Send, Sparkles, Loader2, Settings, ExternalLink } from "lucide-react";
+import {
+  Bot,
+  Send,
+  Sparkles,
+  Loader2,
+  Settings,
+  ExternalLink,
+  Monitor,
+} from "lucide-react";
 import type { BuildSelection } from "@/lib/pc-builder";
 import type {
   AdvisorMessage,
+  AdvisorRecommendedMonitor,
   AdvisorResponse,
 } from "@/lib/pc-advisor";
 import { formatVND } from "@/lib/format";
@@ -20,16 +29,27 @@ const KEY_STORAGE = "gemini_api_key";
 
 const QUICK_PROMPTS = [
   "Build PC gaming 25 triệu chơi 1440p",
-  "Build PC 40 triệu để render Blender",
+  "Cả bộ PC và màn hình 35 triệu chơi game 2K FPS",
   "Build PC 50 triệu chạy Local AI / LLM",
   "Build PC 20 triệu cho lập trình Dev, Docker",
 ];
 
 interface Props {
-  onApplyBuild: (selection: BuildSelection) => void;
+  onApplyBuild: (
+    selection: BuildSelection,
+    monitorOption?: { monitorId?: string; includeMonitor?: boolean }
+  ) => void;
+  includeMonitor?: boolean;
+  selectedMonitorId?: string | null;
+  onToggleIncludeMonitor?: (monitorId: string, include: boolean) => void;
 }
 
-export function PcAdvisorChat({ onApplyBuild }: Props) {
+export function PcAdvisorChat({
+  onApplyBuild,
+  includeMonitor = false,
+  selectedMonitorId = null,
+  onToggleIncludeMonitor,
+}: Props) {
   const [entries, setEntries] = useState<ChatEntry[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -125,7 +145,10 @@ export function PcAdvisorChat({ onApplyBuild }: Props) {
         const result = json as AdvisorResponse;
         setEntries([...next, { role: "assistant", content: result.summary, result }]);
         if (result.intent_type === "build_or_modify") {
-          onApplyBuild(result.selection);
+          onApplyBuild(result.selection, {
+            monitorId: result.recommended_monitors[0]?.id,
+            includeMonitor: result.includes_monitor,
+          });
         }
       }
     } catch {
@@ -261,9 +284,96 @@ export function PcAdvisorChat({ onApplyBuild }: Props) {
                             </li>
                           ))}
                         </ul>
+                        {e.result.recommended_monitors.length > 0 && (
+                          <div className="mt-2 space-y-2 rounded-lg border border-sky-500/25 bg-sky-500/[0.06] p-2.5 text-xs">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-1.5 font-semibold text-sky-300">
+                                <Monitor className="h-3.5 w-3.5" />
+                                Màn hình đề xuất tương xứng
+                              </span>
+                              <span className="rounded bg-sky-500/15 px-1.5 py-0.5 font-mono text-[11px] text-sky-200">
+                                {e.result.includes_monitor
+                                  ? `Đã tính vào ngân sách · Tổng PC + Màn: ${formatVND(e.result.combined_total_price)}`
+                                  : `Tổng dự toán kèm màn: ${formatVND(e.result.combined_total_price)}`}
+                              </span>
+                            </div>
+                            <div className="space-y-2">
+                              {e.result.recommended_monitors.map(
+                                (mon: AdvisorRecommendedMonitor) => {
+                                  const isMonIncluded = Boolean(
+                                    includeMonitor && selectedMonitorId === mon.id
+                                  );
+                                  return (
+                                    <div
+                                      key={mon.id}
+                                      className="space-y-1 rounded-md border border-white/[0.08] bg-[#0A0C10]/80 p-2"
+                                    >
+                                      <div className="flex flex-wrap items-start justify-between gap-2">
+                                        <div>
+                                          <div className="font-medium text-[#F3F5F8]">
+                                            {mon.name}
+                                          </div>
+                                          <div className="text-[11px] text-[#9BA3B0]">
+                                            {mon.size_inch}&quot; · {mon.resolution} ·{" "}
+                                            {mon.refresh_hz}Hz · {mon.panel}
+                                          </div>
+                                        </div>
+                                        <div className="text-right">
+                                          <div className="font-mono font-semibold text-sky-300">
+                                            {formatVND(mon.price)}
+                                          </div>
+                                          <div className="text-[11px] text-[#9BA3B0]">
+                                            {mon.shop}
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <p className="text-[11px] text-[#C4CAD4]">
+                                        <span className="mr-1.5 rounded bg-white/[0.08] px-1.5 py-0.5 text-[10px] font-medium text-sky-200">
+                                          {mon.role_label}
+                                        </span>
+                                        {mon.reason}
+                                      </p>
+                                      <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                                        <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-[#D6DAE1]">
+                                          <input
+                                            type="checkbox"
+                                            checked={isMonIncluded}
+                                            onChange={(ev) =>
+                                              onToggleIncludeMonitor?.(
+                                                mon.id,
+                                                ev.target.checked
+                                              )
+                                            }
+                                            className="h-3.5 w-3.5 rounded border-white/20 bg-[#11141B] accent-sky-400"
+                                          />
+                                          Kèm màn hình đề xuất
+                                        </label>
+                                        {mon.url && (
+                                          <a
+                                            href={mon.url}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                            className="inline-flex items-center gap-1 text-[11px] text-sky-300 hover:underline"
+                                          >
+                                            Mở shop <ExternalLink className="h-3 w-3" />
+                                          </a>
+                                        )}
+                                      </div>
+                                    </div>
+                                  );
+                                }
+                              )}
+                            </div>
+                          </div>
+                        )}
                         <div className="flex items-center justify-between gap-2 pt-1">
                           <span className="font-mono text-xs text-[#9BA3B0]">
-                            Tổng {formatVND(e.result.total_price)} ·{" "}
+                            Thùng PC {formatVND(e.result.total_price)}
+                            {e.result.includes_monitor &&
+                            e.result.recommended_monitors[0]
+                              ? ` · Kèm màn ${formatVND(e.result.combined_total_price)}`
+                              : ""}{" "}
+                            ·{" "}
                             {e.result.source === "gemini"
                               ? e.result.model
                               : "bộ nội bộ"}
@@ -272,7 +382,10 @@ export function PcAdvisorChat({ onApplyBuild }: Props) {
                             type="button"
                             onClick={() => {
                               if (e.result?.intent_type === "build_or_modify") {
-                                onApplyBuild(e.result.selection);
+                                onApplyBuild(e.result.selection, {
+                                  monitorId: e.result.recommended_monitors[0]?.id,
+                                  includeMonitor: e.result.includes_monitor,
+                                });
                               }
                             }}
                             className="rounded-md border border-emerald-400/40 px-2 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-400/10"
@@ -282,10 +395,85 @@ export function PcAdvisorChat({ onApplyBuild }: Props) {
                         </div>
                       </>
                     ) : (
-                      <div className="pt-1 font-mono text-xs text-[#9BA3B0]">
-                        Tư vấn kỹ thuật ·{" "}
-                        {e.result.source === "gemini" ? e.result.model : "bộ nội bộ"}
-                      </div>
+                      <>
+                        {e.result.recommended_monitors &&
+                          e.result.recommended_monitors.length > 0 && (
+                            <div className="mt-2 space-y-2 rounded-lg border border-sky-500/25 bg-sky-500/[0.06] p-2.5 text-xs">
+                              <span className="inline-flex items-center gap-1.5 font-semibold text-sky-300">
+                                <Monitor className="h-3.5 w-3.5" />
+                                Màn hình đề xuất tương xứng
+                              </span>
+                              <div className="space-y-2">
+                                {e.result.recommended_monitors.map(
+                                  (mon: AdvisorRecommendedMonitor) => {
+                                    const isMonIncluded = Boolean(
+                                      includeMonitor && selectedMonitorId === mon.id
+                                    );
+                                    return (
+                                      <div
+                                        key={mon.id}
+                                        className="space-y-1 rounded-md border border-white/[0.08] bg-[#0A0C10]/80 p-2"
+                                      >
+                                        <div className="flex flex-wrap items-start justify-between gap-2">
+                                          <div>
+                                            <div className="font-medium text-[#F3F5F8]">
+                                              {mon.name}
+                                            </div>
+                                            <div className="text-[11px] text-[#9BA3B0]">
+                                              {mon.size_inch}&quot; · {mon.resolution} ·{" "}
+                                              {mon.refresh_hz}Hz · {mon.panel}
+                                            </div>
+                                          </div>
+                                          <div className="text-right">
+                                            <div className="font-mono font-semibold text-sky-300">
+                                              {formatVND(mon.price)}
+                                            </div>
+                                            <div className="text-[11px] text-[#9BA3B0]">
+                                              {mon.shop}
+                                            </div>
+                                          </div>
+                                        </div>
+                                        <p className="text-[11px] text-[#C4CAD4]">
+                                          {mon.reason}
+                                        </p>
+                                        <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                                          <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-[#D6DAE1]">
+                                            <input
+                                              type="checkbox"
+                                              checked={isMonIncluded}
+                                              onChange={(ev) =>
+                                                onToggleIncludeMonitor?.(
+                                                  mon.id,
+                                                  ev.target.checked
+                                                )
+                                              }
+                                              className="h-3.5 w-3.5 rounded border-white/20 bg-[#11141B] accent-sky-400"
+                                            />
+                                            Kèm màn hình đề xuất
+                                          </label>
+                                          {mon.url && (
+                                            <a
+                                              href={mon.url}
+                                              target="_blank"
+                                              rel="noreferrer"
+                                              className="inline-flex items-center gap-1 text-[11px] text-sky-300 hover:underline"
+                                            >
+                                              Mở shop <ExternalLink className="h-3 w-3" />
+                                            </a>
+                                          )}
+                                        </div>
+                                      </div>
+                                    );
+                                  }
+                                )}
+                              </div>
+                            </div>
+                          )}
+                        <div className="pt-1 font-mono text-xs text-[#9BA3B0]">
+                          Tư vấn kỹ thuật ·{" "}
+                          {e.result.source === "gemini" ? e.result.model : "bộ nội bộ"}
+                        </div>
+                      </>
                     )}
                   </>
                 )}

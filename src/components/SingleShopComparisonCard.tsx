@@ -16,7 +16,7 @@ import {
 } from "@/lib/external-shops";
 import { formatVND } from "@/lib/format";
 import { BUILDER_CATEGORIES, type SingleShopComparison } from "@/lib/pc-builder";
-import type { ComponentCategory, ShopOffer } from "@/lib/types";
+import type { BuilderCategory, ShopOffer } from "@/lib/types";
 
 interface SingleShopComparisonCardProps {
   comparison: SingleShopComparison;
@@ -25,7 +25,7 @@ interface SingleShopComparisonCardProps {
   onCopyShopQuote: (shopName: string) => void;
   copiedShop: string | null;
   selectedParts?: Array<{
-    category: ComponentCategory;
+    category: BuilderCategory;
     name: string;
     offers?: ShopOffer[];
   }>;

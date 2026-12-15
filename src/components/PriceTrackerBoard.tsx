@@ -34,6 +34,7 @@ const CATEGORIES: Array<"Tất cả" | ComponentCategory> = [
   "PSU",
   "Cooler",
   "Case",
+  "Monitor",
 ];
 
 type SortOption = "default" | "price-asc" | "price-desc" | "drop-desc";
@@ -47,6 +48,7 @@ const CATEGORY_BADGE_STYLES: Record<ComponentCategory, string> = {
   PSU: "bg-slate-400/10 text-slate-300 border-slate-400/20",
   Cooler: "bg-orange-500/10 text-orange-300 border-orange-500/20",
   Case: "bg-blue-500/10 text-blue-300 border-blue-500/20",
+  Monitor: "bg-violet-500/10 text-violet-300 border-violet-500/20",
 };
 
 function PriceDiffBadge({

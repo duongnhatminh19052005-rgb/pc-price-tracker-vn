@@ -6,7 +6,10 @@ export type ComponentCategory =
   | "SSD"
   | "PSU"
   | "Cooler"
-  | "Case";
+  | "Case"
+  | "Monitor";
+
+export type BuilderCategory = Exclude<ComponentCategory, "Monitor">;
 
 export interface ShopOffer {
   shop: string;

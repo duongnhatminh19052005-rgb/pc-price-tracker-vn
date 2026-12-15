@@ -13,6 +13,7 @@ import {
   ExternalLink,
   Gamepad2,
   Gauge,
+  Monitor,
   RotateCcw,
   Search,
   Store,
@@ -27,6 +28,7 @@ import {
   CLOUDFLARE_PROTECTED_SHOPS,
   CLOUDFLARE_SEARCH_NOTE,
 } from "@/lib/external-shops";
+import { recommendMonitorsForBuild } from "@/lib/auto-builder";
 import { formatVND } from "@/lib/format";
 import {
   BUILDER_CATEGORIES,
@@ -39,7 +41,7 @@ import {
   resolveSelection,
   type BuildSelection,
 } from "@/lib/pc-builder";
-import type { ComponentCategory, TrackedComponent } from "@/lib/types";
+import type { BuilderCategory, TrackedComponent } from "@/lib/types";
 
 interface PcBuilderWorkspaceProps {
   components: TrackedComponent[];
@@ -47,7 +49,7 @@ interface PcBuilderWorkspaceProps {
   shopNames?: string[];
 }
 
-const CATEGORY_LABELS: Record<ComponentCategory, string> = {
+const CATEGORY_LABELS: Record<BuilderCategory, string> = {
   CPU: "Vi xử lý (CPU)",
   Mainboard: "Bo mạch chủ (Mainboard)",
   RAM: "Bộ nhớ (RAM)",
@@ -114,9 +116,11 @@ export function PcBuilderWorkspace({
   const [selectedShop, setSelectedShop] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [copiedShop, setCopiedShop] = useState<string | null>(null);
+  const [includeMonitor, setIncludeMonitor] = useState(false);
+  const [selectedMonitorId, setSelectedMonitorId] = useState("");
 
   const componentsByCategory = useMemo(() => {
-    const grouped: Record<ComponentCategory, TrackedComponent[]> = {
+    const grouped: Record<BuilderCategory, TrackedComponent[]> = {
       CPU: [],
       Mainboard: [],
       RAM: [],
@@ -127,10 +131,23 @@ export function PcBuilderWorkspace({
       Case: [],
     };
     for (const c of components) {
-      grouped[c.category]?.push(c);
+      if (c.category !== "Monitor") {
+        grouped[c.category]?.push(c);
+      }
     }
     return grouped;
   }, [components]);
+
+  const monitors = useMemo(
+    () =>
+      components.filter(
+        (c) =>
+          c.category === "Monitor" &&
+          c.cheapest_price !== null &&
+          c.cheapest_price > 0
+      ),
+    [components]
+  );
 
   const resolvedParts = useMemo(
     () => resolveSelection(selection, components),
@@ -141,6 +158,27 @@ export function PcBuilderWorkspace({
     () => analyzeBuild(selection, components),
     [selection, components]
   );
+
+  const defaultRecommendedMonitor = useMemo(() => {
+    const rec = recommendMonitorsForBuild(
+      {
+        vgaComp: resolvedParts.VGA,
+        pcBuildPrice: analysis.totalPrice,
+        workload: "balanced",
+        limit: 1,
+      },
+      components
+    );
+    return rec[0]?.monitor ?? monitors[0] ?? null;
+  }, [resolvedParts.VGA, analysis.totalPrice, components, monitors]);
+
+  const activeMonitor = useMemo(() => {
+    if (selectedMonitorId) {
+      const found = monitors.find((m) => m.id === selectedMonitorId);
+      if (found) return found;
+    }
+    return defaultRecommendedMonitor;
+  }, [selectedMonitorId, monitors, defaultRecommendedMonitor]);
 
   const singleShopComparison = useMemo(
     () => compareSingleShopBuilds(selection, components, shopNames),
@@ -162,14 +200,23 @@ export function PcBuilderWorkspace({
     setSelection({ ...found.parts });
   }
 
-  function handlePartChange(category: ComponentCategory, partId: string) {
+  function handlePartChange(category: BuilderCategory, partId: string) {
     setActivePresetId("custom");
     setSelection((prev) => ({ ...prev, [category]: partId }));
   }
 
-  function handleApplyAutoBuild(nextSelection: BuildSelection) {
+  function handleApplyAutoBuild(
+    nextSelection: BuildSelection,
+    monitorOption?: { monitorId?: string; includeMonitor?: boolean }
+  ) {
     setActivePresetId("custom");
     setSelection({ ...nextSelection });
+    if (monitorOption?.monitorId) {
+      setSelectedMonitorId(monitorOption.monitorId);
+    }
+    if (typeof monitorOption?.includeMonitor === "boolean") {
+      setIncludeMonitor(monitorOption.includeMonitor);
+    }
   }
 
   async function handleCopyQuote() {
@@ -178,7 +225,8 @@ export function PcBuilderWorkspace({
       components,
       analysis,
       snapshotDate,
-      activeShopSummary
+      activeShopSummary,
+      includeMonitor ? activeMonitor : null
     );
     await copyTextToClipboard(text);
     setCopied(true);
@@ -193,7 +241,8 @@ export function PcBuilderWorkspace({
       components,
       analysis,
       snapshotDate,
-      targetShop
+      targetShop,
+      includeMonitor ? activeMonitor : null
     );
     await copyTextToClipboard(text);
     setCopiedShop(shopName);
@@ -208,7 +257,8 @@ export function PcBuilderWorkspace({
       components,
       analysis,
       snapshotDate,
-      activeShopSummary
+      activeShopSummary,
+      includeMonitor ? activeMonitor : null
     );
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -231,7 +281,15 @@ export function PcBuilderWorkspace({
 
   return (
     <div className="space-y-8">
-      <PcAdvisorChat onApplyBuild={handleApplyAutoBuild} />
+      <PcAdvisorChat
+        onApplyBuild={handleApplyAutoBuild}
+        includeMonitor={includeMonitor}
+        selectedMonitorId={activeMonitor?.id ?? null}
+        onToggleIncludeMonitor={(monitorId, include) => {
+          setSelectedMonitorId(monitorId);
+          setIncludeMonitor(include);
+        }}
+      />
 
       {/* 0. Smart Budget & Priority Auto-Build */}
       <SmartAutoBuildPanel
@@ -621,122 +679,216 @@ export function PcBuilderWorkspace({
               })}
             </div>
 
-            {/* Total Quote Summary */}
-            <div
-              className={`mt-5 rounded-xl border p-4 transition-colors ${
-                activeShopSummary
-                  ? "border-sky-500/30 bg-sky-500/[0.07]"
-                  : "border-emerald-500/25 bg-emerald-500/[0.06]"
-              }`}
-            >
-              <div className="flex items-baseline justify-between gap-2">
-                <span
-                  className={`text-xs font-medium ${
-                    activeShopSummary ? "text-sky-200" : "text-emerald-200/90"
-                  }`}
-                >
-                  {activeShopSummary
-                    ? activeShopSummary.isComplete
-                      ? `Tổng trọn bộ tại ${activeShopSummary.shopName} (${activeShopSummary.availableCount}/${activeShopSummary.totalRequired} món)`
-                      : `Tạm tính tại ${activeShopSummary.shopName} (${activeShopSummary.availableCount}/${activeShopSummary.totalRequired} món)`
-                    : `Tổng ${BUILDER_CATEGORIES.length} linh kiện trọn bộ (Ghép lẻ rẻ nhất)`}
-                </span>
-                <span
-                  id="builder-total-price"
-                  className={`font-mono text-xl font-bold tabular-nums sm:text-2xl ${
-                    activeShopSummary ? "text-sky-300" : "text-emerald-300"
-                  }`}
-                >
-                  {formatVND(
-                    activeShopSummary
-                      ? activeShopSummary.totalPrice
-                      : analysis.totalPrice
+            {/* Optional Monitor Pairing Box */}
+            {monitors.length > 0 && (
+              <div className="mt-4 rounded-xl border border-sky-500/25 bg-sky-500/[0.05] p-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label
+                    htmlFor="builder-include-monitor"
+                    className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-sky-200"
+                  >
+                    <input
+                      id="builder-include-monitor"
+                      type="checkbox"
+                      checked={includeMonitor}
+                      onChange={(ev) => {
+                        const checked = ev.target.checked;
+                        if (checked && !selectedMonitorId && activeMonitor) {
+                          setSelectedMonitorId(activeMonitor.id);
+                        }
+                        setIncludeMonitor(checked);
+                      }}
+                      className="h-4 w-4 rounded border-white/20 bg-[#11141B] accent-sky-400"
+                    />
+                    <Monitor className="h-3.5 w-3.5 text-sky-400" />
+                    Kèm màn hình đề xuất
+                  </label>
+                  {activeMonitor?.cheapest_price && (
+                    <span className="font-mono text-xs font-semibold text-sky-300">
+                      {formatVND(activeMonitor.cheapest_price)}
+                      {activeMonitor.cheapest_shop
+                        ? ` · ${activeMonitor.cheapest_shop}`
+                        : ""}
+                    </span>
                   )}
-                </span>
-              </div>
-
-              {activeShopSummary && (
-                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                  <span
-                    className={
-                      activeShopSummary.isComplete
-                        ? activeShopSummary.diffVsMultiShop > 0
-                          ? "text-amber-300"
-                          : "text-emerald-300"
-                        : "text-amber-300"
-                    }
-                  >
-                    {activeShopSummary.isComplete
-                      ? activeShopSummary.diffVsMultiShop > 0
-                        ? `Cao hơn ghép lẻ +${formatVND(activeShopSummary.diffVsMultiShop)}`
-                        : activeShopSummary.diffVsMultiShop === 0
-                          ? "Bằng giá mua ghép lẻ rẻ nhất"
-                          : `Rẻ hơn ghép lẻ ${formatVND(Math.abs(activeShopSummary.diffVsMultiShop))}`
-                      : `Thiếu ${activeShopSummary.missingParts.length} món chưa có giá tại shop`}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedShop(null)}
-                    className="font-medium text-emerald-300 underline-offset-2 hover:underline"
-                  >
-                    So sánh ghép lẻ ({formatVND(analysis.totalPrice)})
-                  </button>
                 </div>
-              )}
 
-              <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-                <span className="inline-flex items-center gap-1">
-                  <Zap className="h-3.5 w-3.5 text-amber-400" />
-                  Ước tính ~{analysis.estimatedWatts}W · PSU{" "}
-                  {analysis.selectedPsuWatts}W (Khuyên dùng ≥
-                  {analysis.recommendedPsuWatts}W)
-                </span>
+                <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Chọn màn hình đề xuất"
+                    value={activeMonitor?.id ?? ""}
+                    onChange={(ev) => setSelectedMonitorId(ev.target.value)}
+                    className="min-w-0 flex-1 rounded-lg border border-white/[0.1] bg-[#0A0C10] px-2.5 py-1.5 text-xs text-[#F3F5F8] outline-none focus:border-sky-400/50"
+                  >
+                    {monitors.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name} — {formatVND(m.cheapest_price ?? 0)}
+                      </option>
+                    ))}
+                  </select>
+                  {activeMonitor &&
+                    (activeMonitor.cheapest_url ??
+                      activeMonitor.offers[0]?.url) && (
+                      <a
+                        href={
+                          activeMonitor.cheapest_url ??
+                          activeMonitor.offers[0]?.url ??
+                          "#"
+                        }
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1 rounded-lg border border-sky-400/35 bg-sky-500/10 px-2.5 py-1.5 text-xs font-medium text-sky-300 hover:bg-sky-500/20"
+                      >
+                        Mở shop rẻ nhất
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                </div>
+
+                {activeMonitor && (
+                  <p className="mt-1.5 text-[11px] text-[#9BA3B0]">
+                    {activeMonitor.spec_note}
+                  </p>
+                )}
               </div>
+            )}
 
-              <p className="mt-2 text-[11px] text-slate-400">
-                * Đã bao gồm Tản nhiệt CPU &amp; Vỏ Case (chưa gồm màn hình,
-                chuột, bàn phím).
-              </p>
+            {/* Total Quote Summary */}
+            {(() => {
+              const monitorAddon =
+                includeMonitor && activeMonitor?.cheapest_price
+                  ? activeMonitor.cheapest_price
+                  : 0;
+              const baseTotal = activeShopSummary
+                ? activeShopSummary.totalPrice
+                : analysis.totalPrice;
+              const displayTotal = baseTotal + monitorAddon;
 
-              <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <button
-                  id="builder-copy-quote"
-                  type="button"
-                  onClick={handleCopyQuote}
-                  className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
+              return (
+                <div
+                  className={`mt-5 rounded-xl border p-4 transition-colors ${
                     activeShopSummary
-                      ? "border-sky-500/40 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25"
-                      : "border-emerald-500/35 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
+                      ? "border-sky-500/30 bg-sky-500/[0.07]"
+                      : "border-emerald-500/25 bg-emerald-500/[0.06]"
                   }`}
                 >
-                  {copied ? (
-                    <>
-                      <Check className="h-3.5 w-3.5" />
-                      Đã sao chép
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3.5 w-3.5" />
-                      <span className="truncate">
-                        {activeShopSummary
-                          ? `Copy báo giá gửi ${activeShopSummary.shopName}`
-                          : "Copy báo giá"}
-                      </span>
-                    </>
-                  )}
-                </button>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span
+                      className={`text-xs font-medium ${
+                        activeShopSummary ? "text-sky-200" : "text-emerald-200/90"
+                      }`}
+                    >
+                      {activeShopSummary
+                        ? activeShopSummary.isComplete
+                          ? `Tổng trọn bộ tại ${activeShopSummary.shopName} (${activeShopSummary.availableCount}/${activeShopSummary.totalRequired} món${monitorAddon > 0 ? " + Màn" : ""})`
+                          : `Tạm tính tại ${activeShopSummary.shopName} (${activeShopSummary.availableCount}/${activeShopSummary.totalRequired} món${monitorAddon > 0 ? " + Màn" : ""})`
+                        : monitorAddon > 0
+                          ? `Tổng ${BUILDER_CATEGORIES.length} linh kiện + Màn hình`
+                          : `Tổng ${BUILDER_CATEGORIES.length} linh kiện trọn bộ (Ghép lẻ rẻ nhất)`}
+                    </span>
+                    <span
+                      id="builder-total-price"
+                      className={`font-mono text-xl font-bold tabular-nums sm:text-2xl ${
+                        activeShopSummary ? "text-sky-300" : "text-emerald-300"
+                      }`}
+                    >
+                      {formatVND(displayTotal)}
+                    </span>
+                  </div>
 
-                <button
-                  id="builder-download-quote"
-                  type="button"
-                  onClick={handleDownloadQuote}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#11141B] px-3 py-2 text-xs font-semibold text-[#F3F5F8] transition-colors hover:border-white/[0.25] hover:bg-white/[0.06]"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  Xuất file .txt
-                </button>
-              </div>
-            </div>
+                  {monitorAddon > 0 && activeMonitor && (
+                    <p className="mt-1 text-[11px] text-sky-200/90">
+                      Gồm thùng PC {formatVND(baseTotal)} + Màn hình{" "}
+                      {activeMonitor.name} ({formatVND(monitorAddon)} tại{" "}
+                      {activeMonitor.cheapest_shop ?? "shop rẻ nhất"})
+                    </p>
+                  )}
+
+                  {activeShopSummary && (
+                    <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                      <span
+                        className={
+                          activeShopSummary.isComplete
+                            ? activeShopSummary.diffVsMultiShop > 0
+                              ? "text-amber-300"
+                              : "text-emerald-300"
+                            : "text-amber-300"
+                        }
+                      >
+                        {activeShopSummary.isComplete
+                          ? activeShopSummary.diffVsMultiShop > 0
+                            ? `Cao hơn ghép lẻ +${formatVND(activeShopSummary.diffVsMultiShop)}`
+                            : activeShopSummary.diffVsMultiShop === 0
+                              ? "Bằng giá mua ghép lẻ rẻ nhất"
+                              : `Rẻ hơn ghép lẻ ${formatVND(Math.abs(activeShopSummary.diffVsMultiShop))}`
+                          : `Thiếu ${activeShopSummary.missingParts.length} món chưa có giá tại shop`}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedShop(null)}
+                        className="font-medium text-emerald-300 underline-offset-2 hover:underline"
+                      >
+                        So sánh ghép lẻ ({formatVND(analysis.totalPrice + monitorAddon)})
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
+                    <span className="inline-flex items-center gap-1">
+                      <Zap className="h-3.5 w-3.5 text-amber-400" />
+                      Ước tính ~{analysis.estimatedWatts}W · PSU{" "}
+                      {analysis.selectedPsuWatts}W (Khuyên dùng ≥
+                      {analysis.recommendedPsuWatts}W)
+                    </span>
+                  </div>
+
+                  <p className="mt-2 text-[11px] text-slate-400">
+                    {monitorAddon > 0 && activeMonitor
+                      ? `* Đã bao gồm Tản nhiệt CPU, Vỏ Case & Màn hình ${activeMonitor.name} (chưa gồm chuột, bàn phím).`
+                      : "* Đã bao gồm Tản nhiệt CPU & Vỏ Case (chưa gồm màn hình, chuột, bàn phím)."}
+                  </p>
+
+                  <div className="mt-3.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <button
+                      id="builder-copy-quote"
+                      type="button"
+                      onClick={handleCopyQuote}
+                      className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
+                        activeShopSummary
+                          ? "border-sky-500/40 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25"
+                          : "border-emerald-500/35 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
+                      }`}
+                    >
+                      {copied ? (
+                        <>
+                          <Check className="h-3.5 w-3.5" />
+                          Đã sao chép
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          <span className="truncate">
+                            {activeShopSummary
+                              ? `Copy báo giá gửi ${activeShopSummary.shopName}`
+                              : "Copy báo giá"}
+                          </span>
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      id="builder-download-quote"
+                      type="button"
+                      onClick={handleDownloadQuote}
+                      className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-white/[0.12] bg-[#11141B] px-3 py-2 text-xs font-semibold text-[#F3F5F8] transition-colors hover:border-white/[0.25] hover:bg-white/[0.06]"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      Xuất file .txt
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Single-Shop Full Build Pricing Comparison Card */}
