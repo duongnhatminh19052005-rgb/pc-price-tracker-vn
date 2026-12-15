@@ -1,6 +1,10 @@
 import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
-import { autoBuildPc, type AutoBuildPriority } from "@/lib/auto-builder";
+import {
+  autoBuildPc,
+  computeCpuPowerScore,
+  type AutoBuildPriority,
+} from "@/lib/auto-builder";
 import { formatVND } from "@/lib/format";
 import { getLatestData } from "@/lib/data";
 import {
@@ -8,6 +12,7 @@ import {
   inferCoolerProfile,
   inferCpuProfile,
   inferGpuProfile,
+  inferMbProfile,
   type BuildSelection,
 } from "@/lib/pc-builder";
 import type {
@@ -741,10 +746,10 @@ function resolveBudgetTimeline(
     previousBuild?.previousTargetBudget ?? previousBuild?.actualTotal ?? null;
   const isBudgetIncrease =
     previousBuild !== null &&
-    ((latestUpdate !== null &&
-      latestUpdate.kind !== "absolute" &&
+    latestUpdate !== null &&
+    ((latestUpdate.kind !== "absolute" &&
       latestUpdate.direction === "increase") ||
-      (prevRef !== null && budgetVnd > prevRef));
+      (prevRef !== null && budgetVnd > prevRef + 500_000));
 
   const latestDeltaAmount =
     latestUpdate?.kind === "delta" ? Math.abs(latestUpdate.deltaVnd) : null;
@@ -756,6 +761,42 @@ function resolveBudgetTimeline(
     isBudgetIncrease,
     latestDeltaAmount,
   };
+}
+
+function detectCpuVendorPreference(
+  messages: AdvisorMessage[]
+): "Intel" | "AMD" | null {
+  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
+  for (let i = userTexts.length - 1; i >= 0; i--) {
+    const t = userTexts[i];
+    const intelMatch = t.match(
+      /(?:đổi\s*(?:sang|qua)|chuyển\s*(?:sang|qua)|chọn|ưu\s*tiên|dùng|xài|lấy|muốn|build)\s*(?:cpu\s*)?(?:của\s*)?(?:intel|core\s*ultra|core\s*i\d)|\b(core\s*ultra\s*[579]|core\s*i[3579]|intel)\b/i
+    );
+    const amdMatch = t.match(
+      /(?:đổi\s*(?:sang|qua)|chuyển\s*(?:sang|qua)|chọn|ưu\s*tiên|dùng|xài|lấy|muốn|build)\s*(?:cpu\s*)?(?:của\s*)?(?:amd|ryzen)|\b(ryzen\s*[3579]|amd)\b/i
+    );
+    if (intelMatch && !amdMatch) return "Intel";
+    if (amdMatch && !intelMatch) return "AMD";
+    if (intelMatch && amdMatch) {
+      return (intelMatch.index ?? 0) > (amdMatch.index ?? 0) ? "Intel" : "AMD";
+    }
+  }
+  return null;
+}
+
+function detectExplicitMinVram(messages: AdvisorMessage[]): number | null {
+  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
+  for (let i = userTexts.length - 1; i >= 0; i--) {
+    const t = userTexts[i];
+    const m = t.match(
+      /(?:vram\s*(?:>=|từ)?\s*(\d{1,2})\s*gb|(\d{1,2})\s*gb\s*vram|(?:vga|card|gpu)[^.\n]{0,25}?(12|16|24|32)\s*gb)/i
+    );
+    if (m) {
+      const gb = parseInt(m[1] || m[2] || m[3], 10);
+      if (Number.isFinite(gb) && gb >= 8 && gb <= 32) return gb;
+    }
+  }
+  return null;
 }
 
 function hasStrictBudgetKeyword(messages: AdvisorMessage[]): boolean {
@@ -895,12 +936,79 @@ function formatSelectedPartsList(
   }).join("\n");
 }
 
+let cachedPriceAnchors: { key: string; text: string } | null = null;
+
+function getDynamicPriceAnchors(
+  components: TrackedComponent[],
+  snapshotDate: string
+): string {
+  const cacheKey = `${snapshotDate}:${components.length}`;
+  if (cachedPriceAnchors && cachedPriceAnchors.key === cacheKey) {
+    return cachedPriceAnchors.text;
+  }
+
+  const byId = new Map(components.map((c) => [c.id, c]));
+  const specs = [
+    {
+      label: "Mốc 25 triệu (Cân bằng)",
+      target: 25_000_000,
+      priority: "balanced" as AutoBuildPriority,
+      needsHighVram: false,
+      minGpuVramGb: 0,
+    },
+    {
+      label: "Mốc 45 triệu (Gaming + AI 16GB VRAM)",
+      target: 45_000_000,
+      priority: "gpu" as AutoBuildPriority,
+      needsHighVram: true,
+      minGpuVramGb: 16,
+    },
+    {
+      label: "Mốc 65 triệu (High-End + AI 16GB VRAM)",
+      target: 65_000_000,
+      priority: "gpu" as AutoBuildPriority,
+      needsHighVram: true,
+      minGpuVramGb: 16,
+    },
+  ];
+
+  const lines: string[] = [];
+  for (const s of specs) {
+    const res = autoBuildPc(
+      {
+        budgetVnd: Math.round(s.target * 1.05),
+        targetBudgetVnd: s.target,
+        minBudgetVnd: Math.round(s.target * 0.93),
+        priority: s.priority,
+        needsHighVram: s.needsHighVram,
+        minGpuVramGb: s.minGpuVramGb,
+      },
+      components
+    );
+    if (!res.ok) continue;
+    const cpu = byId.get(res.selection.CPU)?.name ?? res.selection.CPU;
+    const vga = byId.get(res.selection.VGA)?.name ?? res.selection.VGA;
+    const mb = byId.get(res.selection.Mainboard)?.name ?? res.selection.Mainboard;
+    const ram = byId.get(res.selection.RAM)?.name ?? res.selection.RAM;
+    const ssd = byId.get(res.selection.SSD)?.name ?? res.selection.SSD;
+    lines.push(
+      `- ${s.label}: Tổng ${formatVndPlain(res.totalPrice)} (${res.allocationSummary}) — CPU ${cpu}, VGA ${vga}, Main ${mb}, RAM ${ram}, SSD ${ssd}`
+    );
+  }
+
+  const text = lines.join("\n");
+  cachedPriceAnchors = { key: cacheKey, text };
+  return text;
+}
+
 interface AdvisorIntent {
   budgetVnd: number;
   hasExplicitBudget: boolean;
   strictBudget: boolean;
   isRelativeAdjustment: boolean;
   isBudgetIncrease: boolean;
+  preferredCpuVendor: "Intel" | "AMD" | null;
+  minGpuVramGb: number | null;
   priority: AutoBuildPriority;
   needsHighVram: boolean;
   lockedPartIds: string[];
@@ -909,11 +1017,18 @@ interface AdvisorIntent {
   workingModel?: string;
 }
 
-function buildIntentExtractionPrompt(components: TrackedComponent[]): string {
+function buildIntentExtractionPrompt(
+  components: TrackedComponent[],
+  anchorsText: string
+): string {
   const catalog = components
     .filter((c) => c.cheapest_price !== null && c.cheapest_price > 0)
     .map((c) => `${c.id} | ${c.category} | ${c.name}`)
     .join("\n");
+
+  const anchorsSection = anchorsText
+    ? `\nMỐC GIÁ THỰC TẾ HÔM NAY ĐỂ THAM CHIẾU PHÂN BỔ:\n${anchorsText}\n`
+    : "";
 
   return `Bạn là bộ phân tích ý định xây dựng cấu hình PC từ hội thoại tiếng Việt.
 Hãy đọc toàn bộ lịch sử chat và tin nhắn mới nhất để trích xuất yêu cầu hiện tại của người dùng thành JSON thuần:
@@ -922,6 +1037,8 @@ Hãy đọc toàn bộ lịch sử chat và tin nhắn mới nhất để trích
   "strictBudget": false,
   "isRelativeAdjustment": false,
   "budgetDirection": "new" | "increase" | "decrease" | "same",
+  "preferredCpuVendor": null,
+  "minGpuVramGb": null,
   "priority": "gpu" | "cpu" | "ram-ssd" | "balanced",
   "needsHighVram": true,
   "lockedPartIds": [],
@@ -932,14 +1049,39 @@ Quy tắc:
 - budgetVnd: Tổng ngân sách mục tiêu MỚI bằng VNĐ. Nếu người dùng điều chỉnh tương đối từ cấu hình trước (VD trước đó 50 triệu rồi nói "thêm 5 triệu", "tăng 3tr", "bớt 5 triệu", "nâng lên 55 triệu"), PHẢI tính tổng mới (50000000 + 5000000 = 55000000) chứ KHÔNG trả về số chênh lệch 5000000. Nếu không nêu rõ thì trả về 25000000.
 - isRelativeAdjustment: true nếu tin nhắn mới nhất là lệnh điều chỉnh ngân sách tương đối/nối tiếp từ cấu hình trước ("thêm X triệu", "tăng X triệu", "bớt X triệu", "nâng lên X triệu", "giảm xuống X triệu"). Mặc định false.
 - budgetDirection: "increase" nếu tăng ngân sách so với lượt trước, "decrease" nếu giảm, "same" nếu giữ nguyên, "new" nếu là yêu cầu mới đầu tiên.
+- preferredCpuVendor: "Intel" nếu người dùng yêu cầu CPU Intel/Core Ultra/Core i; "AMD" nếu yêu cầu CPU AMD/Ryzen; còn lại null.
+- minGpuVramGb: số nguyên (VD 16) nếu người dùng yêu cầu rõ mức VRAM VGA (VD "nâng lên VGA 16GB VRAM"); còn lại null.
 - strictBudget: true CHỈ KHI người dùng ghi rõ "tối đa", "không vượt quá", "cứng", "không quá". Mặc định là false (cho phép linh hoạt ±5%, hoặc ±3% khi điều chỉnh tương đối).
 - priority: chọn "gpu" nếu ưu tiên Gaming / FPS / AI / LLM / Blender / Đồ họa / 3D; "cpu" nếu ưu tiên CPU; "ram-ssd" nếu chỉ thiên về Dev / Docker / nhiều RAM không game/AI; còn lại "balanced".
 - needsHighVram: true nếu nhắc AI, LLM, Stable Diffusion, ComfyUI, Blender, dựng phim 3D/4K, render, đồ họa.
 - lockedPartIds: CHỈ điền ID hợp lệ từ DANH MỤC dưới đây nếu người dùng chỉ đích danh linh kiện cụ thể hoặc yêu cầu giữ/đổi từ cấu hình trước (tối đa 1 ID mỗi loại). Nếu không yêu cầu cụ thể thì để [].
 - userGoalSummary: ví dụ "70% gaming FPS, 30% làm việc AI, đồ họa và lập trình".
-
+${anchorsSection}
 DANH MỤC HỢP LỆ (id | loại | tên):
 ${catalog}`;
+}
+
+function filterLocksAgainstVendor(
+  lockedIds: string[],
+  vendor: "Intel" | "AMD" | null,
+  byId: Map<string, TrackedComponent>
+): string[] {
+  if (!vendor) return lockedIds;
+  return lockedIds.filter((id) => {
+    const comp = byId.get(id);
+    if (!comp) return false;
+    if (comp.category === "CPU") {
+      const sock = inferCpuProfile(comp).socket;
+      const isIntel = sock === "LGA1700" || sock === "LGA1851";
+      return vendor === "Intel" ? isIntel : !isIntel;
+    }
+    if (comp.category === "Mainboard") {
+      const sock = inferMbProfile(comp).socket;
+      const isIntel = sock === "LGA1700" || sock === "LGA1851";
+      return vendor === "Intel" ? isIntel : !isIntel;
+    }
+    return true;
+  });
 }
 
 async function extractAdvisorIntent(
@@ -947,7 +1089,8 @@ async function extractAdvisorIntent(
   messages: AdvisorMessage[],
   components: TrackedComponent[],
   discoveryQueue: string[],
-  previousBuild: PreviousBuildContext | null
+  previousBuild: PreviousBuildContext | null,
+  anchorsText: string
 ): Promise<{ intent: AdvisorIntent; keyInvalid: boolean }> {
   const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
   const latestUserText = userTexts[userTexts.length - 1] ?? "";
@@ -960,14 +1103,19 @@ async function extractAdvisorIntent(
 
   const localPriority = detectPriority(analysisText);
   const localNeedsHighVram = detectNeedsHighVram(analysisText);
+  const localVendor = detectCpuVendorPreference(messages);
+  const localMinVram = detectExplicitMinVram(messages);
+
   const localIntent: AdvisorIntent = {
     budgetVnd: timeline.budgetVnd,
     hasExplicitBudget: timeline.hasExplicitBudget,
     strictBudget: hasStrictBudgetKeyword(messages),
     isRelativeAdjustment: timeline.isRelativeAdjustment,
     isBudgetIncrease: timeline.isBudgetIncrease,
+    preferredCpuVendor: localVendor,
+    minGpuVramGb: localMinVram,
     priority: localPriority,
-    needsHighVram: localNeedsHighVram,
+    needsHighVram: localNeedsHighVram || (localMinVram !== null && localMinVram >= 16),
     lockedPartIds: [],
     userGoalSummary: buildLocalGoalSummary(analysisText, localPriority),
     parsedBy: "local",
@@ -993,7 +1141,7 @@ async function extractAdvisorIntent(
       .filter((c) => c.cheapest_price !== null && c.cheapest_price > 0)
       .map((c) => [c.id, c])
   );
-  const system = buildIntentExtractionPrompt(components);
+  const system = buildIntentExtractionPrompt(components, anchorsText);
 
   for (const model of discoveryQueue) {
     const r = await geminiRequestWithRetry(apiKey, model, {
@@ -1041,9 +1189,24 @@ async function extractAdvisorIntent(
         previousBuild?.previousTargetBudget ?? previousBuild?.actualTotal ?? null;
       const isBudgetIncrease =
         previousBuild !== null &&
-        (data.budgetDirection === "increase" ||
+        ((data.budgetDirection === "increase" && !localVendor) ||
           localIntent.isBudgetIncrease ||
-          (prevRef !== null && finalBudget > prevRef));
+          (prevRef !== null && finalBudget > prevRef + 500_000));
+
+      const preferredCpuVendor =
+        localVendor ??
+        (data.preferredCpuVendor === "Intel" || data.preferredCpuVendor === "AMD"
+          ? data.preferredCpuVendor
+          : null);
+
+      const geminiMinVram =
+        typeof data.minGpuVramGb === "number" &&
+        Number.isFinite(data.minGpuVramGb) &&
+        data.minGpuVramGb >= 8 &&
+        data.minGpuVramGb <= 32
+          ? Math.round(data.minGpuVramGb)
+          : null;
+      const minGpuVramGb = localMinVram ?? geminiMinVram;
 
       const validPriority =
         data.priority === "gpu" ||
@@ -1062,6 +1225,11 @@ async function extractAdvisorIntent(
           }
         }
       }
+      const lockedPartIds = filterLocksAgainstVendor(
+        Array.from(validLocksByCat.values()),
+        preferredCpuVendor,
+        byId
+      );
 
       const goalSummary =
         typeof data.userGoalSummary === "string" && data.userGoalSummary.trim()
@@ -1076,12 +1244,15 @@ async function extractAdvisorIntent(
           strictBudget: Boolean(data.strictBudget) || localIntent.strictBudget,
           isRelativeAdjustment,
           isBudgetIncrease,
+          preferredCpuVendor,
+          minGpuVramGb,
           priority: validPriority,
           needsHighVram:
-            typeof data.needsHighVram === "boolean"
+            (typeof data.needsHighVram === "boolean"
               ? data.needsHighVram
-              : localIntent.needsHighVram,
-          lockedPartIds: Array.from(validLocksByCat.values()),
+              : localIntent.needsHighVram) ||
+            (minGpuVramGb !== null && minGpuVramGb >= 16),
+          lockedPartIds,
           userGoalSummary: goalSummary,
           parsedBy: "gemini",
           workingModel: model,
@@ -1106,7 +1277,8 @@ async function explainSolvedBuildWithGemini(
   toleranceLabel: string,
   userGoalSummary: string,
   latestUserMessage: string,
-  components: TrackedComponent[]
+  components: TrackedComponent[],
+  anchorsText: string
 ): Promise<{
   model: string;
   upgradeReason: string;
@@ -1126,11 +1298,15 @@ async function explainSolvedBuildWithGemini(
     budgetContext = `Ngân sách mục tiêu: ${formatVndPlain(targetBudgetVnd)}. Tổng thực tế 8 món: ${formatVndPlain(actualTotal)} (${strictBudget ? "vượt" : `nằm trong biên độ ${toleranceLabel}, nhỉnh hơn`} ${formatVndPlain(diff)}).`;
   }
 
+  const anchorsBlock = anchorsText
+    ? `\nMỐC GIÁ THAM CHIẾU HÔM NAY:\n${anchorsText}\n`
+    : "";
+
   const prompt = `Bạn là chuyên gia tư vấn build PC tại Việt Nam.
 Tin nhắn người dùng: "${latestUserMessage.slice(0, 600)}"
 Nhu cầu tổng hợp: ${userGoalSummary}
 ${budgetContext}
-
+${anchorsBlock}
 Dưới đây là ĐÚNG 8 linh kiện đã được hệ thống tối ưu chọn sẵn và chốt giá thực tế (tuyệt đối không thay đổi linh kiện hay con số giá):
 ${partsText}
 
@@ -1278,19 +1454,24 @@ export async function POST(req: Request) {
   const discoveryQueue = apiKey
     ? (await discoverAvailableModels(apiKey)).queue
     : [];
+  const anchorsText =
+    apiKey && discoveryQueue.length > 0
+      ? getDynamicPriceAnchors(components, data.date)
+      : "";
 
-  // Bước 1: Bóc tách ý định (Gemini hoặc fallback từ khóa nội bộ)
+  // Bước 1: Bóc tách ý định (Gemini kèm mốc giá thực tế hôm nay hoặc fallback nội bộ)
   const { intent, keyInvalid } = await extractAdvisorIntent(
     apiKey,
     messages,
     components,
     discoveryQueue,
-    previousBuild
+    previousBuild,
+    anchorsText
   );
 
   // Bước 2: Giải thuật tối ưu cấu hình trong biên độ ±5% (hoặc ±3% khi điều chỉnh tương đối)
   const targetBudgetVnd = intent.budgetVnd;
-  const minRatio = intent.isRelativeAdjustment ? 0.95 : 0.93;
+  const minRatio = intent.isRelativeAdjustment ? 0.96 : 0.93;
   const maxRatio = intent.isRelativeAdjustment ? 1.03 : 1.05;
   const toleranceLabel = intent.isRelativeAdjustment ? "±3%" : "±5%";
   const minBudgetVnd = Math.round(targetBudgetVnd * minRatio);
@@ -1309,10 +1490,15 @@ export async function POST(req: Request) {
       : undefined;
     if (prevCpuComp) {
       const prevCpuP = inferCpuProfile(prevCpuComp);
-      minCpuCores = prevCpuP.cores;
-      minCpuComposite =
-        prevCpuP.gamingIndex * 0.5 + prevCpuP.multiCoreIndex * 0.5;
-      minCpuGamingIndex = Math.max(0, prevCpuP.gamingIndex - 4);
+      const prevPower = computeCpuPowerScore(prevCpuP);
+      minCpuComposite = prevPower;
+      minCpuCores =
+        prevCpuP.cores >= 8 && prevPower >= 78
+          ? 8
+          : prevCpuP.cores <= 6
+            ? prevCpuP.cores
+            : 0;
+      minCpuGamingIndex = Math.max(0, prevCpuP.gamingIndex - 8);
     }
     const prevCoolerComp = previousBuild.selection.Cooler
       ? byId.get(previousBuild.selection.Cooler)
@@ -1322,6 +1508,11 @@ export async function POST(req: Request) {
     }
   }
 
+  const requiredVramGb = Math.max(
+    intent.minGpuVramGb ?? 0,
+    intent.needsHighVram && targetBudgetVnd >= 35_000_000 ? 16 : 0
+  );
+
   let autoRes = autoBuildPc(
     {
       budgetVnd: maxBudgetVnd,
@@ -1329,6 +1520,8 @@ export async function POST(req: Request) {
       minBudgetVnd,
       priority: intent.priority,
       needsHighVram: intent.needsHighVram,
+      preferredCpuVendor: intent.preferredCpuVendor ?? undefined,
+      minGpuVramGb: requiredVramGb,
       lockedParts: intent.lockedPartIds,
       minCpuCores,
       minCpuComposite,
@@ -1338,14 +1531,16 @@ export async function POST(req: Request) {
     components
   );
 
-  if (!autoRes.ok && minCoolerScore > 76) {
-    autoRes = autoBuildPc(
+  if ((!autoRes.ok || autoRes.totalPrice < minBudgetVnd) && minCoolerScore > 76) {
+    const relaxedCooler = autoBuildPc(
       {
         budgetVnd: maxBudgetVnd,
         targetBudgetVnd,
         minBudgetVnd,
         priority: intent.priority,
         needsHighVram: intent.needsHighVram,
+        preferredCpuVendor: intent.preferredCpuVendor ?? undefined,
+        minGpuVramGb: requiredVramGb,
         lockedParts: intent.lockedPartIds,
         minCpuCores,
         minCpuComposite,
@@ -1354,17 +1549,22 @@ export async function POST(req: Request) {
       },
       components
     );
+    if (relaxedCooler.ok && (!autoRes.ok || relaxedCooler.totalPrice >= minBudgetVnd)) {
+      autoRes = relaxedCooler;
+    }
   }
 
   let lockNotice: string | undefined;
-  if (!autoRes.ok && intent.lockedPartIds.length > 0) {
-    autoRes = autoBuildPc(
+  if ((!autoRes.ok || autoRes.totalPrice < minBudgetVnd) && intent.lockedPartIds.length > 0) {
+    const unlocked = autoBuildPc(
       {
         budgetVnd: maxBudgetVnd,
         targetBudgetVnd,
         minBudgetVnd,
         priority: intent.priority,
         needsHighVram: intent.needsHighVram,
+        preferredCpuVendor: intent.preferredCpuVendor ?? undefined,
+        minGpuVramGb: requiredVramGb,
         lockedParts: [],
         minCpuCores,
         minCpuComposite,
@@ -1373,9 +1573,34 @@ export async function POST(req: Request) {
       },
       components
     );
-    if (autoRes.ok) {
+    if (unlocked.ok && (!autoRes.ok || unlocked.totalPrice >= minBudgetVnd)) {
+      autoRes = unlocked;
       lockNotice =
         "Linh kiện yêu cầu riêng không khớp ngân sách hoặc xung đột tương thích — hệ thống đã tự tối ưu lại cấu hình 8 món phù hợp.";
+    }
+  }
+
+  if (!autoRes.ok && requiredVramGb > 0) {
+    const relaxedVram = autoBuildPc(
+      {
+        budgetVnd: maxBudgetVnd,
+        targetBudgetVnd,
+        minBudgetVnd,
+        priority: intent.priority,
+        needsHighVram: intent.needsHighVram,
+        preferredCpuVendor: intent.preferredCpuVendor ?? undefined,
+        minGpuVramGb: 0,
+        lockedParts: [],
+        minCpuCores,
+        minCpuComposite,
+        minCpuGamingIndex,
+        minCoolerScore: Math.min(minCoolerScore, 76),
+      },
+      components
+    );
+    if (relaxedVram.ok) {
+      autoRes = relaxedVram;
+      lockNotice = `Ngân sách ${formatVndPlain(targetBudgetVnd)} chưa đủ để ghép VGA ${requiredVramGb}GB VRAM — hệ thống đã tự chọn VGA tối ưu nhất trong tầm giá.`;
     }
   }
 
@@ -1406,7 +1631,8 @@ export async function POST(req: Request) {
       toleranceLabel,
       intent.userGoalSummary,
       latestUserText,
-      components
+      components,
+      anchorsText
     );
 
     if (explained) {

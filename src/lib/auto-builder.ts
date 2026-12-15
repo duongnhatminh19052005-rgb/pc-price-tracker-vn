@@ -94,6 +94,8 @@ export interface AutoBuildRequest {
   targetBudgetVnd?: number;
   minBudgetVnd?: number;
   needsHighVram?: boolean;
+  preferredCpuVendor?: "Intel" | "AMD";
+  minGpuVramGb?: number;
   minCpuCores?: number;
   minCpuComposite?: number;
   minCpuGamingIndex?: number;
@@ -605,6 +607,10 @@ function findLowestCostCompatibleTuple(
   return bestMin;
 }
 
+export function computeCpuPowerScore(cpu: CpuProfile): number {
+  return cpu.gamingIndex * 0.55 + cpu.multiCoreIndex * 0.45;
+}
+
 function isHighEndVga(vga: PriceEntry<GpuProfile>): boolean {
   if (vga.prof.gamingScore >= 88) return true;
   return /4080|5070-ti|5080|5090|9070-xt/.test(vga.comp.id.toLowerCase());
@@ -631,6 +637,8 @@ export function autoBuildPc(
       ? Math.min(budgetVnd, Math.round(request.minBudgetVnd))
       : 0;
   const needsHighVram = Boolean(request.needsHighVram);
+  const preferredCpuVendor = request.preferredCpuVendor;
+  const minGpuVramGb = request.minGpuVramGb ?? 0;
   const minCpuCores = request.minCpuCores ?? 0;
   const minCpuComposite = request.minCpuComposite ?? 0;
   const minCpuGamingIndex = request.minCpuGamingIndex ?? 0;
@@ -813,17 +821,32 @@ export function autoBuildPc(
 
   const searchCpus = lockCpuId
     ? cpuEntries.filter((c) => c.comp.id === lockCpuId)
-    : minCpuCores > 0 || minCpuComposite > 0 || minCpuGamingIndex > 0
-      ? cpuEntries.filter((c) => {
-          const composite =
-            c.prof.gamingIndex * 0.5 + c.prof.multiCoreIndex * 0.5;
-          return (
-            c.prof.cores >= minCpuCores &&
-            composite >= minCpuComposite &&
-            c.prof.gamingIndex >= minCpuGamingIndex
-          );
-        })
-      : cpuEntries;
+    : cpuEntries.filter((c) => {
+        if (preferredCpuVendor === "Intel") {
+          if (c.prof.socket !== "LGA1700" && c.prof.socket !== "LGA1851") {
+            return false;
+          }
+        } else if (preferredCpuVendor === "AMD") {
+          if (c.prof.socket !== "AM4" && c.prof.socket !== "AM5") {
+            return false;
+          }
+        }
+        if (
+          minCpuCores > 0 ||
+          minCpuComposite > 0 ||
+          minCpuGamingIndex > 0
+        ) {
+          const power = computeCpuPowerScore(c.prof);
+          if (
+            c.prof.cores < minCpuCores ||
+            power < minCpuComposite ||
+            c.prof.gamingIndex < minCpuGamingIndex
+          ) {
+            return false;
+          }
+        }
+        return true;
+      });
   const searchMbs = lockMbId
     ? mbEntries.filter((m) => m.comp.id === lockMbId)
     : mbEntries;
@@ -832,7 +855,9 @@ export function autoBuildPc(
     : ramEntries;
   const searchVgas = lockVgaId
     ? vgaEntries.filter((v) => v.comp.id === lockVgaId)
-    : vgaEntries;
+    : minGpuVramGb > 0
+      ? vgaEntries.filter((v) => v.prof.vramGb >= minGpuVramGb)
+      : vgaEntries;
   const searchPsus = lockPsuId
     ? psuEntries.filter((p) => p.comp.id === lockPsuId)
     : psuEntries;
@@ -976,7 +1001,7 @@ export function autoBuildPc(
           continue;
         }
 
-        const maxBudgetFitBonus = minBudgetVnd > 0 ? 22 : 4;
+        const maxBudgetFitBonus = minBudgetVnd > 0 ? 68 : 4;
         const pairUpperBound =
           mbMaxCooling + maxBudgetFitBonus + (request.priority === "gpu" ? 6 : 0);
 
@@ -1122,7 +1147,7 @@ export function autoBuildPc(
                           40
                         : 0;
                     budgetFitBonus =
-                      (inBand ? 14 : 0) +
+                      (inBand ? 60 : 0) +
                       proximityBonus -
                       farDeviationPenalty -
                       overshootPenalty;
