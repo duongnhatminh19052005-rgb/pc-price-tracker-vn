@@ -164,7 +164,7 @@ function isHighEndVgaComp(comp, gpuProf) {
   return /4080|5070-ti|5080|5090|9070-xt/.test(comp.id.toLowerCase());
 }
 
-function buildScenarios(rng) {
+function buildScenarios(rng, catalogInfo) {
   const scenarios = [];
 
   const budgets = [
@@ -506,6 +506,618 @@ function buildScenarios(rng) {
     });
   }
 
+  // 4. Q&A / Hardware Physics / Upgrade-Cost / Compatibility scenarios (20 scenarios: Q-001..Q-020)
+  const {
+    cheapestAio360,
+    cheapestAio240,
+    rtx5070Ti,
+    ssd2tb,
+    ram64Ddr5,
+    psu850,
+    cpu270KPlus,
+  } = catalogInfo;
+
+  const hasText = (s, re) => re.test(s);
+  const qaScenarios = [
+    // 6 standalone single-turn Q&A
+    {
+      id: "Q-001",
+      kind: "qa-single",
+      turns: [
+        {
+          mode: "question_only",
+          prompt: "kết hợp cả tản khí và tản nước thì thêm bao nhiêu",
+          validateQa: (body) => {
+            if (!hasText(body.summary, /không thể|không lắp đồng thời|chỉ.*1 bộ tản/i)) {
+              return "Expected explanation that air + AIO cannot both mount on 1 CPU";
+            }
+            if (!hasText(body.summary, /aio|tản.*nước/i)) {
+              return "Expected AIO alternative explanation";
+            }
+            if (
+              cheapestAio240 &&
+              !body.summary.includes(formatVnd(cheapestAio240.cheapest_price))
+            ) {
+              return `Expected cheapest AIO 240mm price ${formatVnd(cheapestAio240.cheapest_price)}`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "Q-002",
+      kind: "qa-single",
+      turns: [
+        {
+          mode: "question_only",
+          prompt: "lắp cả tản khí và tản nước cùng lúc thì thêm bao nhiêu",
+          validateQa: (body) => {
+            if (!hasText(body.summary, /không thể|không lắp đồng thời|chỉ.*1 bộ tản/i)) {
+              return "Expected physical impossibility explanation for simultaneous coolers";
+            }
+            if (
+              cheapestAio360 &&
+              !body.summary.includes(formatVnd(cheapestAio360.cheapest_price))
+            ) {
+              return `Expected cheapest AIO 360mm price ${formatVnd(cheapestAio360.cheapest_price)}`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "Q-003",
+      kind: "qa-single",
+      turns: [
+        {
+          mode: "question_only",
+          prompt: "đổi sang tản nước AIO 360mm thì thêm bao nhiêu tiền?",
+          validateQa: (body) => {
+            if (
+              !cheapestAio360 ||
+              !body.summary.includes(formatVnd(cheapestAio360.cheapest_price))
+            ) {
+              return `Expected real AIO 360mm price ${formatVnd(cheapestAio360?.cheapest_price ?? 0)}`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "Q-004",
+      kind: "qa-single",
+      turns: [
+        {
+          mode: "question_only",
+          prompt: "RAM DDR4 có lắp được vào main B650M AM5 không?",
+          validateQa: (body) => {
+            if (!hasText(body.summary, /không thể|bắt buộc.*ddr5/i)) {
+              return "Expected DDR4 on AM5/DDR5 incompatibility explanation";
+            }
+            if (!hasText(body.summary, /ddr5/i)) {
+              return "Expected mention of DDR5 requirement";
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "Q-005",
+      kind: "qa-single",
+      turns: [
+        {
+          mode: "question_only",
+          prompt: "RTX 5070 Ti hiện tại giá bao nhiêu tiền?",
+          validateQa: (body) => {
+            if (
+              !rtx5070Ti ||
+              !body.summary.includes(formatVnd(rtx5070Ti.cheapest_price))
+            ) {
+              return `Expected RTX 5070 Ti price ${formatVnd(rtx5070Ti?.cheapest_price ?? 0)}`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "Q-006",
+      kind: "qa-single",
+      turns: [
+        {
+          mode: "question_only",
+          prompt: "nguồn 650W có gánh nổi RTX 5080 không?",
+          validateQa: (body) => {
+            if (!hasText(body.summary, /không đủ|không nên|khuyến nghị/i)) {
+              return "Expected warning that 650W is insufficient for RTX 5080";
+            }
+            if (!hasText(body.summary, /850\s*W|1000\s*W/i)) {
+              return "Expected >=850W PSU recommendation";
+            }
+            return null;
+          },
+        },
+      ],
+    },
+
+    // 10 two-turn Build -> Q&A scenarios
+    {
+      id: "Q-007",
+      kind: "qa-multi-2",
+      turns: [
+        {
+          prompt: "Build PC 50 triệu 70% fps 30% Ai đồ họa và code",
+          expectedBudgetVnd: 50_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: true,
+          expectedVendor: null,
+          explicitMinVram: null,
+        },
+        {
+          mode: "question_only",
+          prompt: "kết hợp cả tản khí và tản nước thì thêm bao nhiêu",
+          validateQa: (body, prevResult, ctx) => {
+            if (!hasText(body.summary, /không thể|chỉ.*1 bộ tản/i)) {
+              return "Expected impossibility explanation";
+            }
+            if (!cheapestAio360 || !prevResult) return "Missing prevResult/aio360";
+            const currCooler = ctx.byId.get(prevResult.selection.Cooler);
+            const delta = cheapestAio360.cheapest_price - currCooler.cheapest_price;
+            const deltaStr = formatVnd(Math.abs(delta));
+            if (delta !== 0 && !body.summary.includes(deltaStr)) {
+              return `Expected exact AIO 360mm delta ${deltaStr}, got: ${body.summary}`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "Q-008",
+      kind: "qa-multi-2",
+      turns: [
+        {
+          prompt: "Build PC tầm 35 triệu chơi game FPS",
+          expectedBudgetVnd: 35_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: false,
+          expectedVendor: null,
+          explicitMinVram: null,
+        },
+        {
+          mode: "question_only",
+          prompt: "đổi sang tản AIO 360mm tốn thêm mấy trăm",
+          validateQa: (body, prevResult, ctx) => {
+            if (!cheapestAio360 || !prevResult) return "Missing prevResult/aio360";
+            if (!body.summary.includes(formatVnd(cheapestAio360.cheapest_price))) {
+              return `Expected AIO 360mm price ${formatVnd(cheapestAio360.cheapest_price)}`;
+            }
+            const currCooler = ctx.byId.get(prevResult.selection.Cooler);
+            const delta = cheapestAio360.cheapest_price - currCooler.cheapest_price;
+            if (delta !== 0 && !body.summary.includes(formatVnd(Math.abs(delta)))) {
+              return `Expected delta ${formatVnd(Math.abs(delta))}`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "Q-009",
+      kind: "qa-multi-2",
+      turns: [
+        {
+          prompt: "Build PC 50 triệu chạy Local AI / LLM",
+          expectedBudgetVnd: 50_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: true,
+          expectedVendor: null,
+          explicitMinVram: null,
+        },
+        {
+          mode: "question_only",
+          prompt: "đổi sang tản nước AIO 360mm thì thêm bao nhiêu tiền?",
+          validateQa: (body, prevResult, ctx) => {
+            if (!cheapestAio360 || !prevResult) return "Missing prevResult/aio360";
+            if (!body.summary.includes(formatVnd(cheapestAio360.cheapest_price))) {
+              return `Expected AIO 360mm price ${formatVnd(cheapestAio360.cheapest_price)}`;
+            }
+            const currCooler = ctx.byId.get(prevResult.selection.Cooler);
+            const delta = cheapestAio360.cheapest_price - currCooler.cheapest_price;
+            if (delta !== 0 && !body.summary.includes(formatVnd(Math.abs(delta)))) {
+              return `Expected delta ${formatVnd(Math.abs(delta))}`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "Q-010",
+      kind: "qa-multi-2",
+      turns: [
+        {
+          prompt: "Build PC 45 triệu render Blender 3D",
+          expectedBudgetVnd: 45_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: true,
+          expectedVendor: null,
+          explicitMinVram: null,
+        },
+        {
+          mode: "question_only",
+          prompt: "nguồn 750W có gánh nổi không?",
+          validateQa: (body, prevResult, ctx) => {
+            const analysis = ctx.analyzeBuild(prevResult.selection, ctx.components);
+            if (!body.summary.includes("750W")) return "Expected 750W mentioned";
+            if (!hasText(body.summary, new RegExp(`${analysis.estimatedWatts}W`))) {
+              return `Expected estimatedWatts ${analysis.estimatedWatts}W in answer`;
+            }
+            if (750 >= analysis.recommendedPsuWatts) {
+              if (!hasText(body.summary, /có,\s*nguồn\s*750w|gánh tốt/i)) {
+                return `Expected verdict confirming 750W >= rec ${analysis.recommendedPsuWatts}W`;
+              }
+            } else if (!hasText(body.summary, new RegExp(`${analysis.recommendedPsuWatts}W`))) {
+              return `Expected recommended ${analysis.recommendedPsuWatts}W`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "Q-011",
+      kind: "qa-multi-2",
+      turns: [
+        {
+          prompt: "Build PC 32 triệu chọn AMD chơi game FPS",
+          expectedBudgetVnd: 32_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: false,
+          expectedVendor: "AMD",
+          explicitMinVram: null,
+        },
+        {
+          mode: "question_only",
+          prompt: "main B650M lắp vừa case không?",
+          validateQa: (body) => {
+            if (!hasText(body.summary, /lắp vừa|vừa hoàn toàn|tương thích/i)) {
+              return "Expected B650M case-fit confirmation";
+            }
+            if (!hasText(body.summary, /mATX|ATX/i)) {
+              return "Expected form factor mATX/ATX mention";
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "Q-012",
+      kind: "qa-multi-2",
+      turns: [
+        {
+          prompt: "Build PC 40 triệu cho lập trình Dev, Docker",
+          expectedBudgetVnd: 40_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: false,
+          expectedVendor: null,
+          explicitMinVram: null,
+        },
+        {
+          mode: "question_only",
+          prompt: "nâng SSD lên 2TB thêm bao nhiêu tiền?",
+          validateQa: (body, prevResult, ctx) => {
+            if (!ssd2tb || !prevResult) return "Missing ssd2tb";
+            if (!body.summary.includes(formatVnd(ssd2tb.cheapest_price))) {
+              return `Expected SSD 2TB price ${formatVnd(ssd2tb.cheapest_price)}`;
+            }
+            const currSsd = ctx.byId.get(prevResult.selection.SSD);
+            const delta = ssd2tb.cheapest_price - currSsd.cheapest_price;
+            if (delta !== 0 && !body.summary.includes(formatVnd(Math.abs(delta)))) {
+              return `Expected SSD 2TB delta ${formatVnd(Math.abs(delta))}`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "Q-013",
+      kind: "qa-multi-2",
+      turns: [
+        {
+          prompt: "Build PC 45 triệu chạy Local AI LLM",
+          expectedBudgetVnd: 45_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: true,
+          expectedVendor: null,
+          explicitMinVram: null,
+        },
+        {
+          mode: "question_only",
+          prompt: "nâng RAM lên 64GB thêm bao nhiêu?",
+          validateQa: (body, prevResult, ctx) => {
+            if (!ram64Ddr5 || !prevResult) return "Missing ram64Ddr5";
+            if (!body.summary.includes(formatVnd(ram64Ddr5.cheapest_price))) {
+              return `Expected RAM 64GB price ${formatVnd(ram64Ddr5.cheapest_price)}`;
+            }
+            const currRam = ctx.byId.get(prevResult.selection.RAM);
+            const delta = ram64Ddr5.cheapest_price - currRam.cheapest_price;
+            if (delta !== 0 && !body.summary.includes(formatVnd(Math.abs(delta)))) {
+              return `Expected RAM 64GB delta ${formatVnd(Math.abs(delta))}`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "Q-014",
+      kind: "qa-multi-2",
+      turns: [
+        {
+          prompt: "Build PC 30 triệu chơi game FPS",
+          expectedBudgetVnd: 30_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: false,
+          expectedVendor: null,
+          explicitMinVram: null,
+        },
+        {
+          mode: "question_only",
+          prompt: "lên nguồn 850W thêm mấy trăm?",
+          validateQa: (body, prevResult, ctx) => {
+            if (!psu850 || !prevResult) return "Missing psu850";
+            if (!body.summary.includes(formatVnd(psu850.cheapest_price))) {
+              return `Expected PSU 850W price ${formatVnd(psu850.cheapest_price)}`;
+            }
+            const currPsu = ctx.byId.get(prevResult.selection.PSU);
+            const delta = psu850.cheapest_price - currPsu.cheapest_price;
+            if (delta !== 0 && !body.summary.includes(formatVnd(Math.abs(delta)))) {
+              return `Expected PSU 850W delta ${formatVnd(Math.abs(delta))}`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "Q-015",
+      kind: "qa-multi-2",
+      turns: [
+        {
+          prompt: "Build PC 50 triệu vừa chơi game FPS vừa làm đồ họa",
+          expectedBudgetVnd: 50_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: true,
+          expectedVendor: null,
+          explicitMinVram: null,
+        },
+        {
+          mode: "question_only",
+          prompt: "cấu hình này có bị nghẽn cổ chai không?",
+          validateQa: (body, prevResult, ctx) => {
+            const analysis = ctx.analyzeBuild(prevResult.selection, ctx.components);
+            if (!body.summary.includes(analysis.bottleneckSummary.title)) {
+              return `Expected bottleneck verdict "${analysis.bottleneckSummary.title}"`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+    {
+      id: "Q-016",
+      kind: "qa-multi-2",
+      turns: [
+        {
+          prompt: "Build PC 25 triệu chơi game FPS",
+          expectedBudgetVnd: 25_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: false,
+          expectedVendor: null,
+          explicitMinVram: null,
+        },
+        {
+          mode: "question_only",
+          prompt: "case này có lắp vừa tản nước AIO 360mm không?",
+          validateQa: (body, prevResult, ctx) => {
+            const currCase = ctx.byId.get(prevResult.selection.Case);
+            const caseP = ctx.inferCaseProfile(currCase);
+            if (caseP.maxRadiatorMm >= 360) {
+              if (!hasText(body.summary, /có,\s*lắp vừa|360mm/i)) {
+                return `Expected confirmation that ${currCase.name} supports 360mm`;
+              }
+            } else if (
+              !hasText(body.summary, /không vừa/i) ||
+              !body.summary.includes(`${caseP.maxRadiatorMm}mm`)
+            ) {
+              return `Expected clear rejection noting max ${caseP.maxRadiatorMm}mm`;
+            }
+            return null;
+          },
+        },
+      ],
+    },
+
+    // 4 three-turn Build -> Q&A -> Confirmed Build/Modify scenarios
+    {
+      id: "Q-017",
+      kind: "qa-multi-3",
+      turns: [
+        {
+          prompt: "Build PC 50 triệu 70% fps 30% Ai đồ họa và code",
+          expectedBudgetVnd: 50_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: true,
+          expectedVendor: null,
+          explicitMinVram: null,
+        },
+        {
+          mode: "question_only",
+          prompt: "đổi sang tản nước AIO 360mm thì thêm bao nhiêu tiền?",
+          validateQa: (body) => {
+            if (
+              !cheapestAio360 ||
+              !body.summary.includes(formatVnd(cheapestAio360.cheapest_price))
+            ) {
+              return "Expected real AIO 360mm price";
+            }
+            return null;
+          },
+        },
+        {
+          prompt: "thêm 5 triệu đi",
+          expectedBudgetVnd: 55_000_000,
+          strict: false,
+          isRelative: true,
+          isIncrease: true,
+          needsHighVram: true,
+          expectedVendor: null,
+          explicitMinVram: null,
+        },
+      ],
+    },
+    {
+      id: "Q-018",
+      kind: "qa-multi-3",
+      turns: [
+        {
+          prompt: "Build PC 50 triệu 70% fps 30% Ai đồ họa và code",
+          expectedBudgetVnd: 50_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: true,
+          expectedVendor: null,
+          explicitMinVram: null,
+        },
+        {
+          mode: "question_only",
+          prompt: "kết hợp cả tản khí và tản nước thì thêm bao nhiêu",
+          validateQa: (body) => {
+            if (!hasText(body.summary, /không thể|chỉ.*1 bộ tản/i)) {
+              return "Expected physical impossibility explanation";
+            }
+            return null;
+          },
+        },
+        {
+          prompt: "đổi sang tản nước AIO 360mm đi",
+          expectedBudgetVnd: 50_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: true,
+          expectedVendor: null,
+          explicitMinVram: null,
+          expectCoolerType: "aio-360",
+        },
+      ],
+    },
+    {
+      id: "Q-019",
+      kind: "qa-multi-3",
+      turns: [
+        {
+          prompt: "Build PC 42 triệu chọn AMD chạy Local AI LLM",
+          expectedBudgetVnd: 42_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: true,
+          expectedVendor: "AMD",
+          explicitMinVram: null,
+        },
+        {
+          mode: "question_only",
+          prompt: "CPU Intel Core Ultra 7 270K Plus giá bao nhiêu?",
+          validateQa: (body) => {
+            if (
+              !cpu270KPlus ||
+              !body.summary.includes(formatVnd(cpu270KPlus.cheapest_price))
+            ) {
+              return `Expected 270K Plus price ${formatVnd(cpu270KPlus?.cheapest_price ?? 0)}`;
+            }
+            return null;
+          },
+        },
+        {
+          prompt: "thêm 5 triệu đi",
+          expectedBudgetVnd: 47_000_000,
+          strict: false,
+          isRelative: true,
+          isIncrease: true,
+          needsHighVram: true,
+          expectedVendor: "AMD",
+          explicitMinVram: null,
+        },
+      ],
+    },
+    {
+      id: "Q-020",
+      kind: "qa-multi-3",
+      turns: [
+        {
+          prompt: "Build PC 38 triệu render Blender 3D",
+          expectedBudgetVnd: 38_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: true,
+          expectedVendor: null,
+          explicitMinVram: null,
+        },
+        {
+          mode: "question_only",
+          prompt: "nguồn 750W có gánh nổi không?",
+          validateQa: (body) => {
+            if (!body.summary.includes("750W")) return "Expected 750W evaluation";
+            return null;
+          },
+        },
+        {
+          prompt: "nâng lên VGA 16GB VRAM",
+          expectedBudgetVnd: 38_000_000,
+          strict: false,
+          isRelative: false,
+          isIncrease: false,
+          needsHighVram: true,
+          expectedVendor: null,
+          explicitMinVram: 16,
+        },
+      ],
+    },
+  ];
+
+  scenarios.push(...qaScenarios);
   return scenarios;
 }
 
@@ -549,6 +1161,67 @@ async function runScenario(scenario, baseUrl, context) {
       };
     }
 
+    if (turn.mode === "question_only") {
+      if (status !== 200 || body.ok !== true) {
+        return {
+          id: scenario.id,
+          passed: false,
+          reason: `Turn ${ti + 1} ("${turn.prompt}") Q&A expected HTTP 200 ok:true, got HTTP ${status}: ${JSON.stringify(body)}`,
+          turns: turnLogs,
+        };
+      }
+      if (body.intent_type !== "question_only") {
+        return {
+          id: scenario.id,
+          passed: false,
+          reason: `Turn ${ti + 1} ("${turn.prompt}") expected intent_type=question_only, got ${body.intent_type}`,
+          turns: turnLogs,
+        };
+      }
+      if (
+        body.selection !== undefined ||
+        body.selected_part_ids !== undefined ||
+        body.explanations !== undefined ||
+        body.total_price !== undefined
+      ) {
+        return {
+          id: scenario.id,
+          passed: false,
+          reason: `Turn ${ti + 1} ("${turn.prompt}") question_only leaked build fields (selection/selected_part_ids/explanations/total_price)`,
+          turns: turnLogs,
+        };
+      }
+      if (typeof body.summary !== "string" || body.summary.trim().length < 20) {
+        return {
+          id: scenario.id,
+          passed: false,
+          reason: `Turn ${ti + 1} Q&A missing substantive summary`,
+          turns: turnLogs,
+        };
+      }
+      if (turn.validateQa) {
+        const qaErr = turn.validateQa(body, prevResult, context);
+        if (qaErr) {
+          return {
+            id: scenario.id,
+            passed: false,
+            reason: `Turn ${ti + 1} ("${turn.prompt}") Q&A assertion failed: ${qaErr}`,
+            turns: turnLogs,
+          };
+        }
+      }
+      turnLogs.push({
+        turn: ti + 1,
+        mode: "question_only",
+        prompt: turn.prompt,
+      });
+      messages.push({
+        role: "assistant",
+        content: body.summary,
+      });
+      continue;
+    }
+
     const minRatio = turn.isRelative ? 0.96 : 0.93;
     const maxRatio = turn.isRelative ? 1.03 : 1.05;
     const minAllowed = Math.round(turn.expectedBudgetVnd * minRatio);
@@ -574,6 +1247,15 @@ async function runScenario(scenario, baseUrl, context) {
         id: scenario.id,
         passed: false,
         reason: `Turn ${ti + 1} ("${turn.prompt}") expected HTTP 200 ok:true, got HTTP ${status}: ${JSON.stringify(body)}`,
+        turns: turnLogs,
+      };
+    }
+
+    if (body.intent_type !== "build_or_modify") {
+      return {
+        id: scenario.id,
+        passed: false,
+        reason: `Turn ${ti + 1} ("${turn.prompt}") expected intent_type=build_or_modify, got ${body.intent_type}`,
         turns: turnLogs,
       };
     }
@@ -652,6 +1334,15 @@ async function runScenario(scenario, baseUrl, context) {
     const cpuProf = inferCpuProfile(cpuComp);
     const gpuProf = inferGpuProfile(vgaComp);
     const coolerProf = inferCoolerProfile(coolerComp);
+
+    if (turn.expectCoolerType && coolerProf.type !== turn.expectCoolerType) {
+      return {
+        id: scenario.id,
+        passed: false,
+        reason: `Turn ${ti + 1} ("${turn.prompt}") expected cooler type ${turn.expectCoolerType}, got ${coolerComp.name} (${coolerProf.type})`,
+        turns: turnLogs,
+      };
+    }
 
     // Invariant 3: No CPU downgrade when budget increases from previous build
     if (turn.isIncrease && prevResult) {
@@ -767,6 +1458,38 @@ async function main() {
     const pcBuilder = req(path.join(tempDir, "pc-builder.js"));
     const autoBuilder = req(path.join(tempDir, "auto-builder.js"));
 
+    const priced = components
+      .filter((c) => c.cheapest_price !== null && c.cheapest_price > 0)
+      .sort((a, b) => a.cheapest_price - b.cheapest_price);
+    const catalogInfo = {
+      cheapestAio360: priced.find(
+        (c) =>
+          c.category === "Cooler" &&
+          pcBuilder.inferCoolerProfile(c).type === "aio-360"
+      ),
+      cheapestAio240: priced.find(
+        (c) =>
+          c.category === "Cooler" &&
+          pcBuilder.inferCoolerProfile(c).type === "aio-240"
+      ),
+      rtx5070Ti: byId.get("vga-rtx-5070-ti-16gb"),
+      ssd2tb: priced.find(
+        (c) =>
+          c.category === "SSD" && pcBuilder.inferSsdProfile(c).capacityTb >= 2
+      ),
+      ram64Ddr5: priced.find(
+        (c) =>
+          c.category === "RAM" &&
+          pcBuilder.inferRamProfile(c).capacityGb >= 64 &&
+          pcBuilder.inferRamProfile(c).type === "DDR5"
+      ),
+      psu850: priced.find(
+        (c) =>
+          c.category === "PSU" && pcBuilder.inferPsuProfile(c).watts >= 850
+      ),
+      cpu270KPlus: byId.get("cpu-core-ultra-7-270k-plus"),
+    };
+
     const probeMin = autoBuilder.autoBuildPc(
       { budgetVnd: 1, priority: "balanced" },
       components
@@ -786,7 +1509,7 @@ async function main() {
       await waitForServer(baseUrl);
     }
 
-    const scenarios = buildScenarios(rng);
+    const scenarios = buildScenarios(rng, catalogInfo);
     const context = {
       components,
       byId,
@@ -795,6 +1518,9 @@ async function main() {
       inferCpuProfile: pcBuilder.inferCpuProfile,
       inferGpuProfile: pcBuilder.inferGpuProfile,
       inferCoolerProfile: pcBuilder.inferCoolerProfile,
+      inferCaseProfile: pcBuilder.inferCaseProfile,
+      inferPsuProfile: pcBuilder.inferPsuProfile,
+      inferMbProfile: pcBuilder.inferMbProfile,
       computeCpuPowerScore: autoBuilder.computeCpuPowerScore,
     };
 
@@ -821,7 +1547,7 @@ async function main() {
       `\n=== PC Advisor Fuzz Evaluation (seed=${seed}, globalMin=${formatVnd(globalMinBuildPrice)}) ===`
     );
     console.log(
-      `Scenarios: ${results.length} total (${scenarios.filter((s) => s.kind.startsWith("single")).length} single-turn, ${scenarios.filter((s) => s.kind.startsWith("multi")).length} multi-turn) | Turns verified: ${totalTurns}`
+      `Scenarios: ${results.length} total (${scenarios.filter((s) => s.kind.startsWith("single")).length} single-turn, ${scenarios.filter((s) => s.kind.startsWith("multi")).length} multi-turn, ${scenarios.filter((s) => s.kind.startsWith("qa")).length} Q&A) | Turns verified: ${totalTurns}`
     );
     console.log(
       `Result: ${passed.length}/${results.length} PASSED | ${failed.length} FAILED`

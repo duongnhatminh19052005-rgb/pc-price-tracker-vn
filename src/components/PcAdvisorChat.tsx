@@ -101,7 +101,9 @@ export function PcAdvisorChat({ onApplyBuild }: Props) {
       const payload: AdvisorMessage[] = next.map((e) => ({
         role: e.role,
         content:
-          e.role === "assistant" && e.result
+          e.role === "assistant" &&
+          e.result &&
+          e.result.intent_type === "build_or_modify"
             ? `${e.result.summary}\nParts: ${e.result.selected_part_ids.join(", ")}`
             : e.content,
       }));
@@ -122,7 +124,9 @@ export function PcAdvisorChat({ onApplyBuild }: Props) {
       } else {
         const result = json as AdvisorResponse;
         setEntries([...next, { role: "assistant", content: result.summary, result }]);
-        onApplyBuild(result.selection);
+        if (result.intent_type === "build_or_modify") {
+          onApplyBuild(result.selection);
+        }
       }
     } catch {
       setEntries([
@@ -245,29 +249,44 @@ export function PcAdvisorChat({ onApplyBuild }: Props) {
                     {e.result.notice && (
                       <p className="text-xs text-amber-300">{e.result.notice}</p>
                     )}
-                    <ul className="space-y-1.5 text-xs">
-                      {e.result.explanations.map((x) => (
-                        <li key={x.part_id}>
-                          <span className="font-semibold text-emerald-300">
-                            {x.category}:
-                          </span>{" "}
-                          {x.text}
-                        </li>
-                      ))}
-                    </ul>
-                    <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="font-mono text-xs text-[#9BA3B0]">
-                        Tổng {formatVND(e.result.total_price)} ·{" "}
+                    {e.result.intent_type === "build_or_modify" ? (
+                      <>
+                        <ul className="space-y-1.5 text-xs">
+                          {e.result.explanations.map((x) => (
+                            <li key={x.part_id}>
+                              <span className="font-semibold text-emerald-300">
+                                {x.category}:
+                              </span>{" "}
+                              {x.text}
+                            </li>
+                          ))}
+                        </ul>
+                        <div className="flex items-center justify-between gap-2 pt-1">
+                          <span className="font-mono text-xs text-[#9BA3B0]">
+                            Tổng {formatVND(e.result.total_price)} ·{" "}
+                            {e.result.source === "gemini"
+                              ? e.result.model
+                              : "bộ nội bộ"}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (e.result?.intent_type === "build_or_modify") {
+                                onApplyBuild(e.result.selection);
+                              }
+                            }}
+                            className="rounded-md border border-emerald-400/40 px-2 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-400/10"
+                          >
+                            Áp dụng cấu hình này
+                          </button>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="pt-1 font-mono text-xs text-[#9BA3B0]">
+                        Tư vấn kỹ thuật ·{" "}
                         {e.result.source === "gemini" ? e.result.model : "bộ nội bộ"}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => onApplyBuild(e.result!.selection)}
-                        className="rounded-md border border-emerald-400/40 px-2 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-400/10"
-                      >
-                        Áp dụng cấu hình này
-                      </button>
-                    </div>
+                      </div>
+                    )}
                   </>
                 )}
               </div>

@@ -12,8 +12,11 @@ export interface AdvisorExplanation {
   text: string;
 }
 
-export interface AdvisorResponse {
+export type AdvisorIntentType = "build_or_modify" | "question_only";
+
+export interface AdvisorBuildResponse {
   ok: true;
+  intent_type: "build_or_modify";
   source: "gemini" | "local";
   model: string;
   selected_part_ids: string[];
@@ -23,6 +26,17 @@ export interface AdvisorResponse {
   total_price: number;
   notice?: string;
 }
+
+export interface AdvisorQuestionResponse {
+  ok: true;
+  intent_type: "question_only";
+  source: "gemini" | "local";
+  model: string;
+  summary: string;
+  notice?: string;
+}
+
+export type AdvisorResponse = AdvisorBuildResponse | AdvisorQuestionResponse;
 
 export interface AdvisorError {
   ok: false;

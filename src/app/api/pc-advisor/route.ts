@@ -9,16 +9,23 @@ import { formatVND } from "@/lib/format";
 import { getLatestData } from "@/lib/data";
 import {
   BUILDER_CATEGORIES,
+  analyzeBuild,
+  inferCaseProfile,
   inferCoolerProfile,
   inferCpuProfile,
   inferGpuProfile,
   inferMbProfile,
+  inferPsuProfile,
+  inferRamProfile,
+  inferSsdProfile,
   type BuildSelection,
 } from "@/lib/pc-builder";
 import type {
+  AdvisorBuildResponse,
   AdvisorExplanation,
+  AdvisorIntentType,
   AdvisorMessage,
-  AdvisorResponse,
+  AdvisorQuestionResponse,
 } from "@/lib/pc-advisor";
 import type { ComponentCategory, TrackedComponent } from "@/lib/types";
 
@@ -655,6 +662,57 @@ interface PreviousBuildContext {
   previousTargetBudget: number | null;
 }
 
+function detectLocalIntentType(latestUserText: string): AdvisorIntentType {
+  const t = latestUserText.trim().toLowerCase();
+  if (!t) return "build_or_modify";
+
+  // Kiểm tra vật lý phi thực tế: lắp chung / kết hợp cả tản khí lẫn tản nước cho 1 CPU -> luôn là hỏi đáp kỹ thuật
+  if (
+    /(?:kết\s*hợp|lắp\s*(?:cả|chung|song\s*song|cùng\s*lúc)|dùng\s*(?:cả|chung|song\s*song)|gắn\s*(?:cả|chung))[^.!?\n]{0,45}(?:tản(?:\s*nhiệt)?\s*khí|khí)[^.!?\n]{0,45}(?:tản(?:\s*nhiệt)?\s*nước|aio|nước)|(?:tản(?:\s*nhiệt)?\s*khí)\s*(?:và|với|lẫn|\+)\s*(?:tản(?:\s*nhiệt)?\s*nước|aio)|(?:tản(?:\s*nhiệt)?\s*nước|aio)\s*(?:và|với|lẫn|\+)\s*(?:tản(?:\s*nhiệt)?\s*khí)/i.test(
+      t
+    )
+  ) {
+    return "question_only";
+  }
+
+  const isExplicitBuildWithBudget =
+    /(?:build\s*pc|lên\s*cấu\s*hình|tư\s*vấn\s*cấu\s*hình|dựng\s*cấu\s*hình)/i.test(
+      t
+    ) && extractBudget(t) !== null;
+  if (isExplicitBuildWithBudget) {
+    return "build_or_modify";
+  }
+
+  // Hỏi giá / hỏi mức chênh lệch nâng cấp mà chưa chốt đổi
+  if (
+    /(?:thêm|tốn\s*thêm|bù\s*thêm|chênh(?:\s*lệch)?|đắt\s*hơn|rẻ\s*hơn|mất\s*thêm|hết|giá(?:\s*hiện\s*tại|\s*bán)?)\s*(?:khoảng\s*|tầm\s*)?(?:bao\s*nhiêu|mấy\s*(?:trăm|triệu|củ|chục|k|ngàn|nghìn)?|bnhiêu|bn)\b|(?:bao\s*nhiêu(?:\s*tiền)?|mấy\s*trăm(?:\s*(?:k|nghìn|ngàn))?|chênh\s*bao\s*nhiêu|giá\s*bao\s*nhiêu)/i.test(
+      t
+    )
+  ) {
+    return "question_only";
+  }
+
+  // Hỏi khả năng gánh tải nguồn / tương thích kích thước / nghẽn cổ chai / so sánh kỹ thuật
+  if (
+    /(?:có\s*(?:gánh|chịu|cân|chạy|đủ|vừa|lắp\s*vừa|lắp\s*được|lắp\s*chung|tương\s*thích|nghẽn|bị\s*nghẽn|cần|nên|hỗ\s*trợ|ổn|mát|nóng|dư|thiếu)[^.!?\n]{0,70}?(?:không|ko|\bk\b|chưa|nhỉ|hông|\?))|(?:lắp\s*vừa\s*(?:case|vỏ|main)|vừa\s*(?:case|vỏ)\s*(?:không|ko|\?)|gánh\s*nổi\s*(?:không|ko|\?)|đủ\s*(?:công\s*suất|nguồn|vram|ram)\s*(?:không|ko|\?)|nghẽn\s*cổ\s*chai\s*(?:không|ko|\?)|được\s*(?:không|ko)\s*\??$)|(?:khác\s*gì\s*nhau|khác\s*nhau\s*(?:như\s*thế\s*nào|gì|chỗ\s*nào)|nên\s*chọn\s+[^.!?\n]{2,45}\s+hay\s+|so\s*sánh\s+[^.!?\n]{2,50}|tại\s*sao|vì\s*sao|là\s*gì\s*\??$)/i.test(
+      t
+    )
+  ) {
+    return "question_only";
+  }
+
+  return "build_or_modify";
+}
+
+function getBuildUserTexts(messages: AdvisorMessage[]): string[] {
+  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
+  if (userTexts.length <= 1) return userTexts;
+  return userTexts.filter((text, idx) => {
+    if (idx === userTexts.length - 1) return true;
+    return detectLocalIntentType(text) !== "question_only";
+  });
+}
+
 function extractPreviousBuild(
   messages: AdvisorMessage[],
   components: TrackedComponent[]
@@ -663,7 +721,7 @@ function extractPreviousBuild(
   for (let i = messages.length - 1; i >= 0; i--) {
     const m = messages[i];
     if (m.role !== "assistant") continue;
-    const partsMatch = m.content.match(/Parts:\s*([^\n]+)/i);
+    const partsMatch = m.content.match(/^Parts:\s*([^\n]+)/im);
     if (!partsMatch) continue;
     const ids = partsMatch[1]
       .split(",")
@@ -708,7 +766,7 @@ function resolveBudgetTimeline(
   messages: AdvisorMessage[],
   previousBuild: PreviousBuildContext | null
 ): BudgetTimeline {
-  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
+  const userTexts = getBuildUserTexts(messages);
   let runningBudget: number | null = null;
   let latestUpdate: BudgetUpdate | null = null;
 
@@ -766,7 +824,7 @@ function resolveBudgetTimeline(
 function detectCpuVendorPreference(
   messages: AdvisorMessage[]
 ): "Intel" | "AMD" | null {
-  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
+  const userTexts = getBuildUserTexts(messages);
   for (let i = userTexts.length - 1; i >= 0; i--) {
     const t = userTexts[i];
     const intelMatch = t.match(
@@ -785,7 +843,7 @@ function detectCpuVendorPreference(
 }
 
 function detectExplicitMinVram(messages: AdvisorMessage[]): number | null {
-  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
+  const userTexts = getBuildUserTexts(messages);
   for (let i = userTexts.length - 1; i >= 0; i--) {
     const t = userTexts[i];
     const m = t.match(
@@ -800,7 +858,7 @@ function detectExplicitMinVram(messages: AdvisorMessage[]): number | null {
 }
 
 function hasStrictBudgetKeyword(messages: AdvisorMessage[]): boolean {
-  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
+  const userTexts = getBuildUserTexts(messages);
   if (userTexts.length === 0) return false;
   let targetText = userTexts[userTexts.length - 1];
   for (let i = userTexts.length - 1; i >= 0; i--) {
@@ -812,6 +870,92 @@ function hasStrictBudgetKeyword(messages: AdvisorMessage[]): boolean {
   return /(tối đa|toi da|không vượt quá|khong vuot qua|ko vượt quá|không quá|khong qua|ngân sách cứng|ngan sach cung|chốt cứng|chot cung|\bcứng\b)/i.test(
     targetText
   );
+}
+
+function detectLocalExplicitPartLocks(
+  latestUserText: string,
+  components: TrackedComponent[],
+  previousBuild: PreviousBuildContext | null,
+  byId: Map<string, TrackedComponent>
+): string[] {
+  if (detectLocalIntentType(latestUserText) !== "build_or_modify") return [];
+  if (
+    !/(?:đổi\s*(?:sang|qua)|chuyển\s*(?:sang|qua)|thay\s*(?:bằng|sang)|nâng(?:\s*cấp)?\s*(?:lên|sang)?|lên\s*(?:tản|ssd|ram|nguồn|case|main)|dùng\s*(?:tản|aio|ssd|ram|nguồn))/i.test(
+      latestUserText
+    )
+  ) {
+    return [];
+  }
+
+  const t = latestUserText.toLowerCase();
+  const priced = components
+    .filter((c) => c.cheapest_price !== null && c.cheapest_price > 0)
+    .sort((a, b) => (a.cheapest_price ?? 0) - (b.cheapest_price ?? 0));
+  const locks: string[] = [];
+
+  if (/aio\s*360|tản(?:\s*nhiệt)?\s*(?:nước)?\s*360|\b360\s*mm\b/i.test(t)) {
+    const aio360 = priced.find(
+      (c) => c.category === "Cooler" && inferCoolerProfile(c).type === "aio-360"
+    );
+    if (aio360) locks.push(aio360.id);
+  } else if (/aio\s*240|tản(?:\s*nhiệt)?\s*(?:nước)?\s*240|\b240\s*mm\b/i.test(t)) {
+    const aio240 = priced.find(
+      (c) => c.category === "Cooler" && inferCoolerProfile(c).type === "aio-240"
+    );
+    if (aio240) locks.push(aio240.id);
+  } else if (
+    /(?:đổi|chuyển|thay|nâng|lên|dùng)\s*(?:sang|qua|bằng)?\s*(?:tản\s*(?:nhiệt\s*)?nước|aio)\b/i.test(
+      t
+    )
+  ) {
+    const anyAio = priced.find(
+      (c) => c.category === "Cooler" && inferCoolerProfile(c).radiatorMm >= 240
+    );
+    if (anyAio) locks.push(anyAio.id);
+  }
+
+  if (/\b2\s*tb\b/i.test(t)) {
+    const ssd2tb = priced.find(
+      (c) => c.category === "SSD" && inferSsdProfile(c).capacityTb >= 2
+    );
+    if (ssd2tb) locks.push(ssd2tb.id);
+  } else if (/990\s*pro/i.test(t)) {
+    const ssd990 = priced.find(
+      (c) => c.category === "SSD" && /990\s*pro/i.test(c.name)
+    );
+    if (ssd990) locks.push(ssd990.id);
+  }
+
+  if (/\b64\s*gb\b(?!\s*vram)/i.test(t)) {
+    const prevMb = previousBuild?.selection.Mainboard
+      ? byId.get(previousBuild.selection.Mainboard)
+      : undefined;
+    const preferDdr4 = prevMb ? inferMbProfile(prevMb).ramSupport === "DDR4" : false;
+    const ram64 =
+      priced.find(
+        (c) =>
+          c.category === "RAM" &&
+          inferRamProfile(c).capacityGb >= 64 &&
+          inferRamProfile(c).type === (preferDdr4 ? "DDR4" : "DDR5")
+      ) ??
+      priced.find(
+        (c) => c.category === "RAM" && inferRamProfile(c).capacityGb >= 64
+      );
+    if (ram64) locks.push(ram64.id);
+  }
+
+  const psuMatch = t.match(/(?:nguồn|psu|lên)\s*(\d{3,4})\s*w\b/i);
+  if (psuMatch) {
+    const watts = parseInt(psuMatch[1], 10);
+    if (watts >= 550 && watts <= 1200) {
+      const psu = priced.find(
+        (c) => c.category === "PSU" && inferPsuProfile(c).watts >= watts
+      );
+      if (psu) locks.push(psu.id);
+    }
+  }
+
+  return locks;
 }
 
 function detectPriority(text: string): AutoBuildPriority {
@@ -1002,6 +1146,7 @@ function getDynamicPriceAnchors(
 }
 
 interface AdvisorIntent {
+  intentType: AdvisorIntentType;
   budgetVnd: number;
   hasExplicitBudget: boolean;
   strictBudget: boolean;
@@ -1033,6 +1178,7 @@ function buildIntentExtractionPrompt(
   return `Bạn là bộ phân tích ý định xây dựng cấu hình PC từ hội thoại tiếng Việt.
 Hãy đọc toàn bộ lịch sử chat và tin nhắn mới nhất để trích xuất yêu cầu hiện tại của người dùng thành JSON thuần:
 {
+  "intentType": "build_or_modify" | "question_only",
   "budgetVnd": 50000000,
   "strictBudget": false,
   "isRelativeAdjustment": false,
@@ -1046,7 +1192,11 @@ Hãy đọc toàn bộ lịch sử chat và tin nhắn mới nhất để trích
 }
 
 Quy tắc:
+- intentType:
+  * Chọn "question_only" khi người dùng chỉ đang hỏi thắc mắc kỹ thuật, kiểm tra tính khả thi vật lý (VD: kết hợp/lắp chung cả tản khí lẫn tản nước), hỏi tương thích (VD: "nguồn 750W có gánh nổi không?", "main B650M lắp vừa case không?", "RAM DDR4 lắp main AM5 được không?", "có nghẽn cổ chai không?"), hoặc hỏi chi phí/giá ("đổi sang tản AIO 360mm tốn thêm mấy trăm", "nâng SSD 2TB thêm bao nhiêu tiền?", "RTX 5070 Ti giá bao nhiêu?") mà CHƯA chốt build mới hay chốt đổi cấu hình.
+  * Chọn "build_or_modify" khi người dùng yêu cầu build PC mới hoặc chốt lệnh sửa cấu hình / tăng giảm ngân sách (VD: "Build PC 50 triệu...", "thêm 5 triệu đi", "bớt 5 triệu", "đổi sang tản nước AIO 360mm đi", "đổi sang CPU Intel", "nâng lên VGA 16GB VRAM").
 - budgetVnd: Tổng ngân sách mục tiêu MỚI bằng VNĐ. Nếu người dùng điều chỉnh tương đối từ cấu hình trước (VD trước đó 50 triệu rồi nói "thêm 5 triệu", "tăng 3tr", "bớt 5 triệu", "nâng lên 55 triệu"), PHẢI tính tổng mới (50000000 + 5000000 = 55000000) chứ KHÔNG trả về số chênh lệch 5000000. Nếu không nêu rõ thì trả về 25000000.
+- Nếu trong lịch sử trước đó có câu hỏi chỉ để hỏi giá / hỏi kỹ thuật (VD hỏi giá CPU hãng khác), KHÔNG tự đổi hãng CPU hoặc đổi ngân sách theo câu hỏi tham khảo đó trừ khi người dùng chốt đổi.
 - isRelativeAdjustment: true nếu tin nhắn mới nhất là lệnh điều chỉnh ngân sách tương đối/nối tiếp từ cấu hình trước ("thêm X triệu", "tăng X triệu", "bớt X triệu", "nâng lên X triệu", "giảm xuống X triệu"). Mặc định false.
 - budgetDirection: "increase" nếu tăng ngân sách so với lượt trước, "decrease" nếu giảm, "same" nếu giữ nguyên, "new" nếu là yêu cầu mới đầu tiên.
 - preferredCpuVendor: "Intel" nếu người dùng yêu cầu CPU Intel/Core Ultra/Core i; "AMD" nếu yêu cầu CPU AMD/Ryzen; còn lại null.
@@ -1054,7 +1204,7 @@ Quy tắc:
 - strictBudget: true CHỈ KHI người dùng ghi rõ "tối đa", "không vượt quá", "cứng", "không quá". Mặc định là false (cho phép linh hoạt ±5%, hoặc ±3% khi điều chỉnh tương đối).
 - priority: chọn "gpu" nếu ưu tiên Gaming / FPS / AI / LLM / Blender / Đồ họa / 3D; "cpu" nếu ưu tiên CPU; "ram-ssd" nếu chỉ thiên về Dev / Docker / nhiều RAM không game/AI; còn lại "balanced".
 - needsHighVram: true nếu nhắc AI, LLM, Stable Diffusion, ComfyUI, Blender, dựng phim 3D/4K, render, đồ họa.
-- lockedPartIds: CHỈ điền ID hợp lệ từ DANH MỤC dưới đây nếu người dùng chỉ đích danh linh kiện cụ thể hoặc yêu cầu giữ/đổi từ cấu hình trước (tối đa 1 ID mỗi loại). Nếu không yêu cầu cụ thể thì để [].
+- lockedPartIds: CHỈ điền ID hợp lệ từ DANH MỤC dưới đây nếu người dùng chỉ đích danh linh kiện cụ thể hoặc chốt đổi từ cấu hình trước (tối đa 1 ID mỗi loại). Nếu không yêu cầu cụ thể thì để [].
 - userGoalSummary: ví dụ "70% gaming FPS, 30% làm việc AI, đồ họa và lập trình".
 ${anchorsSection}
 DANH MỤC HỢP LỆ (id | loại | tên):
@@ -1084,6 +1234,22 @@ function filterLocksAgainstVendor(
   });
 }
 
+function mergeLockedPartIds(
+  primaryLocks: string[],
+  secondaryLocks: string[],
+  vendor: "Intel" | "AMD" | null,
+  byId: Map<string, TrackedComponent>
+): string[] {
+  const byCategory = new Map<ComponentCategory, string>();
+  for (const id of [...primaryLocks, ...secondaryLocks]) {
+    const comp = byId.get(id);
+    if (comp && !byCategory.has(comp.category)) {
+      byCategory.set(comp.category, comp.id);
+    }
+  }
+  return filterLocksAgainstVendor(Array.from(byCategory.values()), vendor, byId);
+}
+
 async function extractAdvisorIntent(
   apiKey: string,
   messages: AdvisorMessage[],
@@ -1092,21 +1258,37 @@ async function extractAdvisorIntent(
   previousBuild: PreviousBuildContext | null,
   anchorsText: string
 ): Promise<{ intent: AdvisorIntent; keyInvalid: boolean }> {
-  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
-  const latestUserText = userTexts[userTexts.length - 1] ?? "";
+  const allUserTexts = messages
+    .filter((m) => m.role === "user")
+    .map((m) => m.content);
+  const buildUserTexts = getBuildUserTexts(messages);
+  const latestUserText = allUserTexts[allUserTexts.length - 1] ?? "";
+  const localIntentType = detectLocalIntentType(latestUserText);
   const timeline = resolveBudgetTimeline(messages, previousBuild);
-  const combinedUserText = userTexts.join(" ");
+  const combinedUserText = buildUserTexts.join(" ");
   const latestHasWorkload =
     detectPriority(latestUserText) !== "balanced" ||
     detectNeedsHighVram(latestUserText);
   const analysisText = latestHasWorkload ? latestUserText : combinedUserText;
 
+  const byId = new Map(
+    components
+      .filter((c) => c.cheapest_price !== null && c.cheapest_price > 0)
+      .map((c) => [c.id, c])
+  );
+
   const localPriority = detectPriority(analysisText);
   const localNeedsHighVram = detectNeedsHighVram(analysisText);
   const localVendor = detectCpuVendorPreference(messages);
   const localMinVram = detectExplicitMinVram(messages);
+  const localExplicitLocks = filterLocksAgainstVendor(
+    detectLocalExplicitPartLocks(latestUserText, components, previousBuild, byId),
+    localVendor,
+    byId
+  );
 
   const localIntent: AdvisorIntent = {
+    intentType: localIntentType,
     budgetVnd: timeline.budgetVnd,
     hasExplicitBudget: timeline.hasExplicitBudget,
     strictBudget: hasStrictBudgetKeyword(messages),
@@ -1115,8 +1297,9 @@ async function extractAdvisorIntent(
     preferredCpuVendor: localVendor,
     minGpuVramGb: localMinVram,
     priority: localPriority,
-    needsHighVram: localNeedsHighVram || (localMinVram !== null && localMinVram >= 16),
-    lockedPartIds: [],
+    needsHighVram:
+      localNeedsHighVram || (localMinVram !== null && localMinVram >= 16),
+    lockedPartIds: localExplicitLocks,
     userGoalSummary: buildLocalGoalSummary(analysisText, localPriority),
     parsedBy: "local",
   };
@@ -1136,12 +1319,12 @@ async function extractAdvisorIntent(
     return { intent: localIntent, keyInvalid: false };
   }
 
-  const byId = new Map(
-    components
-      .filter((c) => c.cheapest_price !== null && c.cheapest_price > 0)
-      .map((c) => [c.id, c])
-  );
   const system = buildIntentExtractionPrompt(components, anchorsText);
+  const hasExplicitModifyOrBuild =
+    parseBudgetUpdate(latestUserText) !== null ||
+    /(?:build\s*pc|lên\s*cấu\s*hình|tư\s*vấn\s*cấu\s*hình|(?:đổi|chuyển|nâng|thay)\s+(?:sang|qua|lên|bằng)[^?]+(?:đi|nhé|nha|giúp|cho\s*mình)|đổi\s*sang\s*cpu\s*(?:intel|amd)|nâng\s*lên\s*vga\s*\d+\s*gb)/i.test(
+      latestUserText
+    );
 
   for (const model of discoveryQueue) {
     const r = await geminiRequestWithRetry(apiKey, model, {
@@ -1163,6 +1346,13 @@ async function extractAdvisorIntent(
       const end = r.text.lastIndexOf("}");
       if (start < 0 || end <= start) continue;
       const data = JSON.parse(r.text.slice(start, end + 1));
+
+      const intentType: AdvisorIntentType =
+        localIntentType === "question_only"
+          ? "question_only"
+          : data.intentType === "question_only" && !hasExplicitModifyOrBuild
+            ? "question_only"
+            : "build_or_modify";
 
       let parsedBudget: number | null = null;
       if (typeof data.budgetVnd === "number" && Number.isFinite(data.budgetVnd)) {
@@ -1216,17 +1406,16 @@ async function extractAdvisorIntent(
           ? (data.priority as AutoBuildPriority)
           : localIntent.priority;
 
-      const validLocksByCat = new Map<ComponentCategory, string>();
+      const geminiLockIds: string[] = [];
       if (Array.isArray(data.lockedPartIds)) {
         for (const rawId of data.lockedPartIds) {
           const comp = byId.get(String(rawId));
-          if (comp && !validLocksByCat.has(comp.category)) {
-            validLocksByCat.set(comp.category, comp.id);
-          }
+          if (comp) geminiLockIds.push(comp.id);
         }
       }
-      const lockedPartIds = filterLocksAgainstVendor(
-        Array.from(validLocksByCat.values()),
+      const lockedPartIds = mergeLockedPartIds(
+        localExplicitLocks,
+        geminiLockIds,
         preferredCpuVendor,
         byId
       );
@@ -1238,6 +1427,7 @@ async function extractAdvisorIntent(
 
       return {
         intent: {
+          intentType,
           budgetVnd: finalBudget,
           hasExplicitBudget:
             parsedBudget !== null || localIntent.hasExplicitBudget,
@@ -1265,6 +1455,744 @@ async function extractAdvisorIntent(
   }
 
   return { intent: localIntent, keyInvalid: false };
+}
+
+function normalizeTokenText(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[()·/,+]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function escapeRegExp(s: string): string {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function buildModelAliases(comp: TrackedComponent): string[] {
+  const base = normalizeTokenText(comp.name)
+    .replace(
+      /^(?:bộ vi xử lý|card đồ họa|vga|bo mạch chủ|mainboard|ổ cứng ssd|ổ cứng|tản nhiệt nước aio|tản nhiệt khí|tản nhiệt|vỏ case|nguồn máy tính|nguồn|ram)\s+/,
+      ""
+    )
+    .trim();
+  const aliases = new Set<string>();
+  const addAlias = (a: string) => {
+    const trimmed = a.trim();
+    if (!trimmed) return;
+    if (
+      trimmed.length >= 4 &&
+      !/^(ddr[45]|nvme|pcie|gen4|atx|matx|gold|bronze|black|white)$/.test(trimmed)
+    ) {
+      aliases.add(trimmed);
+    }
+  };
+
+  addAlias(base);
+  const stripped = base
+    .replace(/^(?:nvidia geforce|amd radeon|intel|amd)\s+/, "")
+    .replace(/\s+giá rẻ nhất$/, "")
+    .trim();
+  addAlias(stripped);
+
+  // Chipset / short code from Mainboard or CPU
+  if (comp.category === "Mainboard") {
+    const m = stripped.match(/\b([abxhz]\d{3}m?)\b/);
+    if (m) addAlias(m[1]);
+  } else if (comp.category === "VGA") {
+    const noVram = stripped.replace(/\s+\d{1,2}gb$/, "").trim();
+    addAlias(noVram);
+  } else if (comp.category === "CPU") {
+    const noVendor = stripped.replace(/^(?:core\s+ultra\s+[579]|core\s+i[3579]|ryzen\s+[3579])\s+/, "").trim();
+    if (noVendor.length >= 4 && /\d{3,4}/.test(noVendor)) {
+      addAlias(noVendor);
+    }
+  }
+
+  return Array.from(aliases);
+}
+
+function matchTargetComponentsFromQuestion(
+  question: string,
+  components: TrackedComponent[],
+  previousBuild: PreviousBuildContext | null,
+  byId: Map<string, TrackedComponent>
+): TrackedComponent[] {
+  const priced = components
+    .filter((c) => c.cheapest_price !== null && c.cheapest_price > 0)
+    .sort((a, b) => (a.cheapest_price ?? 0) - (b.cheapest_price ?? 0));
+  const t = question.toLowerCase();
+  const normQ = ` ${normalizeTokenText(question)} `;
+  const results: TrackedComponent[] = [];
+  const seenIds = new Set<string>();
+
+  const pushUnique = (comp: TrackedComponent | undefined) => {
+    if (comp && !seenIds.has(comp.id)) {
+      seenIds.add(comp.id);
+      results.push(comp);
+    }
+  };
+
+  // 1. Khớp theo tên model cụ thể (ưu tiên chuỗi dài/cụ thể trước để tránh "5070" ăn nhầm "5070 Ti")
+  const aliasEntries: { alias: string; comp: TrackedComponent }[] = [];
+  for (const comp of priced) {
+    if (comp.id.includes("discovered")) continue;
+    for (const alias of buildModelAliases(comp)) {
+      aliasEntries.push({ alias, comp });
+    }
+  }
+  aliasEntries.sort((a, b) => b.alias.length - a.alias.length);
+
+  const suffixGuard = /^(?:ti|super|xt|xtx|x3d|plus|kf|ks|pro)\b/i;
+  const matchedCatsByName = new Set<ComponentCategory>();
+  for (const { alias, comp } of aliasEntries) {
+    const re = new RegExp(`(?<![a-z0-9])${escapeRegExp(alias)}(?![a-z0-9])`, "i");
+    const m = re.exec(normQ);
+    if (!m) continue;
+    const afterText = normQ.slice(m.index + m[0].length).trimStart();
+    if (
+      suffixGuard.test(afterText) &&
+      !alias.endsWith(afterText.split(/\s+/)[0] ?? "")
+    ) {
+      continue;
+    }
+    if (!matchedCatsByName.has(comp.category) || results.length < 3) {
+      pushUnique(comp);
+      matchedCatsByName.add(comp.category);
+    }
+  }
+
+  // 2. Khớp theo thông số kỹ thuật (AIO 360mm, AIO 240mm, SSD 2TB, RAM 64GB, PSU 850W...)
+  if (/aio\s*360|tản(?:\s*nhiệt)?\s*(?:nước)?\s*360|\b360\s*mm\b/i.test(t)) {
+    priced
+      .filter((c) => c.category === "Cooler" && inferCoolerProfile(c).type === "aio-360")
+      .forEach(pushUnique);
+  } else if (/aio\s*240|tản(?:\s*nhiệt)?\s*(?:nước)?\s*240|\b240\s*mm\b/i.test(t)) {
+    priced
+      .filter((c) => c.category === "Cooler" && inferCoolerProfile(c).type === "aio-240")
+      .forEach(pushUnique);
+  } else if (/(?:tản(?:\s*nhiệt)?\s*nước|\baio\b)/i.test(t)) {
+    priced
+      .filter((c) => c.category === "Cooler" && inferCoolerProfile(c).radiatorMm >= 240)
+      .forEach(pushUnique);
+  } else if (/tháp\s*đôi/i.test(t)) {
+    priced
+      .filter((c) => c.category === "Cooler" && inferCoolerProfile(c).type === "air-dual")
+      .forEach(pushUnique);
+  }
+
+  if (/990\s*pro/i.test(t)) {
+    priced
+      .filter((c) => c.category === "SSD" && /990\s*pro/i.test(c.name))
+      .forEach(pushUnique);
+  } else if (/\b2\s*tb\b/i.test(t)) {
+    priced
+      .filter((c) => c.category === "SSD" && inferSsdProfile(c).capacityTb >= 2)
+      .forEach(pushUnique);
+  } else if (/\b1\s*tb\b/i.test(t) && /(?:ssd|ổ\s*cứng|nvme)/i.test(t)) {
+    priced
+      .filter((c) => c.category === "SSD" && inferSsdProfile(c).capacityTb === 1)
+      .forEach(pushUnique);
+  }
+
+  const tNoVram = t.replace(/\d+\s*gb\s*vram|vram\s*(?:>=|từ)?\s*\d+\s*gb/gi, "");
+  const prevMb = previousBuild?.selection.Mainboard
+    ? byId.get(previousBuild.selection.Mainboard)
+    : undefined;
+  const preferDdr4 =
+    /\bddr4\b/i.test(tNoVram) ||
+    (!/\bddr5\b/i.test(tNoVram) &&
+      prevMb !== undefined &&
+      inferMbProfile(prevMb).ramSupport === "DDR4");
+  if (/\b64\s*gb\b/i.test(tNoVram)) {
+    priced
+      .filter(
+        (c) =>
+          c.category === "RAM" &&
+          inferRamProfile(c).capacityGb >= 64 &&
+          inferRamProfile(c).type === (preferDdr4 ? "DDR4" : "DDR5")
+      )
+      .forEach(pushUnique);
+    priced
+      .filter((c) => c.category === "RAM" && inferRamProfile(c).capacityGb >= 64)
+      .forEach(pushUnique);
+  } else if (/\b32\s*gb\b/i.test(tNoVram) && /\bram\b/i.test(tNoVram)) {
+    priced
+      .filter(
+        (c) =>
+          c.category === "RAM" &&
+          inferRamProfile(c).capacityGb === 32 &&
+          inferRamProfile(c).type === (preferDdr4 ? "DDR4" : "DDR5")
+      )
+      .forEach(pushUnique);
+  } else if (/\b16\s*gb\b/i.test(tNoVram) && /\bram\b/i.test(tNoVram)) {
+    priced
+      .filter(
+        (c) =>
+          c.category === "RAM" &&
+          inferRamProfile(c).capacityGb === 16 &&
+          inferRamProfile(c).type === (preferDdr4 ? "DDR4" : "DDR5")
+      )
+      .forEach(pushUnique);
+  }
+
+  const psuWattMatch = t.match(/(?:nguồn|psu|lên|đổi|thêm)[^.\n]{0,20}\b(1000|850|750|650|550)\s*w\b|\b(1000|850|750|650|550)\s*w\b/i);
+  if (psuWattMatch && /(?:nguồn|psu|công\s*suất|gánh|nâng|lên)/i.test(t)) {
+    const w = parseInt(psuWattMatch[1] || psuWattMatch[2], 10);
+    const exactPsu = priced.filter(
+      (c) => c.category === "PSU" && inferPsuProfile(c).watts === w
+    );
+    if (exactPsu.length > 0) exactPsu.forEach(pushUnique);
+    else {
+      priced
+        .filter((c) => c.category === "PSU" && inferPsuProfile(c).watts >= w)
+        .forEach(pushUnique);
+    }
+  }
+
+  return results;
+}
+
+function formatDeltaPhrase(delta: number): string {
+  if (delta > 0) return `tăng thêm ${formatVndPlain(delta)}`;
+  if (delta < 0) return `tiết kiệm ${formatVndPlain(-delta)}`;
+  return "không chênh lệch thêm (0đ)";
+}
+
+function findCheapestCompatibleCaseForRadiator(
+  radMm: number,
+  components: TrackedComponent[],
+  previousBuild: PreviousBuildContext | null,
+  byId: Map<string, TrackedComponent>
+): TrackedComponent | undefined {
+  const prevMb = previousBuild?.selection.Mainboard
+    ? byId.get(previousBuild.selection.Mainboard)
+    : undefined;
+  const prevGpu = previousBuild?.selection.VGA
+    ? byId.get(previousBuild.selection.VGA)
+    : undefined;
+  const needAtx = prevMb ? inferMbProfile(prevMb).formFactor === "ATX" : false;
+  const minGpuLen = prevGpu ? inferGpuProfile(prevGpu).lengthMm : 310;
+
+  return components
+    .filter((c) => {
+      if (c.category !== "Case" || !c.cheapest_price || c.cheapest_price <= 0) {
+        return false;
+      }
+      const cp = inferCaseProfile(c);
+      if (cp.maxRadiatorMm < radMm) return false;
+      if (needAtx && cp.maxFormFactor !== "ATX") return false;
+      if (cp.maxGpuLengthMm < minGpuLen) return false;
+      return true;
+    })
+    .sort((a, b) => (a.cheapest_price ?? 0) - (b.cheapest_price ?? 0))[0];
+}
+
+function getFullSelection(
+  previousBuild: PreviousBuildContext | null
+): BuildSelection | null {
+  if (!previousBuild) return null;
+  for (const cat of BUILDER_CATEGORIES) {
+    if (!previousBuild.selection[cat]) return null;
+  }
+  return previousBuild.selection as BuildSelection;
+}
+
+function answerQuestionLocally(
+  latestUserText: string,
+  previousBuild: PreviousBuildContext | null,
+  components: TrackedComponent[],
+  byId: Map<string, TrackedComponent>
+): string {
+  const t = latestUserText.trim().toLowerCase();
+  const priced = components
+    .filter((c) => c.cheapest_price !== null && c.cheapest_price > 0)
+    .sort((a, b) => (a.cheapest_price ?? 0) - (b.cheapest_price ?? 0));
+
+  // 1. Vật lý phi thực tế: kết hợp / lắp chung cả tản khí lẫn tản nước AIO trên cùng 1 CPU
+  if (
+    /(?:kết\s*hợp|lắp\s*(?:cả|chung|song\s*song|cùng\s*lúc)|dùng\s*(?:cả|chung|song\s*song)|gắn\s*(?:cả|chung))[^.!?\n]{0,45}(?:tản(?:\s*nhiệt)?\s*khí|khí)[^.!?\n]{0,45}(?:tản(?:\s*nhiệt)?\s*nước|aio|nước)|(?:tản(?:\s*nhiệt)?\s*khí)\s*(?:và|với|lẫn|\+)\s*(?:tản(?:\s*nhiệt)?\s*nước|aio)|(?:tản(?:\s*nhiệt)?\s*nước|aio)\s*(?:và|với|lẫn|\+)\s*(?:tản(?:\s*nhiệt)?\s*khí)/i.test(
+      t
+    )
+  ) {
+    const aio240 = priced.find(
+      (c) => c.category === "Cooler" && inferCoolerProfile(c).type === "aio-240"
+    );
+    const aio360 = priced.find(
+      (c) => c.category === "Cooler" && inferCoolerProfile(c).type === "aio-360"
+    );
+
+    const lines: string[] = [
+      "Về mặt kỹ thuật & vật lý, bạn **không thể lắp đồng thời cả tản nhiệt khí lẫn tản nhiệt nước AIO lên cùng 1 CPU**, vì mỗi socket CPU trên mainboard chỉ gắn được duy nhất **1 bộ tản nhiệt** (hoặc tháp tản khí, hoặc block bơm của tản nước AIO).",
+      "Phương án đúng thực tế nếu muốn tản nhiệt nước đẹp & mát hơn là chọn **1 bộ tản nhiệt nước AIO (240mm hoặc 360mm) cho CPU kết hợp hệ thống quạt gió thổi/hút trong vỏ Case**.",
+    ];
+
+    const currCooler = previousBuild?.selection.Cooler
+      ? byId.get(previousBuild.selection.Cooler)
+      : undefined;
+    if (currCooler && currCooler.cheapest_price) {
+      const currPrice = currCooler.cheapest_price;
+      lines.push(
+        `- Tản nhiệt hiện tại trong cấu hình: **${currCooler.name}** (${formatVndPlain(currPrice)} tại ${currCooler.cheapest_shop}).`
+      );
+      if (aio240?.cheapest_price) {
+        const d240 = aio240.cheapest_price - currPrice;
+        lines.push(
+          `- Nếu đổi sang **${aio240.name}** (${formatVndPlain(aio240.cheapest_price)} tại ${aio240.cheapest_shop}): ${formatDeltaPhrase(d240)}.`
+        );
+      }
+      if (aio360?.cheapest_price) {
+        const d360 = aio360.cheapest_price - currPrice;
+        lines.push(
+          `- Nếu đổi sang **${aio360.name}** (${formatVndPlain(aio360.cheapest_price)} tại ${aio360.cheapest_shop}): ${formatDeltaPhrase(d360)}.`
+        );
+      }
+      const currCase = previousBuild?.selection.Case
+        ? byId.get(previousBuild.selection.Case)
+        : undefined;
+      if (currCase && currCase.cheapest_price && inferCaseProfile(currCase).maxRadiatorMm < 360) {
+        const compatCase = findCheapestCompatibleCaseForRadiator(
+          360,
+          components,
+          previousBuild,
+          byId
+        );
+        if (compatCase?.cheapest_price) {
+          lines.push(
+            `- *Lưu ý vỏ Case:* ${currCase.name} (${formatVndPlain(currCase.cheapest_price)}) chỉ hỗ trợ radiator tối đa ${inferCaseProfile(currCase).maxRadiatorMm}mm; nếu lên AIO 360mm cần đổi thêm Case 360mm (rẻ nhất: ${compatCase.name} giá ${formatVndPlain(compatCase.cheapest_price)}, chênh thêm ${formatVndPlain(compatCase.cheapest_price - currCase.cheapest_price)}).`
+          );
+        }
+      }
+    } else {
+      if (aio240?.cheapest_price) {
+        lines.push(
+          `- Giá tham khảo AIO 240mm rẻ nhất: **${aio240.name}** — ${formatVndPlain(aio240.cheapest_price)} (${aio240.cheapest_shop}).`
+        );
+      }
+      if (aio360?.cheapest_price) {
+        lines.push(
+          `- Giá tham khảo AIO 360mm rẻ nhất: **${aio360.name}** — ${formatVndPlain(aio360.cheapest_price)} (${aio360.cheapest_shop}).`
+        );
+      }
+    }
+
+    lines.push(
+      'Nếu bạn muốn chốt đổi cấu hình hiện tại sang tản nước AIO 360mm, chỉ cần nhắn: "đổi sang tản nước AIO 360mm đi".'
+    );
+    return lines.join("\n");
+  }
+
+  // 2. Hỏi tương thích RAM DDR4 vs DDR5 / Socket
+  if (
+    /ddr4/i.test(t) &&
+    /(?:am5|ddr5|lga\s*1851|b650|b850|x870|b860|z890|ryzen\s*[79]000|core\s*ultra|lắp\s*được|tương\s*thích)/i.test(
+      t
+    )
+  ) {
+    const ddr5_32 = priced.find(
+      (c) =>
+        c.category === "RAM" &&
+        inferRamProfile(c).type === "DDR5" &&
+        inferRamProfile(c).capacityGb === 32
+    );
+    const ddr5_16 = priced.find(
+      (c) =>
+        c.category === "RAM" &&
+        inferRamProfile(c).type === "DDR5" &&
+        inferRamProfile(c).capacityGb === 16
+    );
+    const lines = [
+      "**Không thể lắp RAM DDR4 vào bo mạch chủ dùng chuẩn DDR5** (như B650M / B850 / X870 socket AM5 hoặc B860M / Z890 socket LGA1851) vì vị trí ngàm khóa khe cắm, số pin tín hiệu và điện áp hoàn toàn khác nhau — bắt buộc phải dùng **RAM DDR5**.",
+    ];
+    if (ddr5_16?.cheapest_price) {
+      lines.push(
+        `- DDR5 16GB tham khảo: **${ddr5_16.name}** — ${formatVndPlain(ddr5_16.cheapest_price)} (${ddr5_16.cheapest_shop}).`
+      );
+    }
+    if (ddr5_32?.cheapest_price) {
+      lines.push(
+        `- DDR5 32GB (2x16GB Dual-Channel) khuyến nghị: **${ddr5_32.name}** — ${formatVndPlain(ddr5_32.cheapest_price)} (${ddr5_32.cheapest_shop}).`
+      );
+    }
+    return lines.join("\n");
+  }
+
+  // Matched components from question
+  const matched = matchTargetComponentsFromQuestion(
+    latestUserText,
+    components,
+    previousBuild,
+    byId
+  );
+
+  // 3. Hỏi nguồn có gánh nổi không
+  const isPsuQuery =
+    /(?:nguồn|psu)[^.!?\n]{0,35}(?:gánh|chịu|cân|đủ|nổi|ổn|thiếu|dư|kéo)|(?:có\s*(?:gánh|chịu|cân|đủ|kéo)\s*nổi)[^.!?\n]{0,35}(?:không|ko|\?)/i.test(
+      t
+    );
+  if (isPsuQuery) {
+    const wattMatch = t.match(/(\d{3,4})\s*w\b/i);
+    const askedWatts = wattMatch ? parseInt(wattMatch[1], 10) : null;
+    const namedGpu = matched.find((c) => c.category === "VGA");
+    const namedCpu = matched.find((c) => c.category === "CPU");
+    const fullSel = getFullSelection(previousBuild);
+
+    let estimatedWatts = 450;
+    let recWatts = 650;
+    let gpuName = namedGpu?.name ?? "";
+    let cpuName = namedCpu?.name ?? "";
+    const currentPsu = previousBuild?.selection.PSU
+      ? byId.get(previousBuild.selection.PSU)
+      : undefined;
+
+    if (fullSel && !namedGpu && !namedCpu) {
+      const analysis = analyzeBuild(fullSel, components);
+      estimatedWatts = analysis.estimatedWatts;
+      recWatts = analysis.recommendedPsuWatts;
+      cpuName = byId.get(fullSel.CPU)?.name ?? "CPU";
+      gpuName = byId.get(fullSel.VGA)?.name ?? "VGA";
+    } else {
+      const refGpu =
+        namedGpu ??
+        (previousBuild?.selection.VGA
+          ? byId.get(previousBuild.selection.VGA)
+          : undefined);
+      const refCpu =
+        namedCpu ??
+        (previousBuild?.selection.CPU
+          ? byId.get(previousBuild.selection.CPU)
+          : undefined);
+      const gpuP = inferGpuProfile(refGpu);
+      const cpuTdp = refCpu ? inferCpuProfile(refCpu).tdpW : gpuP.minPsuWatts >= 850 ? 125 : 65;
+      estimatedWatts = cpuTdp + gpuP.tdpW + 105;
+      const calcRec = Math.ceil((estimatedWatts * 1.35) / 50) * 50;
+      recWatts = Math.max(550, Math.max(calcRec, gpuP.minPsuWatts));
+      gpuName = refGpu?.name ?? "VGA";
+      cpuName = refCpu?.name ?? "CPU";
+    }
+
+    const checkWatts =
+      askedWatts ??
+      (currentPsu ? inferPsuProfile(currentPsu).watts : recWatts);
+    const recPsuComp = priced.find(
+      (c) =>
+        c.category === "PSU" &&
+        inferPsuProfile(c).watts >= recWatts &&
+        (recWatts < 750 || inferPsuProfile(c).efficiency === "Gold")
+    );
+    const lines: string[] = [];
+
+    if (checkWatts < estimatedWatts * 1.15 || checkWatts < recWatts - 50) {
+      lines.push(
+        `**Không đủ / Không nên dùng nguồn ${checkWatts}W** cho ${gpuName ? `${gpuName}${cpuName ? ` + ${cpuName}` : ""}` : "cấu hình này"}: công suất tải ước tính đạt **~${estimatedWatts}W**, mức nguồn khuyến nghị tối thiểu là **${recWatts}W** (chuẩn Gold cho VGA/CPU hiệu năng cao để chịu xung đỉnh transient an toàn).`
+      );
+    } else if (checkWatts < recWatts) {
+      lines.push(
+        `Nguồn **${checkWatts}W** có thể chạy sát ngưỡng tải với cấu hình này (tải ước tính **~${estimatedWatts}W**, mức khuyến nghị an toàn dài hạn là **${recWatts}W**).`
+      );
+    } else {
+      lines.push(
+        `**Có, nguồn ${checkWatts}W gánh tốt** cấu hình này${cpuName && gpuName ? ` (${cpuName} + ${gpuName})` : ""}. Tổng điện năng ước tính ở mức tải nặng **~${estimatedWatts}W**, ngưỡng nguồn khuyến nghị tối thiểu là **${recWatts}W**, nên ${checkWatts}W vẫn còn dư khoảng ${checkWatts - estimatedWatts}W headroom an toàn.`
+      );
+    }
+
+    if (recPsuComp?.cheapest_price) {
+      if (currentPsu?.cheapest_price && currentPsu.id !== recPsuComp.id) {
+        const delta = recPsuComp.cheapest_price - currentPsu.cheapest_price;
+        lines.push(
+          `- Nguồn đang chọn: **${currentPsu.name}** (${formatVndPlain(currentPsu.cheapest_price)}). Nguồn khuyến nghị **${recPsuComp.name}**: ${formatVndPlain(recPsuComp.cheapest_price)} tại ${recPsuComp.cheapest_shop} (${formatDeltaPhrase(delta)}).`
+        );
+      } else {
+        lines.push(
+          `- Nguồn khuyến nghị trong bảng giá: **${recPsuComp.name}** — ${formatVndPlain(recPsuComp.cheapest_price)} (${recPsuComp.cheapest_shop}).`
+        );
+      }
+    }
+    return lines.join("\n");
+  }
+
+  // 4. Hỏi tương thích kích thước Case / Mainboard / Radiator / VGA
+  const isFitQuery =
+    /(?:lắp\s*vừa|có\s*vừa|vừa\s*(?:case|vỏ)|hỗ\s*trợ\s*(?:radiator|360|240))/i.test(
+      t
+    );
+  if (isFitQuery) {
+    const namedCase = matched.find((c) => c.category === "Case");
+    const currCase =
+      namedCase ??
+      (previousBuild?.selection.Case
+        ? byId.get(previousBuild.selection.Case)
+        : undefined);
+    const namedMb = matched.find((c) => c.category === "Mainboard");
+    const currMb =
+      namedMb ??
+      (previousBuild?.selection.Mainboard
+        ? byId.get(previousBuild.selection.Mainboard)
+        : undefined);
+
+    // 4a. Radiator 360mm / 240mm vừa Case không
+    if (/(?:aio|tản|360|240|radiator)/i.test(t)) {
+      const reqRad = /360/i.test(t) ? 360 : 240;
+      if (currCase) {
+        const cp = inferCaseProfile(currCase);
+        if (cp.maxRadiatorMm >= reqRad) {
+          return `**Có, lắp vừa hoàn toàn.** Vỏ Case **${currCase.name}** hỗ trợ radiator tối đa **${cp.maxRadiatorMm}mm**, lắp gọn tản nước AIO ${reqRad}mm.`;
+        }
+        const compatCase = findCheapestCompatibleCaseForRadiator(
+          reqRad,
+          components,
+          previousBuild,
+          byId
+        );
+        const lines = [
+          `**Không vừa:** Vỏ Case **${currCase.name}** (${formatVndPlain(currCase.cheapest_price ?? 0)}) chỉ hỗ trợ radiator tối đa **${cp.maxRadiatorMm}mm**, không lắp vừa tản nước AIO ${reqRad}mm.`,
+        ];
+        if (compatCase?.cheapest_price && currCase.cheapest_price) {
+          lines.push(
+            `- Để lắp được AIO ${reqRad}mm, bạn có thể đổi sang Case hỗ trợ ${reqRad}mm rẻ nhất là **${compatCase.name}** (${formatVndPlain(compatCase.cheapest_price)} tại ${compatCase.cheapest_shop}, ${formatDeltaPhrase(compatCase.cheapest_price - currCase.cheapest_price)}).`
+          );
+        }
+        return lines.join("\n");
+      }
+      const radCases = priced.filter(
+        (c) => c.category === "Case" && inferCaseProfile(c).maxRadiatorMm >= reqRad
+      );
+      if (radCases.length > 0 && radCases[0].cheapest_price) {
+        return `Tản nước AIO ${reqRad}mm cần vỏ Case hỗ trợ radiator tối thiểu ${reqRad}mm. Mẫu Case hỗ trợ ${reqRad}mm rẻ nhất hiện có là **${radCases[0].name}** giá ${formatVndPlain(radCases[0].cheapest_price)} tại ${radCases[0].cheapest_shop}.`;
+      }
+    }
+
+    // 4b. Mainboard vừa Case không
+    if (currMb || /(?:main|bo\s*mạch|atx|matx)/i.test(t)) {
+      const mbTarget = currMb ?? priced.find((c) => /b650m/i.test(c.id));
+      const mbP = inferMbProfile(mbTarget);
+      if (currCase) {
+        const cp = inferCaseProfile(currCase);
+        const fits = mbP.formFactor === "mATX" || cp.maxFormFactor === "ATX";
+        if (fits) {
+          return `**Có, lắp vừa hoàn toàn.** ${mbTarget?.name ?? "Mainboard"} chuẩn **${mbP.formFactor}**, tương thích với vỏ Case **${currCase.name}** (hỗ trợ tối đa chuẩn **${cp.maxFormFactor}**).`;
+        }
+        const atxCase = priced.find(
+          (c) => c.category === "Case" && inferCaseProfile(c).maxFormFactor === "ATX"
+        );
+        return `**Không vừa:** ${mbTarget?.name ?? "Mainboard"} chuẩn ATX lớn hơn mức tối đa ${cp.maxFormFactor} của vỏ Case **${currCase.name}**.${atxCase?.cheapest_price && currCase.cheapest_price ? ` Cần đổi sang Case ATX (rẻ nhất: ${atxCase.name} giá ${formatVndPlain(atxCase.cheapest_price)}, ${formatDeltaPhrase(atxCase.cheapest_price - currCase.cheapest_price)}).` : ""}`;
+      }
+      return `${mbTarget?.name ?? "Mainboard"} dùng chuẩn **${mbP.formFactor}**, lắp vừa tất cả các vỏ Case **mATX** và **Mid-Tower ATX** trong danh mục.`;
+    }
+  }
+
+  // 5. Hỏi giá linh kiện cụ thể hoặc chi phí chênh lệch khi đổi/nâng cấp 1 món
+  if (matched.length > 0) {
+    const target = matched[0];
+    const targetPrice = target.cheapest_price ?? 0;
+    const alt = matched.find(
+      (c) => c.category === target.category && c.id !== target.id
+    );
+    const currPart = previousBuild?.selection[target.category]
+      ? byId.get(previousBuild.selection[target.category]!)
+      : undefined;
+
+    const lines: string[] = [];
+    if (currPart && currPart.cheapest_price) {
+      const currPrice = currPart.cheapest_price;
+      const delta = targetPrice - currPrice;
+      const newTotal = previousBuild!.actualTotal + delta;
+      lines.push(
+        `Đổi ${target.category} từ **${currPart.name}** (${formatVndPlain(currPrice)}) sang **${target.name}** (${formatVndPlain(targetPrice)} tại ${target.cheapest_shop ?? "shop rẻ nhất"}): **${formatDeltaPhrase(delta)}**, nâng tổng cấu hình ước tính lên **${formatVndPlain(newTotal)}**.`
+      );
+      if (alt?.cheapest_price) {
+        const altDelta = alt.cheapest_price - currPrice;
+        lines.push(
+          `- Phương án thay thế khác: **${alt.name}** — ${formatVndPlain(alt.cheapest_price)} (${alt.cheapest_shop ?? "shop rẻ nhất"}, ${formatDeltaPhrase(altDelta)}).`
+        );
+      }
+
+      // Kiểm tra hiệu ứng phụ tương thích khi đổi 1 món
+      if (target.category === "Cooler") {
+        const tp = inferCoolerProfile(target);
+        const currCase = previousBuild?.selection.Case
+          ? byId.get(previousBuild.selection.Case)
+          : undefined;
+        if (
+          tp.radiatorMm > 0 &&
+          currCase?.cheapest_price &&
+          inferCaseProfile(currCase).maxRadiatorMm < tp.radiatorMm
+        ) {
+          const compatCase = findCheapestCompatibleCaseForRadiator(
+            tp.radiatorMm,
+            components,
+            previousBuild,
+            byId
+          );
+          if (compatCase?.cheapest_price) {
+            lines.push(
+              `- *Lưu ý tương thích Case:* Vỏ Case ${currCase.name} (${formatVndPlain(currCase.cheapest_price)}) chỉ gắn tối đa radiator ${inferCaseProfile(currCase).maxRadiatorMm}mm, nên nếu lên AIO ${tp.radiatorMm}mm cần đổi thêm sang Case như **${compatCase.name}** (${formatVndPlain(compatCase.cheapest_price)}, thêm ${formatVndPlain(compatCase.cheapest_price - currCase.cheapest_price)}).`
+            );
+          }
+        }
+      } else if (target.category === "VGA") {
+        const gp = inferGpuProfile(target);
+        const currPsu = previousBuild?.selection.PSU
+          ? byId.get(previousBuild.selection.PSU)
+          : undefined;
+        if (currPsu?.cheapest_price && inferPsuProfile(currPsu).watts < gp.minPsuWatts) {
+          const recPsu = priced.find(
+            (c) => c.category === "PSU" && inferPsuProfile(c).watts >= gp.minPsuWatts
+          );
+          if (recPsu?.cheapest_price) {
+            lines.push(
+              `- *Lưu ý nguồn:* ${target.name} yêu cầu tối thiểu ${gp.minPsuWatts}W (nguồn hiện tại ${inferPsuProfile(currPsu).watts}W); nên lên **${recPsu.name}** (${formatVndPlain(recPsu.cheapest_price)}, thêm ${formatVndPlain(recPsu.cheapest_price - currPsu.cheapest_price)}).`
+            );
+          }
+        }
+      } else if (target.category === "RAM") {
+        const rp = inferRamProfile(target);
+        const currMb = previousBuild?.selection.Mainboard
+          ? byId.get(previousBuild.selection.Mainboard)
+          : undefined;
+        if (currMb) {
+          const mp = inferMbProfile(currMb);
+          if (
+            (mp.ramSupport === "DDR4" && rp.type === "DDR5") ||
+            (mp.ramSupport === "DDR5" && rp.type === "DDR4")
+          ) {
+            lines.push(
+              `- *Lưu ý tương thích:* Mainboard ${currMb.name} chỉ hỗ trợ ${mp.ramSupport}, không lắp được RAM ${rp.type}.`
+            );
+          }
+        }
+      }
+    } else {
+      lines.push(
+        `Theo bảng giá thực tế hôm nay, **${target.name}** hiện có giá thấp nhất **${formatVndPlain(targetPrice)}** tại **${target.cheapest_shop ?? "shop rẻ nhất"}** (${target.spec_note}).`
+      );
+      if (alt?.cheapest_price) {
+        lines.push(
+          `- Lựa chọn cùng nhóm khác: **${alt.name}** — ${formatVndPlain(alt.cheapest_price)} tại ${alt.cheapest_shop ?? "shop rẻ nhất"}.`
+        );
+      }
+    }
+
+    return lines.join("\n");
+  }
+
+  // 6. Kiểm tra nghẽn cổ chai / phân tích tổng thể cấu hình hiện tại
+  const fullSel = getFullSelection(previousBuild);
+  if (fullSel) {
+    const analysis = analyzeBuild(fullSel, components);
+    return [
+      `**Đánh giá cấu hình hiện tại (${formatVndPlain(analysis.totalPrice)}):** ${analysis.bottleneckSummary.title}.`,
+      `- ${analysis.bottleneckSummary.detail}`,
+      `- Gaming: ${analysis.gaming.verdict} (${analysis.gaming.recommendedResolution}) · AI/VRAM: ${analysis.localAi.vramGb}GB VRAM · Điện năng: ~${analysis.estimatedWatts}W (khuyến nghị nguồn ${analysis.recommendedPsuWatts}W, đang chọn ${analysis.selectedPsuWatts}W).`,
+    ].join("\n");
+  }
+
+  return "Bạn có thể hỏi chi tiết hơn về tên linh kiện cụ thể (CPU, VGA, Mainboard, Tản nhiệt, Nguồn, Case, RAM, SSD) hoặc chọn mức ngân sách để mình kiểm tra giá thực tế và tư vấn tương thích chính xác nhé.";
+}
+
+async function answerQuestionOnly(
+  apiKey: string,
+  keyInvalid: boolean,
+  modelOrder: string[],
+  messages: AdvisorMessage[],
+  latestUserText: string,
+  previousBuild: PreviousBuildContext | null,
+  components: TrackedComponent[],
+  byId: Map<string, TrackedComponent>
+): Promise<AdvisorQuestionResponse> {
+  if (apiKey && !keyInvalid && modelOrder.length > 0) {
+    const pricedCatalog = components
+      .filter((c) => c.cheapest_price !== null && c.cheapest_price > 0)
+      .map(
+        (c) =>
+          `${c.category} | ${c.name} | ${formatVndPlain(c.cheapest_price ?? 0)} | ${c.cheapest_shop ?? "shop"} | ${c.spec_note}`
+      )
+      .join("\n");
+
+    let currentBuildBlock = "Chưa có cấu hình nào được build trước đó trong cuộc trò chuyện.";
+    if (previousBuild) {
+      const partLines = BUILDER_CATEGORIES.map((cat) => {
+        const id = previousBuild.selection[cat];
+        const comp = id ? byId.get(id) : undefined;
+        return comp
+          ? `- ${cat}: ${comp.name} — ${formatVndPlain(comp.cheapest_price ?? 0)} (${comp.cheapest_shop ?? ""}) [${comp.spec_note}]`
+          : null;
+      }).filter(Boolean);
+      const fullSel = getFullSelection(previousBuild);
+      const analysis = fullSel ? analyzeBuild(fullSel, components) : null;
+      currentBuildBlock = [
+        `Cấu hình hiện tại đang chọn (tổng ${formatVndPlain(previousBuild.actualTotal)}):`,
+        ...partLines,
+        analysis
+          ? `Thông số phân tích: tiêu thụ ~${analysis.estimatedWatts}W, nguồn khuyến nghị >=${analysis.recommendedPsuWatts}W, nghẽn cổ chai: ${analysis.bottleneckSummary.title}.`
+          : "",
+      ]
+        .filter(Boolean)
+        .join("\n");
+    }
+
+    const systemPrompt = `Bạn là chuyên gia kỹ thuật phần cứng PC tại Việt Nam. Người dùng đang ĐẶT CÂU HỎI TƯ VẤN / KIỂM TRA KỸ THUẬT / HỎI GIÁ NÂNG CẤP chứ chưa yêu cầu sinh lại bảng cấu hình 8 món.
+Quy tắc BẮT BUỘC:
+1. Trả lời thẳng, chính xác về mặt vật lý & kỹ thuật phần cứng:
+   - Không thể lắp đồng thời cả tản nhiệt khí lẫn tản nhiệt nước AIO lên cùng 1 CPU (1 socket CPU chỉ lắp 1 bộ tản); nếu người dùng hỏi kết hợp tản khí và tản nước, hãy giải thích rõ điều này và gợi ý dùng 1 tản nước AIO + quạt case airflow.
+   - Kiểm tra chính xác tương thích Socket (AM4/AM5/LGA1700/LGA1851), RAM (DDR4 không lắp được vào DDR5/AM5/LGA1851), Case hỗ trợ radiator (240mm vs 360mm) & form factor (mATX vs ATX), và công suất nguồn PSU.
+2. Chỉ sử dụng giá thực tế từ DANH MỤC HÔM NAY bên dưới (không tự bịa giá) và tính đúng chênh lệch = (giá món mới - giá món hiện tại) nếu đang có cấu hình. Nếu đổi sang món có điều kiện phụ (VD lên AIO 360mm khi Case hiện tại chỉ hỗ trợ 240mm), hãy nhắc rõ chi phí đổi Case kèm theo.
+3. Không chèn dòng "Parts: ..." vào câu trả lời. Viết tiếng Việt rõ ràng, súc tích.
+
+${currentBuildBlock}
+
+DANH MỤC GIÁ THỰC TẾ HÔM NAY:
+${pricedCatalog}`;
+
+    let contents = messages.slice(-10).map((m) => ({
+      role: m.role === "assistant" ? "model" : "user",
+      parts: [{ text: m.content.slice(0, 2000) }],
+    }));
+    while (contents.length > 0 && contents[0].role !== "user") {
+      contents = contents.slice(1);
+    }
+
+    for (const model of modelOrder) {
+      const r = await geminiRequestWithRetry(apiKey, model, {
+        system: systemPrompt,
+        contents,
+        json: false,
+        timeoutMs: 25_000,
+      });
+      if (!r.ok) {
+        if (isInvalidApiKeyFailure(r)) break;
+        continue;
+      }
+      if (r.text && r.text.trim()) {
+        return {
+          ok: true,
+          intent_type: "question_only",
+          source: "gemini",
+          model,
+          summary: r.text.trim().replace(/\nParts:[^\n]*/gi, ""),
+        };
+      }
+    }
+  }
+
+  const localAnswer = answerQuestionLocally(
+    latestUserText,
+    previousBuild,
+    components,
+    byId
+  );
+  const fallbackNotice = !apiKey
+    ? "Chưa cấu hình GEMINI_API_KEY — đang dùng bộ tư vấn kỹ thuật nội bộ."
+    : "Gemini tạm thời không phản hồi hợp lệ — đang dùng bộ tư vấn kỹ thuật nội bộ.";
+
+  return {
+    ok: true,
+    intent_type: "question_only",
+    source: "local",
+    model: "tech-advisor",
+    summary: localAnswer,
+    notice: fallbackNotice,
+  };
 }
 
 async function explainSolvedBuildWithGemini(
@@ -1469,6 +2397,27 @@ export async function POST(req: Request) {
     anchorsText
   );
 
+  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
+  const latestUserText = userTexts[userTexts.length - 1] ?? "";
+
+  if (intent.intentType === "question_only") {
+    const modelOrder = [
+      ...(intent.workingModel ? [intent.workingModel] : []),
+      ...discoveryQueue.filter((m) => m !== intent.workingModel),
+    ];
+    const qaResponse = await answerQuestionOnly(
+      apiKey,
+      keyInvalid,
+      modelOrder,
+      messages,
+      latestUserText,
+      previousBuild,
+      components,
+      byId
+    );
+    return NextResponse.json(qaResponse);
+  }
+
   // Bước 2: Giải thuật tối ưu cấu hình trong biên độ ±5% (hoặc ±3% khi điều chỉnh tương đối)
   const targetBudgetVnd = intent.budgetVnd;
   const minRatio = intent.isRelativeAdjustment ? 0.96 : 0.93;
@@ -1612,8 +2561,6 @@ export async function POST(req: Request) {
   }
 
   // Bước 3: Dùng Gemini viết bài tư vấn & giải thích chi tiết từng món (fallback nội bộ nếu cần)
-  const userTexts = messages.filter((m) => m.role === "user").map((m) => m.content);
-  const latestUserText = userTexts[userTexts.length - 1] ?? "";
   const diff = autoRes.totalPrice - targetBudgetVnd;
 
   if (apiKey && !keyInvalid && discoveryQueue.length > 0) {
@@ -1636,8 +2583,9 @@ export async function POST(req: Request) {
     );
 
     if (explained) {
-      const response: AdvisorResponse = {
+      const response: AdvisorBuildResponse = {
         ok: true,
+        intent_type: "build_or_modify",
         source: "gemini",
         model: explained.model,
         selected_part_ids: BUILDER_CATEGORIES.map((c) => autoRes.selection[c]),
@@ -1675,8 +2623,9 @@ export async function POST(req: Request) {
     ? "Chưa cấu hình GEMINI_API_KEY — đang dùng bộ tư vấn nội bộ."
     : "Gemini tạm thời không phản hồi hợp lệ — đang dùng bộ tư vấn nội bộ.";
 
-  const response: AdvisorResponse = {
+  const response: AdvisorBuildResponse = {
     ok: true,
+    intent_type: "build_or_modify",
     source: "local",
     model: "auto-builder",
     selected_part_ids: BUILDER_CATEGORIES.map((c) => autoRes.selection[c]),
