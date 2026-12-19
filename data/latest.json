@@ -1,12 +1,12 @@
 {
-  "date": "2026-12-18",
-  "updated_at": "2026-12-18T10:33:52+07:00",
+  "date": "2026-12-19",
+  "updated_at": "2026-12-19T10:29:03+07:00",
   "timezone": "Asia/Ho_Chi_Minh",
   "summary": {
     "total_components": 121,
     "tracked_with_price": 118,
-    "price_drops": 1,
-    "price_increases": 1,
+    "price_drops": 3,
+    "price_increases": 2,
     "total_news": 15,
     "shops_checked": 10,
     "shops_healthy": 10
@@ -15,25 +15,25 @@
     {
       "name": "MemoryZone",
       "ok": true,
-      "matched_items": 52,
+      "matched_items": 53,
       "error": null
     },
     {
       "name": "GearVN",
       "ok": true,
-      "matched_items": 48,
+      "matched_items": 49,
       "error": null
     },
     {
       "name": "Tin Học Ngôi Sao",
       "ok": true,
-      "matched_items": 67,
+      "matched_items": 66,
       "error": null
     },
     {
       "name": "An Phát PC",
       "ok": true,
-      "matched_items": 53,
+      "matched_items": 52,
       "error": null
     },
     {
@@ -45,31 +45,31 @@
     {
       "name": "Hoàng Hà PC",
       "ok": true,
-      "matched_items": 45,
+      "matched_items": 43,
       "error": null
     },
     {
       "name": "KCCShop",
       "ok": true,
-      "matched_items": 86,
+      "matched_items": 87,
       "error": null
     },
     {
       "name": "Phong Vũ",
       "ok": true,
-      "matched_items": 36,
+      "matched_items": 38,
       "error": null
     },
     {
       "name": "TNC Store",
       "ok": true,
-      "matched_items": 93,
+      "matched_items": 92,
       "error": null
     },
     {
       "name": "Minh An Computer",
       "ok": true,
-      "matched_items": 46,
+      "matched_items": 47,
       "error": null
     }
   ],
@@ -83,7 +83,7 @@
     {
       "name": "TechPowerUp",
       "ok": true,
-      "count": 105,
+      "count": 119,
       "error": null
     }
   ],
@@ -234,26 +234,14 @@
       "name": "Intel Core i5-14400F",
       "category": "CPU",
       "spec_note": "10 nhân / 16 luồng · LGA 1700 · Boost 4.7GHz",
-      "cheapest_price": 3150000,
+      "cheapest_price": 3550000,
       "previous_price": 3150000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
-      "cheapest_shop": "Tin Học Ngôi Sao",
-      "cheapest_product_name": "CPU Intel Core i5 14400F Tray | LGA 1700, 10 nhân/16 luồng, Max 4.7 GHz",
-      "cheapest_url": "https://tinhocngoisao.com/products/cpu-intel-core-i5-14400f-tr",
+      "price_diff": 400000,
+      "price_diff_percent": 12.7,
+      "cheapest_shop": "Minh An Computer",
+      "cheapest_product_name": "CPU Intel Core i5-14400F Tray (Intel LGA1700 - 10 Core - 16 Thread - Base 2.5Ghz - Turbo 4.7Ghz - Cache 20MB) (Tray )",
+      "cheapest_url": "https://minhancomputer.com/cpu-intel-core-i5-14400f-tray.html",
       "offers": [
-        {
-          "shop": "Tin Học Ngôi Sao",
-          "product_name": "CPU Intel Core i5 14400F Tray | LGA 1700, 10 nhân/16 luồng, Max 4.7 GHz",
-          "price": 3150000,
-          "url": "https://tinhocngoisao.com/products/cpu-intel-core-i5-14400f-tr"
-        },
-        {
-          "shop": "TNC Store",
-          "product_name": "CPU Intel Core i5-14400F Up To 4.7GHz/ 20 MB/ 10 Cores 16 Threads - Hàng Tray",
-          "price": 3299000,
-          "url": "https://www.tncstore.vn/products/cpu-intel-core-i5-14400f-up-to-4-7ghz-20-mb-10-cores-16-threads"
-        },
         {
           "shop": "Minh An Computer",
           "product_name": "CPU Intel Core i5-14400F Tray (Intel LGA1700 - 10 Core - 16 Thread - Base 2.5Ghz - Turbo 4.7Ghz - Cache 20MB) (Tray )",
@@ -271,6 +259,24 @@
           "product_name": "CPU Intel Core i5-14400F Up to 4.7GHz 10 cores 16 threads 20MB (Tray New Chính Hãng)",
           "price": 3650000,
           "url": "https://memoryzone.com.vn/cpu-intel-core-i5-14400f-up-to-4-7ghz-10-cores-16-threads-20mb-tray-new"
+        },
+        {
+          "shop": "GearVN",
+          "product_name": "Bộ vi xử lý Intel Core i5 14400F / Turbo up to 4.7GHz / 10 Nhân 16 Luồng / 20MB / LGA 1700 (Tray)",
+          "price": 3790000,
+          "url": "https://gearvn.com/products/bo-vi-xu-ly-intel-core-i5-14400f-turbo-up-to-4-7ghz-10-nhan-16-luong-20mb-lga-1700-tray"
+        },
+        {
+          "shop": "An Phát PC",
+          "product_name": "CPU Intel Core i5 14400F (Intel LGA1700 - 10 Core - 16 Thread - Base 2.5Ghz - Turbo 4.7Ghz - Cache 20MB) (tray chính hãng chưa gồm tản)",
+          "price": 3990000,
+          "url": "https://www.anphatpc.com.vn/cpu-intel-core-i5-14400f-intel-lga1700-10-core-16-thread-base-2.5ghz-turbo-4.7ghz-cache-20mb-tray-chinh-hang-chua-gom-tan.html"
+        },
+        {
+          "shop": "Tin Học Ngôi Sao",
+          "product_name": "CPU Intel Core i5-14400F Tray (No Box) | LGA 1700, 10 nhân/16 luồng, Max 4.7GHz",
+          "price": 4250000,
+          "url": "https://tinhocngoisao.com/products/cpu-intel-core-i5-14400f-tray-no-box-lga-1700-10-nhan-16-luong-max-4-7ghz"
         }
       ]
     },
@@ -512,7 +518,7 @@
         {
           "shop": "An Phát PC",
           "product_name": "CPU Intel Core Ultra 5 245K (Intel LGA1851 - 14 Core - 14 Thread - Base 3.6Ghz - Turbo 5.2Ghz - Cache 24MB)",
-          "price": 6399000,
+          "price": 6359000,
           "url": "https://www.anphatpc.com.vn/cpu-intel-core-ultra-5-245k.html"
         },
         {
@@ -606,6 +612,12 @@
           "url": "https://tinhocngoisao.com/products/cpu-intel-core-ultra-7-265k-no-box-co-vat"
         },
         {
+          "shop": "An Phát PC",
+          "product_name": "CPU Intel Core Ultra 7 265K (Intel LGA1851 - 20 Core - 20 Thread - Base 3.3Ghz - Turbo 5.5Ghz - Cache 30MB)",
+          "price": 8899000,
+          "url": "https://www.anphatpc.com.vn/cpu-intel-core-ultra-7-265k-intel-lga1851-20-core-20-thread-base-3.3ghz-turbo-5.5ghz-cache-30mb.html"
+        },
+        {
           "shop": "TITEK",
           "product_name": "CPU Intel Core Ultra 7 265K (UP TO 5.5Ghz, 20 NHÂN 20 LUỒNG, 30MB CACHE, 125W) - Socket Intel LGA 1851 / ARROW LAKE",
           "price": 8990000,
@@ -616,12 +628,6 @@
           "product_name": "CPU Intel Core Ultra 7 265K Chính hãng (3.9 Ghz, up to 5.5GHz, 20 Nhân 20 Luồng, 33 MB Cache)",
           "price": 8990000,
           "url": "https://kccshop.vn/cpu-intel-core-ultra-7-265k-chinh-hang-3-9-ghz-up-to-5-5ghz-20-nhan-20-luong-33-mb-cache/"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "CPU Intel Core Ultra 7 265K (Intel LGA1851 - 20 Core - 20 Thread - Base 3.3Ghz - Turbo 5.5Ghz - Cache 30MB)",
-          "price": 9090000,
-          "url": "https://www.anphatpc.com.vn/cpu-intel-core-ultra-7-265k-intel-lga1851-20-core-20-thread-base-3.3ghz-turbo-5.5ghz-cache-30mb.html"
         }
       ]
     },
@@ -673,12 +679,6 @@
           "product_name": "CPU Intel Core Ultra 9 285K Up to 5.7GHz 24 cores 24 threads 36MB (Tray New)",
           "price": 13600000,
           "url": "https://memoryzone.com.vn/cpu-intel-core-ultra-9-285k-up-to-5-7ghz-24-cores-24-threads-36mb-tray-new"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "CPU Intel Core Ultra 9 285K (Intel LGA1851 - 24 Core - 24 Thread - Base 3.2Ghz - Turbo 5.7Ghz - Cache 36MB) (Tray NK không kèm Tản)",
-          "price": 13990000,
-          "url": "https://www.anphatpc.com.vn/cpu-intel-core-ultra-9-285k-tray-nk-khong-kem-tan.html"
         }
       ]
     },
@@ -716,7 +716,7 @@
         {
           "shop": "An Phát PC",
           "product_name": "CPU AMD Ryzen 5 5500 (AMD AM4  - 6 Core - 12 Thread - Base 3.6Ghz - Turbo 4.2Ghz - Cache 19MB - No iGPU)",
-          "price": 2549000,
+          "price": 2459000,
           "url": "https://www.anphatpc.com.vn/cpu-amd-ryzen-5-5500-3.6-ghz-4.2-ghz-with-boost-16mb-cache-6-cores-12-threads-socket-am4-65-w.html"
         },
         {
@@ -1418,22 +1418,22 @@
           "url": "https://tinhocngoisao.com/products/card-man-hinh-zotac-gaming-geforce-rtx-3060-twin-edge-12gb-gddr6-192-bit-3584-cuda-pcie-4-0"
         },
         {
+          "shop": "MemoryZone",
+          "product_name": "VGA MSI GeForce RTX 3060 VENTUS 2X 12GB OC GDDR6",
+          "price": 10300000,
+          "url": "https://memoryzone.com.vn/vga-msi-geforce-rtx-3060-ventus-2x-12gb-oc-gddr6"
+        },
+        {
           "shop": "KCCShop",
-          "product_name": "Card màn hình MSI RTX 3060 VENTUS 2X OC 12 GB (12GB GDDR6, 192-bit, HDMI +DP, 1×8-pin)",
-          "price": 10390000,
-          "url": "https://kccshop.vn/card-man-hinh-msi-rtx-3060-ventus-2x-oc-12-gb/"
+          "product_name": "VGA Colorful GeForce RTX 3060 Battle AX DUO 12GB V2-V",
+          "price": 10490000,
+          "url": "https://kccshop.vn/vga-colorful-geforce-rtx-3060-battle-ax-duo-12gb-v2-v/"
         },
         {
           "shop": "Minh An Computer",
           "product_name": "Card màn hình Colorful GeForce RTX 3060 NB DUO 12G L-V",
           "price": 10490000,
           "url": "https://minhancomputer.com/card-man-hinh-colorful-geforce-rtx-3060-duo-nb-12g-l-v.html"
-        },
-        {
-          "shop": "MemoryZone",
-          "product_name": "VGA MSI GeForce RTX 3060 VENTUS 2X 12GB OC GDDR6",
-          "price": 10500000,
-          "url": "https://memoryzone.com.vn/vga-msi-geforce-rtx-3060-ventus-2x-12gb-oc-gddr6"
         },
         {
           "shop": "TITEK",
@@ -2039,9 +2039,9 @@
         },
         {
           "shop": "GearVN",
-          "product_name": "Card màn hình Zotac GeForce RTX 5080 Solid Core OC 16GB",
-          "price": 61990000,
-          "url": "https://gearvn.com/products/card-man-hinh-zotac-geforce-rtx-5080-solid-core-oc-16gb"
+          "product_name": "Card màn hình MSI GeForce RTX 5080 16G SHADOW 3X OC",
+          "price": 61190000,
+          "url": "https://gearvn.com/products/card-man-hinh-msi-geforce-rtx-5080-16g-shadow-3x-oc"
         },
         {
           "shop": "Tin Học Ngôi Sao",
@@ -2395,9 +2395,9 @@
         },
         {
           "shop": "GearVN",
-          "product_name": "Bo mạch chủ ASUS PRIME A520M-K",
+          "product_name": "Bo Mạch Chủ Gigabyte A520M-K V2",
           "price": 1590000,
-          "url": "https://gearvn.com/products/bo-mach-chu-asus-prime-a520m-k"
+          "url": "https://gearvn.com/products/bo-mach-chu-gigabyte-a520m-k-v2"
         }
       ]
     },
@@ -3126,12 +3126,6 @@
           "url": "https://kccshop.vn/ram-hiksemi-armor-16gb-ddr4-3200mhz-1x16gb-hsc416u32d2/"
         },
         {
-          "shop": "Phong Vũ",
-          "product_name": "RAM PC ADATA XPG D50 RGB 16GB (1x16GB) DDR4 3200MHz Grey",
-          "price": 2590000,
-          "url": "https://phongvu.vn/ram-pc-adata-xpg-d50-rgb-16gb-ddr4-3200mhz-grey--s230202050"
-        },
-        {
           "shop": "Minh An Computer",
           "product_name": "Ram HIKSEMI FUTURE DDR4-16GB 3200MHZ U10 U-DIMM (HSC416U32C2)",
           "price": 2590000,
@@ -3142,6 +3136,12 @@
           "product_name": "RAM PC GeIL Evo Spear 16GB DDR4 | (1x16GB), 3200MHz, Intel/AMD GSB416GB3200C22SC",
           "price": 2690000,
           "url": "https://tinhocngoisao.com/products/ram-4-16g-bus-3200-geil-evo-spear-gsb416gb3200c22sc"
+        },
+        {
+          "shop": "Phong Vũ",
+          "product_name": "RAM PC ADATA XPG D50 RGB 16GB (1x16GB) DDR4 3200MHz Grey",
+          "price": 2690000,
+          "url": "https://phongvu.vn/ram-pc-adata-xpg-d50-rgb-16gb-ddr4-3200mhz-grey--s230202050"
         },
         {
           "shop": "TNC Store",
@@ -3174,31 +3174,31 @@
       "name": "RAM DDR4 32GB (2x16GB) 3200MHz",
       "category": "RAM",
       "spec_note": "Desktop Kit 32GB · Bus 3200/3600MHz",
-      "cheapest_price": 5690000,
+      "cheapest_price": 4890000,
       "previous_price": 5690000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
-      "cheapest_shop": "TNC Store",
-      "cheapest_product_name": "Ram Kingston Fury Beast RGB 32GB DDR4 3600MHz (KF436C18BB2A/32)",
-      "cheapest_url": "https://www.tncstore.vn/products/ram-kingston-fury-beast-rgb-32gb-ddr4-3600mhz-kf436c18bb2a-32",
+      "price_diff": -800000,
+      "price_diff_percent": -14.1,
+      "cheapest_shop": "GearVN",
+      "cheapest_product_name": "Ram G-Skill Trident Z 32GB (2x16GB) 3200MHz DDR4 (F4-3200C16D-32GTZR)",
+      "cheapest_url": "https://gearvn.com/products/ram-g-skill-trident-z-32gb-2x16gb-3200mhz-ddr4-f4-3200c16d-32gtzr",
       "offers": [
         {
+          "shop": "GearVN",
+          "product_name": "Ram G-Skill Trident Z 32GB (2x16GB) 3200MHz DDR4 (F4-3200C16D-32GTZR)",
+          "price": 4890000,
+          "url": "https://gearvn.com/products/ram-g-skill-trident-z-32gb-2x16gb-3200mhz-ddr4-f4-3200c16d-32gtzr"
+        },
+        {
           "shop": "TNC Store",
-          "product_name": "Ram Kingston Fury Beast RGB 32GB DDR4 3600MHz (KF436C18BB2A/32)",
-          "price": 5690000,
-          "url": "https://www.tncstore.vn/products/ram-kingston-fury-beast-rgb-32gb-ddr4-3600mhz-kf436c18bb2a-32"
+          "product_name": "Ram Kingston Fury Beast RGB 32GB (2x16GB) DDR4 3733MHz (KF437C19BB12AK2/32)",
+          "price": 4890000,
+          "url": "https://www.tncstore.vn/products/ram-kingston-fury-beast-rgb-32gb-2x16gb-ddr4-3733mhz-kf437c19bb12ak2-32"
         },
         {
           "shop": "TITEK",
           "product_name": "Ram desktop GSKill TRIDENT Z Neo RGB 32GB (2x16GB) DDR4 3600MHz",
           "price": 5790000,
           "url": "https://titekvn.com/products/ram-g-skill-tridentz-rgb-32g-2x16g-3600-ddr4-f4-3600c18d-32gtzr"
-        },
-        {
-          "shop": "Hoàng Hà PC",
-          "product_name": "RAM DDR4 TEAMGROUP T-CREATE EXPERT 32GB 3200MHz (2x16GB) GREY",
-          "price": 5990000,
-          "url": "https://hoanghapc.vn/ram-ddr4-teamgroup-t-create-expert-32gb-3200mhz"
         }
       ]
     },
@@ -3396,19 +3396,43 @@
       "name": "SSD NVMe 500GB PCIe Gen3/Gen4",
       "category": "SSD",
       "spec_note": "M.2 2280 · 500GB tiết kiệm cho cấu hình phổ thông",
-      "cheapest_price": 2590000,
-      "previous_price": 2349000,
-      "price_diff": 241000,
-      "price_diff_percent": 10.3,
-      "cheapest_shop": "Tin Học Ngôi Sao",
-      "cheapest_product_name": "Ổ cứng SSD Kingston NV3 500GB | PCIe Gen4 x4 NVMe, M.2 2280 (SNV3S/500G)",
-      "cheapest_url": "https://tinhocngoisao.com/products/o-cung-ssd-kingston-500gb-nv3-m-2-2280-nvme-snv3s-500g",
+      "cheapest_price": 2349000,
+      "previous_price": 2590000,
+      "price_diff": -241000,
+      "price_diff_percent": -9.3,
+      "cheapest_shop": "TNC Store",
+      "cheapest_product_name": "Ổ Cứng SSD Western Digital Black SN770 500GB M2 PCIe NVMe Gen 4×4 WDS500G3X0E",
+      "cheapest_url": "https://www.tncstore.vn/products/o-cung-western-digital-black-sn770-500g",
       "offers": [
         {
+          "shop": "TNC Store",
+          "product_name": "Ổ Cứng SSD Western Digital Black SN770 500GB M2 PCIe NVMe Gen 4×4 WDS500G3X0E",
+          "price": 2349000,
+          "url": "https://www.tncstore.vn/products/o-cung-western-digital-black-sn770-500g"
+        },
+        {
           "shop": "Tin Học Ngôi Sao",
-          "product_name": "Ổ cứng SSD Kingston NV3 500GB | PCIe Gen4 x4 NVMe, M.2 2280 (SNV3S/500G)",
-          "price": 2590000,
-          "url": "https://tinhocngoisao.com/products/o-cung-ssd-kingston-500gb-nv3-m-2-2280-nvme-snv3s-500g"
+          "product_name": "Ổ cứng SSD Lexar NQ710 500GB | PCIe Gen4 x4 NVMe, M.2 2280",
+          "price": 2350000,
+          "url": "https://tinhocngoisao.com/products/o-cung-ssd-lexar-nq710-500g-nvme-gen4"
+        },
+        {
+          "shop": "Phong Vũ",
+          "product_name": "Ổ cứng SSD SP UD90 500GB M.2 NVMe",
+          "price": 2390000,
+          "url": "https://phongvu.vn/o-cung-ssd-sp-ud90-500gb-pcie-gen4-x4-nvme-m-2-2280--s261000690"
+        },
+        {
+          "shop": "MemoryZone",
+          "product_name": "SSD Kingston NV3 500GB M.2 PCIe Gen4 x4 NVMe SNV3S/500G",
+          "price": 2450000,
+          "url": "https://memoryzone.com.vn/ssd-kingston-nv3-500gb-m-2-pcie-gen4-x4-nvme-snv3s-500g"
+        },
+        {
+          "shop": "KCCShop",
+          "product_name": "Ổ cứng SSD Kingston NV3 500GB M.2 PCIe Gen4 x4 NVMe SNV3S/500G",
+          "price": 2450000,
+          "url": "https://kccshop.vn/o-cung-ssd-kingston-nv3-500gb-m-2-pcie-gen4-x4-nvme-snv3s-500g/"
         },
         {
           "shop": "Minh An Computer",
@@ -3421,30 +3445,6 @@
           "product_name": "Ổ cứng SSD Patriot P400 500GB | M.2 NVMe 2280, PCIe Gen 4x4",
           "price": 2790000,
           "url": "https://titekvn.com/products/o-cung-ssd-patriot-p400-500gb-m-2-nvme-2280-pcie-gen-4x4-p400lp500gm28h"
-        },
-        {
-          "shop": "TNC Store",
-          "product_name": "Ổ cứng SSD Samsung 980 500GB M.2 NVMe PCIe Gen 3.0 x4",
-          "price": 2979000,
-          "url": "https://www.tncstore.vn/products/o-cung-ssd-samsung-980-500gb-m2-nvme"
-        },
-        {
-          "shop": "GearVN",
-          "product_name": "Ổ cứng SSD Kingston NV3 500GB M.2 PCIe NVMe Gen4",
-          "price": 2990000,
-          "url": "https://gearvn.com/products/o-cung-ssd-kingston-nv3-500gb-m-2-pcie-nvme-gen4"
-        },
-        {
-          "shop": "Hoàng Hà PC",
-          "product_name": "Ổ cứng SSD Sandisk Optimus 5100 500GB PCle 4.0 M.2 NVME (Đọc 6600MB/s - Ghi 5600MB/s)",
-          "price": 2990000,
-          "url": "https://hoanghapc.vn/o-cung-ssd-sandisk-optimus-5100-500gb"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "Ổ cứng SSD Kingston NV3 500GB PCIe 4.0 x4 M.2 NVMe  (SNV3S/500G)",
-          "price": 3069000,
-          "url": "https://www.anphatpc.com.vn/o-cung-ssd-kingston-nv3-500gb-pcie-4.0-x4-m.2-nvme-snv3s/500g.html"
         }
       ]
     },
@@ -3756,31 +3756,25 @@
       "name": "Nguồn 750W 80 Plus / Cybenetics Gold",
       "category": "PSU",
       "spec_note": "Công suất 750W · Chuẩn ATX 3.0 / 3.1",
-      "cheapest_price": 1580000,
+      "cheapest_price": 1690000,
       "previous_price": 1580000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
+      "price_diff": 110000,
+      "price_diff_percent": 7.0,
       "cheapest_shop": "KCCShop",
-      "cheapest_product_name": "Nguồn máy tính Antec ATOM G750 - 750W 80 Plus Gold",
-      "cheapest_url": "https://kccshop.vn/nguon-may-tinh-antec-atom-g750-750w-80-plus-gold/",
+      "cheapest_product_name": "Nguồn Máy Tính Darkflash PMT750 - 750w Black (ATX 3.1 - PCIe 5.1 80 Plus Gold - Full Modul)",
+      "cheapest_url": "https://kccshop.vn/nguon-may-tinh-darkflash-pmt750-750w-black-atx-3-1-pcie-5-1-80-plus-gold-full-modul/",
       "offers": [
         {
           "shop": "KCCShop",
-          "product_name": "Nguồn máy tính Antec ATOM G750 - 750W 80 Plus Gold",
-          "price": 1580000,
-          "url": "https://kccshop.vn/nguon-may-tinh-antec-atom-g750-750w-80-plus-gold/"
+          "product_name": "Nguồn Máy Tính Darkflash PMT750 - 750w Black (ATX 3.1 - PCIe 5.1 80 Plus Gold - Full Modul)",
+          "price": 1690000,
+          "url": "https://kccshop.vn/nguon-may-tinh-darkflash-pmt750-750w-black-atx-3-1-pcie-5-1-80-plus-gold-full-modul/"
         },
         {
           "shop": "An Phát PC",
           "product_name": "Nguồn máy tính Cooler Master MWE Gold 750 V3 NM FR - 750W (80 Plus Gold/ATX3.1)",
-          "price": 1599000,
+          "price": 1699000,
           "url": "https://www.anphatpc.com.vn/nguon-may-tinh-cooler-master-mwe-gold-750-v3-nm-fr-750w.html"
-        },
-        {
-          "shop": "Tin Học Ngôi Sao",
-          "product_name": "Nguồn máy tính CORSAIR CX750 ATX 3.1 750W (CP-9020329-NA) | Cybenetics Gold, Non-Modular, ATX, Trắng",
-          "price": 1639000,
-          "url": "https://tinhocngoisao.com/products/nguon-may-tinh-corsair-cx750-atx-3-1-750w-cp-9020329-na-cybenetics-gold-non-modular-atx-trang"
         },
         {
           "shop": "MemoryZone",
@@ -3799,6 +3793,18 @@
           "product_name": "Nguồn Máy Tính Gigabyte P750GM 750W - 80 Plus Gold",
           "price": 1890000,
           "url": "https://www.tncstore.vn/products/nguon-may-tinh-gigabyte-p750gm-80-plus-gold"
+        },
+        {
+          "shop": "Phong Vũ",
+          "product_name": "Nguồn máy tính DarkFlash PMT750 750W 80 Plus Gold Full Modular (Đen)",
+          "price": 1990000,
+          "url": "https://phongvu.vn/nguon-may-tinh-psu-darkflash-pmt750-750w-atx-3-1-pcie-5-1-80-plus-gold-full-modular-den--s260801525"
+        },
+        {
+          "shop": "Minh An Computer",
+          "product_name": "Nguồn Deepcool PM750D (750W | Non-Modular | ATX | 80 Plus Gold)",
+          "price": 2000000,
+          "url": "https://minhancomputer.com/nguon-deepcool-pm750d-750w-non-moduler-atx-80-plus-gold.html"
         }
       ]
     },
@@ -4279,9 +4285,9 @@
       "category": "Case",
       "spec_note": "Micro-ATX · Hỗ trợ VGA 320mm · Radiator 240mm",
       "cheapest_price": 459000,
-      "previous_price": 550000,
-      "price_diff": -91000,
-      "price_diff_percent": -16.5,
+      "previous_price": 459000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Tin Học Ngôi Sao",
       "cheapest_product_name": "Thùng máy Xigmatek Aqua MS (EN90052) (Chưa kèm Fan) | M-ATX/ITX, Đen",
       "cheapest_url": "https://tinhocngoisao.com/products/thung-may-xigmatek-aqua-ms-en90052-chua-kem-fan-m-atx-itx-den",
@@ -4575,16 +4581,16 @@
           "url": "https://www.tncstore.vn/products/cpu-intel-core-ultra-7-270k-plus-24c-24t-24-nhan-24-luong-up-5-5ghz-hang-tray"
         },
         {
+          "shop": "An Phát PC",
+          "product_name": "CPU Intel Core Ultra 7 270K Plus (Intel LGA1851 - 24 Core - 24 Thread - Base 3.2Ghz - Turbo 5.5Ghz - Cache 36MB)",
+          "price": 8999000,
+          "url": "https://www.anphatpc.com.vn/cpu-intel-core-ultra-7-270k-plus-intel-lga1851-24-core-24-thread-base-3.2ghz-turbo-5.5ghz-cache-36mb.html"
+        },
+        {
           "shop": "GearVN",
           "product_name": "Bộ vi xử lý Intel Core Ultra 7 270K Plus / Turbo up to 5.5GHz / 24 Nhân 24 Luồng / 36MB / LGA 1851",
           "price": 9390000,
           "url": "https://gearvn.com/products/bo-vi-xu-ly-intel-core-ultra-7-270k-plus-turbo-up-to-5-5ghz-24-nhan-24-luong-36mb-lga-1851"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "CPU Intel Core Ultra 7 270K Plus (Intel LGA1851 - 24 Core - 24 Thread - Base 3.2Ghz - Turbo 5.5Ghz - Cache 36MB)",
-          "price": 9399000,
-          "url": "https://www.anphatpc.com.vn/cpu-intel-core-ultra-7-270k-plus-intel-lga1851-24-core-24-thread-base-3.2ghz-turbo-5.5ghz-cache-36mb.html"
         }
       ]
     },
@@ -5016,10 +5022,10 @@
       "name": "Màn hình MSI MAG 255F X24 (25\" FHD Rapid IPS 240Hz)",
       "category": "Monitor",
       "spec_note": "24.5\" · FHD 1080p · Rapid IPS 240Hz · 0.5ms · eSports",
-      "cheapest_price": 2949000,
+      "cheapest_price": 2889000,
       "previous_price": 2949000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
+      "price_diff": -60000,
+      "price_diff_percent": -2.0,
       "cheapest_shop": "An Phát PC",
       "cheapest_product_name": "Màn hình MSI MAG 255F X24 (24.5 inch - IPS - FHD - 240Hz - 0.5ms)",
       "cheapest_url": "https://www.anphatpc.com.vn/man-hinh-msi-mag-255f-x24.html",
@@ -5027,7 +5033,7 @@
         {
           "shop": "An Phát PC",
           "product_name": "Màn hình MSI MAG 255F X24 (24.5 inch - IPS - FHD - 240Hz - 0.5ms)",
-          "price": 2949000,
+          "price": 2889000,
           "url": "https://www.anphatpc.com.vn/man-hinh-msi-mag-255f-x24.html"
         },
         {
@@ -5563,138 +5569,138 @@
   ],
   "news": [
     {
-      "id": "2a63370d753d",
-      "title": "Modder Gets NVIDIA Frame Warp Running Alongside 6x Multi Frame Generation",
-      "summary": "NVIDIA's new Reflex 2 \"Frame Warp\" feature has generated a lot of buzz recently, but it has one issue: it can't run alongside DLSS Multi Frame Generation (MFG). Moreover, it is also officially limited to one game…",
+      "id": "62ab0579b403",
+      "title": "GIGABYTE Teases Z990 AERO Wood for Intel Nova Lake-S",
+      "summary": "If you're looking to make a certain kind of statement with your Nova Lake-S build, this upcoming GIGABYTE motherboard just might be for you. The company's Japanese AORUS account on X has posted a short teaser of…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355920/modder-gets-nvidia-frame-warp-running-alongside-6x-multi-frame-generation",
-      "published_at": "2026-12-18T01:09:35+00:00",
+      "url": "https://www.techpowerup.com/355958/gigabyte-teases-z990-aero-wood-for-intel-nova-lake-s",
+      "published_at": "2026-12-19T01:45:25+00:00",
       "within_24h": true
     },
     {
-      "id": "1169a15b956e",
-      "title": "AMD's 22-Core Zen 6 \"Medusa Point\" APU Shows Up in Geekbench",
-      "summary": "AMD's heavily rumored \"Medusa Point\" 22-core APU has finally shown up on Geekbench. It is an engineering sample, listed as 100-000001709-21_N_QQ in a test system called \"MDS28.\" The chip posted 3,105 single-core…",
+      "id": "5ba0706b3d74",
+      "title": "Call of Duty: Modern Warfare 4 Is Free to Play Until December 21, DMZ Included",
+      "summary": "Many gamers are certainly curious about Call of Duty: Modern Warfare 4, but not curious enough to pay the full price. For them, Activision has launched a free trial so players can try a decent chunk of it for…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355919/amds-22-core-zen-6-medusa-point-apu-shows-up-in-geekbench",
-      "published_at": "2026-12-18T00:40:36+00:00",
+      "url": "https://www.techpowerup.com/355957/call-of-duty-modern-warfare-4-is-free-to-play-until-december-21-dmz-included",
+      "published_at": "2026-12-19T00:55:50+00:00",
       "within_24h": true
     },
     {
-      "id": "154d9050bf0f",
-      "title": "Replace Per-Seat AI Subscriptions With a $69.97 Lifetime Plan to 1min.AI",
-      "summary": "Most AI tools bill per seat, so giving a small team chat, writing, and image tools means paying for several accounts every month. A cheaper way to equip everyone is 1min.AI, a single workspace for AI chat…",
+      "id": "f16a586a2109",
+      "title": "Graphics Card Shipments in China Drop 56% Year-Over-Year as Prices Stay High",
+      "summary": "Graphics card shipments have been dropping gradually over the past several months due to high prices, and new data from China backs up that trend. According to supply chain source Board Channels , sell-in…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355728/replace-per-seat-ai-subscriptions-with-a-usd-69-97-lifetime-plan-to-1min-ai",
-      "published_at": "2026-12-18T00:19:23+00:00",
+      "url": "https://www.techpowerup.com/355956/graphics-card-shipments-in-china-drop-56-year-over-year-as-prices-stay-high",
+      "published_at": "2026-12-18T23:59:19+00:00",
       "within_24h": true
     },
     {
-      "id": "63dbefac2ac0",
-      "title": "ASUS Prices Its 75 W Radeon RX 9060 XT LP eGPU at €1,199",
-      "summary": "We previously covered ASUS' announcement of its XG Core Radeon RX 9060 XT LP 16 GB external GPU. Now, we have an idea of how much it costs, at least in Europe. It's €1,199 in Germany and Austria with VAT included…",
+      "id": "823435bc5d2e",
+      "title": "Ace Combat 8: Wings of Theve Gets a Free Demo on PC and Consoles",
+      "summary": "If you're still on the fence about picking up Ace Combat 8, you can now play the first four missions to see if you really like it. Bandai Namco has released a demo on the PS5, Xbox Series X|S, and PC via Steam…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355918/asus-prices-its-75-w-radeon-rx-9060-xt-lp-egpu-at-eur-1-199",
-      "published_at": "2026-12-17T23:58:10+00:00",
+      "url": "https://www.techpowerup.com/355955/ace-combat-8-wings-of-theve-gets-a-free-demo-on-pc-and-consoles",
+      "published_at": "2026-12-18T23:31:33+00:00",
       "within_24h": true
     },
     {
-      "id": "43c4d808cfb8",
-      "title": "If Your Windows 11 Update Fails at 99%, Microsoft Suggests a Reinstall",
-      "summary": "It looks like every other day there's a major Windows 11 bug that needs immediate attention. The latest one is a known issue for Windows 11 24H2, 25H2, and 26H2 . Apparently, some Windows 11 PCs are missing this…",
+      "id": "c7dac0ef700b",
+      "title": "Crowxis Brings Low-Profile Radeon RX 9050 to Japan for Around $300",
+      "summary": "We have seen the low-profile Radeon RX 9050 floating around under the PowerColor brand, but it looks like that card will be available in Japan first under a different name. CFD Sales has announced the…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355917/if-your-windows-11-update-fails-at-99-microsoft-suggests-a-reinstall",
-      "published_at": "2026-12-17T23:29:51+00:00",
+      "url": "https://www.techpowerup.com/355954/crowxis-brings-low-profile-radeon-rx-9050-to-japan-for-around-usd-300",
+      "published_at": "2026-12-18T23:07:21+00:00",
       "within_24h": true
     },
     {
-      "id": "ad026f3a580d",
-      "title": "Sony Says the PS5 Is Still Selling, So the PS6 Can Wait",
-      "summary": "Apparently, the PS5 is still selling well enough after six years that Sony sees no need to hurry its replacement. That's the gist of a new interview Sony published for investors on December 17, in which CEO Hiroki…",
+      "id": "08196d31fc19",
+      "title": "Microsoft Backs Off New Outlook Push, Classic App Supported Until at Least 2035",
+      "summary": "Users who are still holding on to classic Outlook on Windows now have a lot more breathing room. In a Message Center notice (MC1594989) sent to Microsoft 365 admins on December 16, Microsoft says support for…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355916/sony-says-the-ps5-is-still-selling-so-the-ps6-can-wait",
-      "published_at": "2026-12-17T22:57:01+00:00",
+      "url": "https://www.techpowerup.com/355953/microsoft-backs-off-new-outlook-push-classic-app-supported-until-at-least-2035",
+      "published_at": "2026-12-18T22:41:09+00:00",
       "within_24h": true
     },
     {
-      "id": "c265e6bcb8a4",
-      "title": "Own Word, Excel, and Access on Your PC With a Lifetime Office License for $29.97",
-      "summary": "Microsoft sells its current Office apps through Microsoft 365, a subscription you renew to keep the apps working. One way to avoid the renewal is Microsoft Office Professional 2021 for Windows. A lifetime license…",
+      "id": "7f9a04286865",
+      "title": "Kioxia to Acquire Toshiba's Philippine SSD Assembly Plant",
+      "summary": "Kioxia announced that it has agreed to acquire the SSD manufacturing business of Toshiba Information Equipment (Philippines). The transaction involves transferring the business to a new company, whose shares will…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355729/own-word-excel-and-access-on-your-pc-with-a-lifetime-office-license-for-usd-29-97",
-      "published_at": "2026-12-17T22:18:44+00:00",
+      "url": "https://www.techpowerup.com/355949/kioxia-to-acquire-toshibas-philippine-ssd-assembly-plant",
+      "published_at": "2026-12-18T21:05:16+00:00",
       "within_24h": true
     },
     {
-      "id": "1e11274ee28f",
-      "title": "(PR) Micron Reports Record Results for the First Quarter of Fiscal 2027",
-      "summary": "Micron Technology, Inc. (Nasdaq: MU) today announced results for its first quarter of fiscal 2027, which ended December 3, 2026. Fiscal Q1 2027 Highlights Revenue of $63.61 billion versus $54.23 billion for the…",
+      "id": "80f5fc0071dc",
+      "title": "007 First Light Dev Promises a Sequel to Smash Hit Bond Game with a \"Creative Approach\"",
+      "summary": "007 First Light has been commercial hit, surpassing 1.5 million sales in its first 24 hours and soaring past 4 million sales in its first three months on the market. Despite this success, IO Interactive still…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355915/micron-reports-record-results-for-the-first-quarter-of-fiscal-2027",
-      "published_at": "2026-12-17T21:40:27+00:00",
+      "url": "https://www.techpowerup.com/355940/007-first-light-dev-promises-a-sequel-to-smash-hit-bond-game-with-a-creative-approach",
+      "published_at": "2026-12-18T20:25:22+00:00",
       "within_24h": true
     },
     {
-      "id": "da5195ac5701",
-      "title": "Palworld Developer Shows Off Palfarm Features and Returning Characters for Pocketpair's Cozy Game",
-      "summary": "Pocketpair announced Palworld: Palfarm, a new spin-off cozy game set in the Palworld universe , back in September 2025, revealing little about the game other than that it would feature less violence and fighting…",
+      "id": "78cc48de8159",
+      "title": "(PR) ADATA Japan Announces Chainsaw Man: Reze Arc SSD & USB Drive Collaboration",
+      "summary": "ADATA Technology announces that its Japanese subsidiary, ADATA Japan, will launch the first wave of its collaboration with Chainsaw Man - The Movie: Reze Arc in Japan on December 18, 2026. The lineup includes the…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355913/palworld-developer-shows-off-palfarm-features-and-returning-characters-for-pocketpairs-cozy-game",
-      "published_at": "2026-12-17T20:51:17+00:00",
+      "url": "https://www.techpowerup.com/355948/adata-japan-announces-chainsaw-man-reze-arc-ssd-usb-drive-collaboration",
+      "published_at": "2026-12-18T20:19:17+00:00",
       "within_24h": true
     },
     {
-      "id": "01ea55f5d9eb",
-      "title": "(PR) Alphacool Launches Apex Monoblock Full-Cover Water Blocks for ASUS, MSI, ASRock and Gigabyte Motherboards With X870E Chipset",
-      "summary": "Alphacool International GmbH expands its Apex series with four monoblocks for motherboards with AMD Socket AM5 and X870E chipset. The Alphacool Apex Monoblocks are available for the ASUS ROG CROSSHAIR X870E HERO…",
+      "id": "281c6a78cb08",
+      "title": "NVIDIA's GeForce RTX 3070 Ti Returns to Chinese Stores With Repurposed RTX 3080 Ti Dies",
+      "summary": "A few days ago, we learned that NVIDIA's GeForce RTX 3070 Ti graphics cards are coming back to storefronts. Today, we learn that this GPU SKU is already being listed on Chinese stores like JD, with information…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355912/alphacool-launches-apex-monoblock-full-cover-water-blocks-for-asus-msi-asrock-and-gigabyte-motherboards-with-x870e-chipset",
-      "published_at": "2026-12-17T20:21:38+00:00",
+      "url": "https://www.techpowerup.com/355947/nvidias-geforce-rtx-3070-ti-returns-to-chinese-stores-with-repurposed-rtx-3080-ti-dies",
+      "published_at": "2026-12-18T18:31:21+00:00",
       "within_24h": true
     },
     {
-      "id": "55004a6859fa",
-      "title": "Keychron Expands Magnetic-Switch Gaming Mouse Line-Up with 55 g Carbon Fiber M8 HE 8K",
-      "summary": "Keychron's G6 HE 8K introduced the brand's first analogue switch gaming mouse with its MagOpt switch design that combines both Hall effect and optical switching tech for more adjustability and potential latency…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355906/keychron-expands-magnetic-switch-gaming-mouse-line-up-with-55-g-carbon-fiber-m8-he-8k",
-      "published_at": "2026-12-17T20:14:42+00:00",
-      "within_24h": true
-    },
-    {
-      "id": "55ca692c9c4e",
-      "title": "(PR) Origin Code Expands from Extreme Memory into PC Cooling with High-Pressure Aluminum Vector 120 Fan",
-      "summary": "High-performance memory specialist Origin Code today entered the PC cooling market with the launch of the Vector 120 fan, joined by a brief preview of the Stella 360 all-in-one liquid cooler. Combining a 30 mm…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355910/origin-code-expands-from-extreme-memory-into-pc-cooling-with-high-pressure-aluminum-vector-120-fan",
-      "published_at": "2026-12-17T20:10:45+00:00",
-      "within_24h": true
-    },
-    {
-      "id": "a260ded41361",
-      "title": "Sony CEO says there is no need to rush PlayStation 6 launch",
-      "summary": "Sony sees room for further PS5 growth Sony President and CEO Hiroki Totoki says the company is under no pressure to accelerate the transition to its next-generation PlayStation console. The...",
+      "id": "c307847a6fd1",
+      "title": "Samsung brings HDR10+ GAMING to GeForce NOW in first half of 2027",
+      "summary": "Samsung brings HDR10+ technologies to cloud gaming Samsung and NVIDIA have announced plans to introduce HDR10+ GAMING and HDR10+ ADAPTIVE to GeForce NOW in the first half of 2027. NVIDIA...",
       "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/sony-ceo-says-there-is-no-need-to-rush-playstation-6-launch",
-      "published_at": "2026-12-17T19:09:48+00:00",
+      "url": "https://videocardz.com/newz/samsung-brings-hdr10-gaming-to-geforce-now-in-first-half-of-2027",
+      "published_at": "2026-12-18T18:00:27+00:00",
       "within_24h": true
     },
     {
-      "id": "eefbfed74f78",
-      "title": "Retail DDR5 Keeps Climbing Despite Sharp Drop in Server Memory Prices",
-      "summary": "Our regular readers know that there have been some conflicting reports regarding DRAM pricing over the past few months, and for good reason. While some reports point to DDR5 prices climbing , others have indicated…",
+      "id": "460de174d935",
+      "title": "(PR) Lian Li Introduces Stealth Kit With or Without an 8.8\" Screen for the O11 Vision Compact",
+      "summary": "LIAN LI Industrial Co. Ltd., a leading manufacturer of PC cases, cooling, and power supplies, introduces the O11 Vision Compact Stealth Kits, an upgrade that hides the exposed areas around the motherboard for an…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355907/retail-ddr5-keeps-climbing-despite-sharp-drop-in-server-memory-prices",
-      "published_at": "2026-12-17T18:47:19+00:00",
+      "url": "https://www.techpowerup.com/355945/lian-li-introduces-stealth-kit-with-or-without-an-8-8-screen-for-the-o11-vision-compact",
+      "published_at": "2026-12-18T17:36:16+00:00",
       "within_24h": true
     },
     {
-      "id": "9f2d20edeb56",
-      "title": "(PR) TSMC Announces Plan to Build and Operate an Advanced Semiconductor Fab in Texas",
-      "summary": "TSMC (TWSE: 2330, NYSE: TSM) today announced its investment plan to build and operate an advanced semiconductor fab in Brazos County, Texas with the mutual understanding and commitment to support from the U.S…",
+      "id": "26ffa2c326c4",
+      "title": "Retroid teases Pocket Flip 3 Android gaming handheld with redesigned hinge",
+      "summary": "Retroid has another clamshell gaming handheld coming Retroid is preparing a successor to its Pocket Flip 2 gaming handheld released in 2025. The company has shared the first teaser of...",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/retroid-teases-pocket-flip-3-android-gaming-handheld-with-redesigned-hinge",
+      "published_at": "2026-12-18T17:17:39+00:00",
+      "within_24h": true
+    },
+    {
+      "id": "e1152846d44a",
+      "title": "(PR) PowerColor Unveils Red Devil: The Devil Relics Radeon RX 9070 XT Edition",
+      "summary": "PowerColor, a leading name in high-performance gaming graphics cards, introduces The Devil Relics Edition, a special edition of its acclaimed Red Devil graphics card. Combining the signature performance, advanced…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355909/tsmc-announces-plan-to-build-and-operate-an-advanced-semiconductor-fab-in-texas",
-      "published_at": "2026-12-17T18:23:29+00:00",
+      "url": "https://www.techpowerup.com/355939/powercolor-unveils-red-devil-the-devil-relics-radeon-rx-9070-xt-edition",
+      "published_at": "2026-12-18T16:34:48+00:00",
+      "within_24h": true
+    },
+    {
+      "id": "238b3a09eb75",
+      "title": "MAXSUN to launch Intel Z990 Mini-ITX motherboard with MCIO connector",
+      "summary": "MAXSUN prepares seven motherboards for Intel Nova Lake-S MAXSUN has registered seven motherboards based on Intel's upcoming Z990 chipset with the Eurasian Economic Commission (EEC). The list includes a Mini-ITX...",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/maxsun-to-launch-intel-z990-mini-itx-motherboard-with-mcio-connector",
+      "published_at": "2026-12-18T16:19:42+00:00",
       "within_24h": true
     }
   ]
