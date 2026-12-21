@@ -1,12 +1,12 @@
 {
-  "date": "2026-12-20",
-  "updated_at": "2026-12-20T10:10:27+07:00",
+  "date": "2026-12-21",
+  "updated_at": "2026-12-21T10:32:53+07:00",
   "timezone": "Asia/Ho_Chi_Minh",
   "summary": {
     "total_components": 121,
     "tracked_with_price": 118,
-    "price_drops": 1,
-    "price_increases": 3,
+    "price_drops": 2,
+    "price_increases": 6,
     "total_news": 15,
     "shops_checked": 10,
     "shops_healthy": 10
@@ -21,7 +21,7 @@
     {
       "name": "GearVN",
       "ok": true,
-      "matched_items": 48,
+      "matched_items": 46,
       "error": null
     },
     {
@@ -33,7 +33,7 @@
     {
       "name": "An Phát PC",
       "ok": true,
-      "matched_items": 52,
+      "matched_items": 53,
       "error": null
     },
     {
@@ -45,7 +45,7 @@
     {
       "name": "Hoàng Hà PC",
       "ok": true,
-      "matched_items": 44,
+      "matched_items": 43,
       "error": null
     },
     {
@@ -57,13 +57,13 @@
     {
       "name": "Phong Vũ",
       "ok": true,
-      "matched_items": 38,
+      "matched_items": 39,
       "error": null
     },
     {
       "name": "TNC Store",
       "ok": true,
-      "matched_items": 92,
+      "matched_items": 93,
       "error": null
     },
     {
@@ -76,14 +76,14 @@
   "news_sources_status": [
     {
       "name": "VideoCardz",
-      "ok": false,
-      "count": 0,
-      "error": "403 Client Error: Forbidden for url: https://videocardz.com/rss-feed"
+      "ok": true,
+      "count": 30,
+      "error": null
     },
     {
       "name": "TechPowerUp",
       "ok": true,
-      "count": 118,
+      "count": 106,
       "error": null
     }
   ],
@@ -1243,12 +1243,6 @@
           "product_name": "Card màn hình NVIDIA GeForce RTX 2060 T-WOLF | 6GB GDDR6, 1920 CUDA, 500W",
           "price": 5990000,
           "url": "https://tinhocngoisao.com/products/card-man-hinh-vga-t-wolf-rtx-2060-6gb-gddr6"
-        },
-        {
-          "shop": "GearVN",
-          "product_name": "Card màn hình ASUS Dual GeForce RTX 2060 OC EVO 6GB GDDR6 (DUAL-RTX2060-O6G-EVO)",
-          "price": 6590000,
-          "url": "https://gearvn.com/products/asus-dual-geforce-rtx-2060-oc-edition-evo-6gb-gddr6"
         }
       ]
     },
@@ -1373,16 +1367,16 @@
           "url": "https://minhancomputer.com/card-man-hinh-asus-dual-geforce-rtx-3050-oc.html"
         },
         {
+          "shop": "An Phát PC",
+          "product_name": "VGA Gigabyte GeForce RTX 3050 WINDFORCE OC V2 8GB (N3050WF2OCV2-8GD) (4 Cổng xuất hình: 2xHDMI và 2xDP)",
+          "price": 7299000,
+          "url": "https://www.anphatpc.com.vn/vga-gigabyte-geforce-rtx-3050-windforce-oc-8gb-n3050wf2oc-8gd.html"
+        },
+        {
           "shop": "KCCShop",
           "product_name": "VGA Gigabyte GeForce RTX 3050 8GB WINDFORCE OC V2 (GV-N3050WF2OCV2-8GD)",
           "price": 7490000,
           "url": "https://kccshop.vn/vga-gigabyte-geforce-rtx-3050-8gb-windforce-oc-v2-gv-n3050wf2ocv2-8gd/"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "VGA Gigabyte GeForce RTX 3050 WINDFORCE OC V2 8GB (N3050WF2OCV2-8GD) (4 Cổng xuất hình: 2xHDMI và 2xDP)",
-          "price": 7499000,
-          "url": "https://www.anphatpc.com.vn/vga-gigabyte-geforce-rtx-3050-windforce-oc-8gb-n3050wf2oc-8gd.html"
         }
       ]
     },
@@ -1502,19 +1496,19 @@
       "name": "NVIDIA GeForce RTX 4060 8GB",
       "category": "VGA",
       "spec_note": "8GB GDDR6 · Ada Lovelace · DLSS 3",
-      "cheapest_price": 8490000,
+      "cheapest_price": 8990000,
       "previous_price": 8490000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
+      "price_diff": 500000,
+      "price_diff_percent": 5.9,
       "cheapest_shop": "GearVN",
-      "cheapest_product_name": "Card màn hình ASUS Dual GeForce RTX 4060 V2 OC Edition 8GB GDDR6 (DUAL-RTX4060-O8G-V2)",
-      "cheapest_url": "https://gearvn.com/products/card-man-hinh-asus-dual-geforce-rtx-4060-v2-oc-edition-8gb-gddr6-dual-rtx4060-o8g-v2",
+      "cheapest_product_name": "Card màn hình MSI GeForce RTX 4060 VENTUS 2X WHITE 8G OC",
+      "cheapest_url": "https://gearvn.com/products/card-man-hinh-msi-geforce-rtx-4060-ventus-2x-white-8g-oc",
       "offers": [
         {
           "shop": "GearVN",
-          "product_name": "Card màn hình ASUS Dual GeForce RTX 4060 V2 OC Edition 8GB GDDR6 (DUAL-RTX4060-O8G-V2)",
-          "price": 8490000,
-          "url": "https://gearvn.com/products/card-man-hinh-asus-dual-geforce-rtx-4060-v2-oc-edition-8gb-gddr6-dual-rtx4060-o8g-v2"
+          "product_name": "Card màn hình MSI GeForce RTX 4060 VENTUS 2X WHITE 8G OC",
+          "price": 8990000,
+          "url": "https://gearvn.com/products/card-man-hinh-msi-geforce-rtx-4060-ventus-2x-white-8g-oc"
         },
         {
           "shop": "TITEK",
@@ -1735,31 +1729,31 @@
       "name": "NVIDIA GeForce RTX 5060 Ti 8GB",
       "category": "VGA",
       "spec_note": "8GB GDDR7 · Blackwell · DLSS 4",
-      "cheapest_price": 15390000,
-      "previous_price": 15899000,
-      "price_diff": -509000,
-      "price_diff_percent": -3.2,
-      "cheapest_shop": "KCCShop",
-      "cheapest_product_name": "VGA Palit GeForce RTX 5060 Ti Dual 8GB GDDR7 (NE7506T019P1-GB2062D)",
-      "cheapest_url": "https://kccshop.vn/vga-palit-geforce-rtx-5060-ti-dual-8gb-gddr7-ne7506t019p1-gb2062d/",
+      "cheapest_price": 15899000,
+      "previous_price": 15390000,
+      "price_diff": 509000,
+      "price_diff_percent": 3.3,
+      "cheapest_shop": "An Phát PC",
+      "cheapest_product_name": "VGA Gigabyte RTX 5060 Ti Windforce Max OC 8GB GDDR7 (N506TWF2MAXOC_8GD)",
+      "cheapest_url": "https://www.anphatpc.com.vn/vga-gigabyte-rtx-5060-ti-windforce-max-oc-8gb-gddr7-n506twf2maxoc_8gd.html",
       "offers": [
-        {
-          "shop": "KCCShop",
-          "product_name": "VGA Palit GeForce RTX 5060 Ti Dual 8GB GDDR7 (NE7506T019P1-GB2062D)",
-          "price": 15390000,
-          "url": "https://kccshop.vn/vga-palit-geforce-rtx-5060-ti-dual-8gb-gddr7-ne7506t019p1-gb2062d/"
-        },
-        {
-          "shop": "Tin Học Ngôi Sao",
-          "product_name": "Card màn hình NVIDIA GeForce RTX 5060 Ti Colorful iGame Ultra W DUO OC | 8GB GDDR7, 4608 CUDA, 600W",
-          "price": 15790000,
-          "url": "https://tinhocngoisao.com/products/card-man-hinh-colorful-igame-geforce-rtx-5060-ti-ultra-w-duo-oc-8gb-v"
-        },
         {
           "shop": "An Phát PC",
           "product_name": "VGA Gigabyte RTX 5060 Ti Windforce Max OC 8GB GDDR7 (N506TWF2MAXOC_8GD)",
           "price": 15899000,
           "url": "https://www.anphatpc.com.vn/vga-gigabyte-rtx-5060-ti-windforce-max-oc-8gb-gddr7-n506twf2maxoc_8gd.html"
+        },
+        {
+          "shop": "Tin Học Ngôi Sao",
+          "product_name": "Card màn hình NVIDIA GeForce RTX 5060 Ti Gigabyte WINDFORCE OC | 8GB GDDR7, 4608 CUDA, 650W",
+          "price": 15990000,
+          "url": "https://tinhocngoisao.com/products/card-man-hinh-gigabyte-geforce-rtx-5060-ti-windforce-oc-8g"
+        },
+        {
+          "shop": "KCCShop",
+          "product_name": "VGA Gigabyte GeForce RTX 5060 Ti WINDFORCE 8G (GV-N506TWF2-8GD)",
+          "price": 16000000,
+          "url": "https://kccshop.vn/vga-gigabyte-geforce-rtx-5060-ti-windforce-8g-gv-n506twf2-8gd/"
         },
         {
           "shop": "MemoryZone",
@@ -1781,9 +1775,9 @@
         },
         {
           "shop": "GearVN",
-          "product_name": "Card màn hình MSI GeForce RTX 5060 Ti Ventus 3X OC 8GB",
-          "price": 17990000,
-          "url": "https://gearvn.com/products/card-man-hinh-msi-geforce-rtx-5060-ti-ventus-3x-oc-8gb"
+          "product_name": "Card màn hình Zotac GeForce RTX 5060 Ti 8GB Moon White OC",
+          "price": 18990000,
+          "url": "https://gearvn.com/products/card-man-hinh-zotac-geforce-rtx-5060-ti-8gb-moon-white-oc"
         }
       ]
     },
@@ -1792,32 +1786,14 @@
       "name": "NVIDIA GeForce RTX 5060 Ti 16GB",
       "category": "VGA",
       "spec_note": "16GB GDDR7 · Blackwell · PCIe 5.0",
-      "cheapest_price": 19990000,
+      "cheapest_price": 23000000,
       "previous_price": 19990000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
-      "cheapest_shop": "GearVN",
-      "cheapest_product_name": "Card màn hình Zotac GeForce RTX 5060 Ti 16GB Twin Edge OC",
-      "cheapest_url": "https://gearvn.com/products/card-man-hinh-zotac-geforce-rtx-5060-ti-16gb-twin-edge-oc-1",
+      "price_diff": 3010000,
+      "price_diff_percent": 15.1,
+      "cheapest_shop": "MemoryZone",
+      "cheapest_product_name": "VGA ASUS Dual GeForce RTX 5060 Ti OC Edition 16GB GDDR7",
+      "cheapest_url": "https://memoryzone.com.vn/vga-asus-dual-geforce-rtx-5060-ti-oc-edition-16gb-gddr7",
       "offers": [
-        {
-          "shop": "GearVN",
-          "product_name": "Card màn hình Zotac GeForce RTX 5060 Ti 16GB Twin Edge OC",
-          "price": 19990000,
-          "url": "https://gearvn.com/products/card-man-hinh-zotac-geforce-rtx-5060-ti-16gb-twin-edge-oc-1"
-        },
-        {
-          "shop": "Hoàng Hà PC",
-          "product_name": "VGA COLORFUL GeForce RTX 5060 Ti Gaming DUO 16GB V2-V (16GB GDDR7, 128-bit, HDMI +DP, 1x8-pin)",
-          "price": 21500000,
-          "url": "https://hoanghapc.vn/vga-colorful-geforce-rtx-5060-ti-gaming-duo-16gb-v2-v"
-        },
-        {
-          "shop": "Minh An Computer",
-          "product_name": "VGA Colorful GeForce RTX 5060 Ti Gaming DUO 16GB-V",
-          "price": 22890000,
-          "url": "https://minhancomputer.com/vga-colorful-geforce-rtx-5060-ti-gaming-duo-16gb-v.html"
-        },
         {
           "shop": "MemoryZone",
           "product_name": "VGA ASUS Dual GeForce RTX 5060 Ti OC Edition 16GB GDDR7",
@@ -1825,16 +1801,16 @@
           "url": "https://memoryzone.com.vn/vga-asus-dual-geforce-rtx-5060-ti-oc-edition-16gb-gddr7"
         },
         {
+          "shop": "An Phát PC",
+          "product_name": "VGA Colorful RTX 5060 Ti Gaming DUO 16GB - V GDDR7",
+          "price": 23089000,
+          "url": "https://www.anphatpc.com.vn/vga-colorful-rtx-5060-ti-gaming-duo-16gb-v-gddr7.html"
+        },
+        {
           "shop": "Tin Học Ngôi Sao",
           "product_name": "Card màn hình NVIDIA GeForce RTX 5060 Ti INNO3D Twin X2 | 16GB GDDR7, 4608 CUDA, 650W",
           "price": 23490000,
           "url": "https://tinhocngoisao.com/products/card-man-hinh-inno3d-rtx-5060-ti-twin-x2-16gb"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "VGA Colorful RTX 5060 Ti Gaming DUO 16GB - V GDDR7",
-          "price": 23499000,
-          "url": "https://www.anphatpc.com.vn/vga-colorful-rtx-5060-ti-gaming-duo-16gb-v-gddr7.html"
         },
         {
           "shop": "TITEK",
@@ -1847,6 +1823,24 @@
           "product_name": "VGA GAINWARD GEFORCE RTX 5060 TI PYTHON III 16GB GDDR7 (NE7506T019T1-GB2061T)",
           "price": 23900000,
           "url": "https://kccshop.vn/vga-gainward-geforce-rtx-5060-ti-python-iii-16gb-gddr7-ne7506t019t1-gb2061t/"
+        },
+        {
+          "shop": "Minh An Computer",
+          "product_name": "VGA ASUS PRIME RTX 5060 Ti 16GB GDDR7 (PRIME-RTX5060TI-16G)",
+          "price": 25900000,
+          "url": "https://minhancomputer.com/vga-asus-prime-rtx-5060-ti-16gb-gddr7-prime-rtx5060ti-16g.html"
+        },
+        {
+          "shop": "Phong Vũ",
+          "product_name": "Card màn hình ASUS Dual GeForce RTX 5060 Ti 16GB GDDR7 OC Edition",
+          "price": 25990000,
+          "url": "https://phongvu.vn/vga-asus-dual-rtx-5060-ti-16gb-gddr7-oc-edition--s250412006"
+        },
+        {
+          "shop": "GearVN",
+          "product_name": "Card màn hình Asus GeForce RTX 5060 Ti DUAL OC 16GB",
+          "price": 26090000,
+          "url": "https://gearvn.com/products/card-man-hinh-asus-geforce-rtx-5060-ti-dual-oc-16gb"
         }
       ]
     },
@@ -2131,19 +2125,19 @@
       "name": "AMD Radeon RX 6600 8GB",
       "category": "VGA",
       "spec_note": "8GB GDDR6 · RDNA 2 · Gaming 1080p tiết kiệm",
-      "cheapest_price": 5490000,
+      "cheapest_price": 6879000,
       "previous_price": 5490000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
-      "cheapest_shop": "GearVN",
-      "cheapest_product_name": "Card màn hình ASUS Dual Radeon RX 6600 V3 8GB GDDR6 (DUAL-RX6600-8G-V3)",
-      "cheapest_url": "https://gearvn.com/products/card-man-hinh-asus-dual-radeon-rx-6600-v3-8gb",
+      "price_diff": 1389000,
+      "price_diff_percent": 25.3,
+      "cheapest_shop": "TNC Store",
+      "cheapest_product_name": "Card Màn Hình ASROCK Radeon RX 6600 Challenger D 8GB (RX6600 CLD 8G)",
+      "cheapest_url": "https://www.tncstore.vn/products/card-man-hinh-asrock-radeon-rx-6600-challenger-d-8gb",
       "offers": [
         {
-          "shop": "GearVN",
-          "product_name": "Card màn hình ASUS Dual Radeon RX 6600 V3 8GB GDDR6 (DUAL-RX6600-8G-V3)",
-          "price": 5490000,
-          "url": "https://gearvn.com/products/card-man-hinh-asus-dual-radeon-rx-6600-v3-8gb"
+          "shop": "TNC Store",
+          "product_name": "Card Màn Hình ASROCK Radeon RX 6600 Challenger D 8GB (RX6600 CLD 8G)",
+          "price": 6879000,
+          "url": "https://www.tncstore.vn/products/card-man-hinh-asrock-radeon-rx-6600-challenger-d-8gb"
         }
       ]
     },
@@ -2174,9 +2168,9 @@
       "category": "VGA",
       "spec_note": "8GB GDDR6 · RDNA 3 · Gaming 1080p",
       "cheapest_price": 7699000,
-      "previous_price": 7050000,
-      "price_diff": 649000,
-      "price_diff_percent": 9.2,
+      "previous_price": 7699000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "TITEK",
       "cheapest_product_name": "Card màn hình Gigabyte Radeon RX 7600 Gaming OC 8GB",
       "cheapest_url": "https://titekvn.com/products/vga-gigabyte-radeon-rx-7600-gaming-oc-8gb",
@@ -2286,25 +2280,25 @@
       "name": "AMD Radeon RX 9070 XT 16GB",
       "category": "VGA",
       "spec_note": "16GB GDDR6 · RDNA 4 · FSR 4",
-      "cheapest_price": 25500000,
+      "cheapest_price": 25690000,
       "previous_price": 25500000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
-      "cheapest_shop": "MemoryZone",
-      "cheapest_product_name": "VGA ASUS PRIME Radeon RX 9070 XT OC Edition 16GB GDDR6",
-      "cheapest_url": "https://memoryzone.com.vn/vga-asus-prime-radeon-rx-9070-xt-oc-edition-16gb-gddr6",
+      "price_diff": 190000,
+      "price_diff_percent": 0.7,
+      "cheapest_shop": "Tin Học Ngôi Sao",
+      "cheapest_product_name": "Card màn hình AMD Radeon RX 9070 XT Gigabyte Gaming OC | 16GB GDDR6, 4096 SP, 850W",
+      "cheapest_url": "https://tinhocngoisao.com/products/card-man-hinh-vga-gigabyte-radeon-rx-9070-xt-gaming-oc-16gb-gv-r9070xtgaming-oc-16gd",
       "offers": [
-        {
-          "shop": "MemoryZone",
-          "product_name": "VGA ASUS PRIME Radeon RX 9070 XT OC Edition 16GB GDDR6",
-          "price": 25500000,
-          "url": "https://memoryzone.com.vn/vga-asus-prime-radeon-rx-9070-xt-oc-edition-16gb-gddr6"
-        },
         {
           "shop": "Tin Học Ngôi Sao",
           "product_name": "Card màn hình AMD Radeon RX 9070 XT Gigabyte Gaming OC | 16GB GDDR6, 4096 SP, 850W",
           "price": 25690000,
           "url": "https://tinhocngoisao.com/products/card-man-hinh-vga-gigabyte-radeon-rx-9070-xt-gaming-oc-16gb-gv-r9070xtgaming-oc-16gd"
+        },
+        {
+          "shop": "MemoryZone",
+          "product_name": "VGA ASUS PRIME Radeon RX 9070 XT OC Edition 16GB GDDR6",
+          "price": 25900000,
+          "url": "https://memoryzone.com.vn/vga-asus-prime-radeon-rx-9070-xt-oc-edition-16gb-gddr6"
         },
         {
           "shop": "Phong Vũ",
@@ -2496,6 +2490,12 @@
           "url": "https://titekvn.com/products/mainboard-asrock-h610m-h2-m-2-2-cong-hdmi"
         },
         {
+          "shop": "An Phát PC",
+          "product_name": "Mainboard MSI Pro H610M-E DDR4",
+          "price": 1589000,
+          "url": "https://www.anphatpc.com.vn/mainboard-msi-pro-h610m-e-ddr4.html"
+        },
+        {
           "shop": "Tin Học Ngôi Sao",
           "product_name": "Mainboard Gigabyte H610M K Rev 1.0 DDR4 | LGA 1700, mATX, 2 khe RAM",
           "price": 1590000,
@@ -2518,12 +2518,6 @@
           "product_name": "Bo mạch chủ Asus PRIME H610M-K D4",
           "price": 1729000,
           "url": "https://www.tncstore.vn/products/bo-mach-chu-asus-prime-h610m-k-d4"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "Mainboard MSI Pro H610M-E DDR4",
-          "price": 1749000,
-          "url": "https://www.anphatpc.com.vn/mainboard-msi-pro-h610m-e-ddr4.html"
         },
         {
           "shop": "GearVN",
@@ -2665,9 +2659,9 @@
         },
         {
           "shop": "An Phát PC",
-          "product_name": "Mainboard Asus Prime B760M-A CSM DDR5",
-          "price": 3199000,
-          "url": "https://www.anphatpc.com.vn/mainboard-asus-prime-b760m-a-csm-ddr5.html"
+          "product_name": "Mainboard Gigabyte B760M DS3H GEN5 DDR5",
+          "price": 3099000,
+          "url": "https://www.anphatpc.com.vn/mainboard-gigabyte-b760m-ds3h-gen5-ddr5.html"
         },
         {
           "shop": "TITEK",
@@ -3109,16 +3103,10 @@
       "previous_price": 2500000,
       "price_diff": 0,
       "price_diff_percent": 0.0,
-      "cheapest_shop": "MemoryZone",
-      "cheapest_product_name": "RAM PC AIRUNNER MEMRUNNER 16GB 3200MHz DDR4 (1x16GB) For Intel RN43216G5U2J221B",
-      "cheapest_url": "https://memoryzone.com.vn/ram-pc-airunner-memrunner-16gb-3200mhz-ddr4-1x16gb-rn43216g5u2j221b",
+      "cheapest_shop": "Hoàng Hà PC",
+      "cheapest_product_name": "RAM DDR4 PNY XLR8 16GB 3200MHz (1x16GB) - MD16GD4320016XR",
+      "cheapest_url": "https://hoanghapc.vn/ram-ddr4-pny-xlr8-16gb-3200mhz-md16gd4320016xr",
       "offers": [
-        {
-          "shop": "MemoryZone",
-          "product_name": "RAM PC AIRUNNER MEMRUNNER 16GB 3200MHz DDR4 (1x16GB) For Intel RN43216G5U2J221B",
-          "price": 2500000,
-          "url": "https://memoryzone.com.vn/ram-pc-airunner-memrunner-16gb-3200mhz-ddr4-1x16gb-rn43216g5u2j221b"
-        },
         {
           "shop": "Hoàng Hà PC",
           "product_name": "RAM DDR4 PNY XLR8 16GB 3200MHz (1x16GB) - MD16GD4320016XR",
@@ -3136,6 +3124,12 @@
           "product_name": "Ram HIKSEMI FUTURE DDR4-16GB 3200MHZ U10 U-DIMM (HSC416U32C2)",
           "price": 2590000,
           "url": "https://minhancomputer.com/ram-hiksemi-future-ddr4-16gb-3200mhz-u10-u-dimm-hsc416u32c2.html"
+        },
+        {
+          "shop": "MemoryZone",
+          "product_name": "Ram PC Corsair Vengeance LPX 16GB 3200MHz DDR4 CMK16GX4M1E3200C16",
+          "price": 2650000,
+          "url": "https://memoryzone.com.vn/ram-pc-corsair-vengeance-lpx-16gb-3200mhz-ddr4-1x16gb-cmk16gx4m1e3200c16"
         },
         {
           "shop": "Tin Học Ngôi Sao",
@@ -3181,9 +3175,9 @@
       "category": "RAM",
       "spec_note": "Desktop Kit 32GB · Bus 3200/3600MHz",
       "cheapest_price": 5690000,
-      "previous_price": 4890000,
-      "price_diff": 800000,
-      "price_diff_percent": 16.4,
+      "previous_price": 5690000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "TNC Store",
       "cheapest_product_name": "Ram Kingston Fury Beast RGB 32GB DDR4 3600MHz (KF436C18BB2A/32)",
       "cheapest_url": "https://www.tncstore.vn/products/ram-kingston-fury-beast-rgb-32gb-ddr4-3600mhz-kf436c18bb2a-32",
@@ -3481,9 +3475,9 @@
         },
         {
           "shop": "MemoryZone",
-          "product_name": "SSD Biwin Black Opal NV7400 1TB M.2 PCIe Gen4 x4 NVMe BNV740001TB-RGX",
+          "product_name": "SSD Lexar NM790 1TB M.2 PCIe Gen4 x4 NVMe LNM790X001T-RNNNG",
           "price": 3650000,
-          "url": "https://memoryzone.com.vn/ssd-biwin-black-opal-nv7400-1tb-m-2-pcie-gen4-x4-nvme-bnv740001tb-rgx"
+          "url": "https://memoryzone.com.vn/ssd-lexar-nm790-1tb-m-2-pcie-gen4-x4-nvme-lnm790x001t-rnnng"
         },
         {
           "shop": "TITEK",
@@ -3498,6 +3492,12 @@
           "url": "https://www.tncstore.vn/products/o-cung-ssd-kingston-fury-renegade-heatsink-1tb-nvme-pcie-4-0-sfyrsk-1000g"
         },
         {
+          "shop": "An Phát PC",
+          "product_name": "Ổ cứng SSD Kioxia EXCERIA PLUS G3 1TB NVMe Gen 4x4 LSD10Z001TG8",
+          "price": 4089000,
+          "url": "https://www.anphatpc.com.vn/o-cung-ssd-kioxia-exceria-plus-g3-1tb-nvme-gen-4x4-lsd10z001tg8.html"
+        },
+        {
           "shop": "Phong Vũ",
           "product_name": "Ổ cứng SSD Msi SPATIUM M450 1TB M.2 NVMe",
           "price": 4090000,
@@ -3508,12 +3508,6 @@
           "product_name": "Ổ cứng SSD KIOXIA Exceria Basic R7200 W6500    1TB NVMe Gen4x4 (7200 MB/s - 6600 MB/s)",
           "price": 4090000,
           "url": "https://minhancomputer.com/o-cung-ssd-kioxia-exceria-basic-r7200-w6500-1tb-nvme-gen4.html"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "Ổ cứng SSD Kingston NV3 1TB PCIe 4.0 x4 M.2 NVMe  (SNV3S/1000G)",
-          "price": 4289000,
-          "url": "https://www.anphatpc.com.vn/o-cung-ssd-kingston-nv3-1tb-pcie-4.0-x4-m.2-nvme-snv3s/1000g.html"
         },
         {
           "shop": "GearVN",
@@ -3528,25 +3522,25 @@
       "name": "SSD Samsung 990 PRO 1TB NVMe Gen4",
       "category": "SSD",
       "spec_note": "M.2 2280 · PCIe 4.0 x4 · Đọc 7.450 MB/s",
-      "cheapest_price": 7990000,
+      "cheapest_price": 7989000,
       "previous_price": 7990000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
-      "cheapest_shop": "KCCShop",
-      "cheapest_product_name": "SSD Samsung 990 Pro 1TB PCIe Gen 4.0 x4 NVMe V-NAND M.2 2280 MZ-V9P1T0BW (Hàng Chính Hãng)",
-      "cheapest_url": "https://kccshop.vn/ssd-samsung-990-pro-1tb-pcie-gen-4-0-x4-nvme-v-nand-m-2-2280-mz-v9p1t0bw-hang-chinh-hang/",
+      "price_diff": -1000,
+      "price_diff_percent": -0.0,
+      "cheapest_shop": "An Phát PC",
+      "cheapest_product_name": "Ổ cứng SSD Samsung 990 PRO 1TB M.2 NVMe  M.2 2280 PCIe Gen4.0 x4 MZ-V9P1T0BW",
+      "cheapest_url": "https://www.anphatpc.com.vn/o-cung-ssd-samsung-990-pro-1tb-m.2-nvme-m.2-2280-pcie-gen4.0-x4-mz-v9p1t0bw.html",
       "offers": [
+        {
+          "shop": "An Phát PC",
+          "product_name": "Ổ cứng SSD Samsung 990 PRO 1TB M.2 NVMe  M.2 2280 PCIe Gen4.0 x4 MZ-V9P1T0BW",
+          "price": 7989000,
+          "url": "https://www.anphatpc.com.vn/o-cung-ssd-samsung-990-pro-1tb-m.2-nvme-m.2-2280-pcie-gen4.0-x4-mz-v9p1t0bw.html"
+        },
         {
           "shop": "KCCShop",
           "product_name": "SSD Samsung 990 Pro 1TB PCIe Gen 4.0 x4 NVMe V-NAND M.2 2280 MZ-V9P1T0BW (Hàng Chính Hãng)",
           "price": 7990000,
           "url": "https://kccshop.vn/ssd-samsung-990-pro-1tb-pcie-gen-4-0-x4-nvme-v-nand-m-2-2280-mz-v9p1t0bw-hang-chinh-hang/"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "Ổ cứng SSD Samsung 990 PRO 1TB M.2 NVMe  M.2 2280 PCIe Gen4.0 x4 MZ-V9P1T0BW",
-          "price": 8149000,
-          "url": "https://www.anphatpc.com.vn/o-cung-ssd-samsung-990-pro-1tb-m.2-nvme-m.2-2280-pcie-gen4.0-x4-mz-v9p1t0bw.html"
         },
         {
           "shop": "Phong Vũ",
@@ -3763,9 +3757,9 @@
       "category": "PSU",
       "spec_note": "Công suất 750W · Chuẩn ATX 3.0 / 3.1",
       "cheapest_price": 1699000,
-      "previous_price": 1690000,
-      "price_diff": 9000,
-      "price_diff_percent": 0.5,
+      "previous_price": 1699000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "An Phát PC",
       "cheapest_product_name": "Nguồn máy tính Cooler Master MWE Gold 750 V3 NM FR - 750W (80 Plus Gold/ATX3.1)",
       "cheapest_url": "https://www.anphatpc.com.vn/nguon-may-tinh-cooler-master-mwe-gold-750-v3-nm-fr-750w.html",
@@ -3972,6 +3966,12 @@
           "url": "https://memoryzone.com.vn/tan-nhiet-khi-id-cooling-se-214-xt-v2"
         },
         {
+          "shop": "An Phát PC",
+          "product_name": "TẢN NHIỆT KHÍ CPU ID-COOLING SE-214-XT ARGB V2 (4 ống đồng/ hỗ trợ LGA 20XX/ ARGB)",
+          "price": 339000,
+          "url": "https://www.anphatpc.com.vn/tan-nhiet-khi-cpu-id-cooling-se-214-xt-argb-v2.html"
+        },
+        {
           "shop": "TNC Store",
           "product_name": "Tản Nhiệt Khí ID-Cooling SE-214-XT ARGB White",
           "price": 339000,
@@ -4113,14 +4113,26 @@
       "name": "Tản nhiệt khí ID-Cooling FROZN A620",
       "category": "Cooler",
       "spec_note": "Tháp đôi 2 Fan 120mm · TDP 270W",
-      "cheapest_price": 729000,
+      "cheapest_price": 659000,
       "previous_price": 729000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
-      "cheapest_shop": "TNC Store",
-      "cheapest_product_name": "Tản Nhiệt Khí ID-Cooling Frozn A620 Pro SE",
-      "cheapest_url": "https://www.tncstore.vn/products/tan-nhiet-khi-id-cooling-frozn-a620-pro-se",
+      "price_diff": -70000,
+      "price_diff_percent": -9.6,
+      "cheapest_shop": "An Phát PC",
+      "cheapest_product_name": "TẢN NHIỆT KHÍ CPU ID-COOLING FROZN A620 PRO SE (2 fan - 6 ống đồng)",
+      "cheapest_url": "https://www.anphatpc.com.vn/tan-nhiet-khi-cpu-id-cooling-frozn-a620-pro-se-2-fan-6-ong-dong.html",
       "offers": [
+        {
+          "shop": "An Phát PC",
+          "product_name": "TẢN NHIỆT KHÍ CPU ID-COOLING FROZN A620 PRO SE (2 fan - 6 ống đồng)",
+          "price": 659000,
+          "url": "https://www.anphatpc.com.vn/tan-nhiet-khi-cpu-id-cooling-frozn-a620-pro-se-2-fan-6-ong-dong.html"
+        },
+        {
+          "shop": "MemoryZone",
+          "product_name": "Tản nhiệt khí ID-COOLING FROZN A620 PRO SE",
+          "price": 690000,
+          "url": "https://memoryzone.com.vn/tan-nhiet-khi-id-cooling-frozn-a620-pro-se"
+        },
         {
           "shop": "TNC Store",
           "product_name": "Tản Nhiệt Khí ID-Cooling Frozn A620 Pro SE",
@@ -4132,12 +4144,6 @@
           "product_name": "Tản Nhiệt Khí ID-Cooling FROZN A620 Pro Se | 2 Tháp, Không LED, Đen",
           "price": 739000,
           "url": "https://tinhocngoisao.com/products/tan-nhiet-khi-id-cooling-frozn-a620-pro-se-2-thap-khong-led-den"
-        },
-        {
-          "shop": "MemoryZone",
-          "product_name": "Tản nhiệt khí ID-COOLING FROZN A620 PRO SE ARGB",
-          "price": 740000,
-          "url": "https://memoryzone.com.vn/tan-nhiet-khi-id-cooling-frozn-a620-pro-se-argb"
         },
         {
           "shop": "TITEK",
@@ -4156,12 +4162,6 @@
           "product_name": "TẢN NHIỆT KHÍ CPU ID-COOLING FROZN A620 PRO SE (2 fan - 6 ống đồng)",
           "price": 790000,
           "url": "https://minhancomputer.com/tan-nhiet-khi-cpu-id-cooling-frozn-a620-pro-se-2-fan-6-ong-dong.html"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "TẢN NHIỆT KHÍ CPU ID-COOLING FROZN A620 PRO SE (2 fan - 6 ống đồng)",
-          "price": 829000,
-          "url": "https://www.anphatpc.com.vn/tan-nhiet-khi-cpu-id-cooling-frozn-a620-pro-se-2-fan-6-ong-dong.html"
         }
       ]
     },
@@ -5151,20 +5151,14 @@
       "name": "Màn hình ASUS ROG Strix XG27ACS (27\" 2K QHD Fast IPS 180Hz+)",
       "category": "Monitor",
       "spec_note": "27\" · 2K QHD · Fast IPS 180Hz · 1ms · 97% DCI-P3 · USB-C · Xoay dọc",
-      "cheapest_price": 6090000,
+      "cheapest_price": 6165000,
       "previous_price": 6090000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
-      "cheapest_shop": "GearVN",
-      "cheapest_product_name": "Màn hình ASUS ROG Strix XG27ACSR 27\" Fast IPS 2K 220Hz USB-C HDR chuyên game",
-      "cheapest_url": "https://gearvn.com/products/man-hinh-asus-rog-strix-xg27acsr-27-fast-ips-2k-220hz-usb-c-hdr-chuyen-game",
+      "price_diff": 75000,
+      "price_diff_percent": 1.2,
+      "cheapest_shop": "Phong Vũ",
+      "cheapest_product_name": "Màn hình Asus ROG Strix XG27ACSR 27 inch (2K/ Fast IPS/ 220Hz/ 0.3 ms)",
+      "cheapest_url": "https://phongvu.vn/man-hinh-asus-rog-strix-xg27acsr--s260705999",
       "offers": [
-        {
-          "shop": "GearVN",
-          "product_name": "Màn hình ASUS ROG Strix XG27ACSR 27\" Fast IPS 2K 220Hz USB-C HDR chuyên game",
-          "price": 6090000,
-          "url": "https://gearvn.com/products/man-hinh-asus-rog-strix-xg27acsr-27-fast-ips-2k-220hz-usb-c-hdr-chuyen-game"
-        },
         {
           "shop": "Phong Vũ",
           "product_name": "Màn hình Asus ROG Strix XG27ACSR 27 inch (2K/ Fast IPS/ 220Hz/ 0.3 ms)",
@@ -5176,6 +5170,12 @@
           "product_name": "Màn Hình Gaming ASUS ROG Strix XG27ACSR (27 inch - IPS - 2K - 1ms - 220Hz - USB TypeC)",
           "price": 6289000,
           "url": "https://www.anphatpc.com.vn/man-hinh-gaming-asus-rog-strix-xg27acsr.html"
+        },
+        {
+          "shop": "GearVN",
+          "product_name": "Màn hình ASUS ROG Strix XG27ACSR 27\" Fast IPS 2K 220Hz USB-C HDR chuyên game",
+          "price": 6490000,
+          "url": "https://gearvn.com/products/man-hinh-asus-rog-strix-xg27acsr-27-fast-ips-2k-220hz-usb-c-hdr-chuyen-game"
         },
         {
           "shop": "TNC Store",
@@ -5233,21 +5233,21 @@
       "previous_price": 5790000,
       "price_diff": 0,
       "price_diff_percent": 0.0,
-      "cheapest_shop": "GearVN",
-      "cheapest_product_name": "Màn hình ASUS TUF GAMING VG27AQM5A 27\" Fast IPS 2K 300Hz chuyên game",
-      "cheapest_url": "https://gearvn.com/products/man-hinh-asus-tuf-gaming-vg27aqm5a-27-fast-ips-2k-300hz-chuyen-game",
+      "cheapest_shop": "Phong Vũ",
+      "cheapest_product_name": "Màn hình Asus VG27AQM5A 27 inch (2K/ Fast IPS/ 300Hz/ 0.3 ms)",
+      "cheapest_url": "https://phongvu.vn/man-hinh-asus-vg27aqm5a--s260901646",
       "offers": [
-        {
-          "shop": "GearVN",
-          "product_name": "Màn hình ASUS TUF GAMING VG27AQM5A 27\" Fast IPS 2K 300Hz chuyên game",
-          "price": 5790000,
-          "url": "https://gearvn.com/products/man-hinh-asus-tuf-gaming-vg27aqm5a-27-fast-ips-2k-300hz-chuyen-game"
-        },
         {
           "shop": "Phong Vũ",
           "product_name": "Màn hình Asus VG27AQM5A 27 inch (2K/ Fast IPS/ 300Hz/ 0.3 ms)",
           "price": 5790000,
           "url": "https://phongvu.vn/man-hinh-asus-vg27aqm5a--s260901646"
+        },
+        {
+          "shop": "GearVN",
+          "product_name": "Màn hình ASUS TUF GAMING VG27AQM5A 27\" Fast IPS 2K 300Hz chuyên game",
+          "price": 6090000,
+          "url": "https://gearvn.com/products/man-hinh-asus-tuf-gaming-vg27aqm5a-27-fast-ips-2k-300hz-chuyen-game"
         },
         {
           "shop": "KCCShop",
@@ -5388,6 +5388,12 @@
           "url": "https://tinhocngoisao.com/products/man-hinh-do-hoa-dell-ultrasharp-u2424h-23-8-inch-full-hd-ips-120hz-5ms-phang"
         },
         {
+          "shop": "MemoryZone",
+          "product_name": "Màn hình Dell UltraSharp 24 Inch IPS 120Hz U2424H",
+          "price": 4990000,
+          "url": "https://memoryzone.com.vn/man-hinh-dell-ultrasharp-24-inch-ips-120hz-u2424h"
+        },
+        {
           "shop": "GearVN",
           "product_name": "Màn hình Dell UltraSharp U2424H 24\" IPS 120Hz",
           "price": 4990000,
@@ -5404,12 +5410,6 @@
           "product_name": "Màn Hình Dell UltraSharp U2424H (23.8 inch -  FHD - IPS - 120Hz - 5ms - DRR - TMDS - USB TypeC)",
           "price": 5189000,
           "url": "https://www.anphatpc.com.vn/man-hinh-dell-ultrasharp-u2424h.html"
-        },
-        {
-          "shop": "MemoryZone",
-          "product_name": "Màn hình Dell UltraSharp 24 Inch IPS 120Hz U2424H",
-          "price": 5190000,
-          "url": "https://memoryzone.com.vn/man-hinh-dell-ultrasharp-24-inch-ips-120hz-u2424h"
         },
         {
           "shop": "Minh An Computer",
@@ -5529,16 +5529,16 @@
           "url": "https://tinhocngoisao.com/products/man-hinh-do-hoa-2k-dell-u2724d-27-inch-qhd-ips-120hz-8ms-usb-c"
         },
         {
+          "shop": "MemoryZone",
+          "product_name": "Màn hình 2K Dell UltraSharp 27 Inch IPS 120Hz U2724D",
+          "price": 9380000,
+          "url": "https://memoryzone.com.vn/man-hinh-2k-dell-ultrasharp-27-inch-ips-120hz-u2724d"
+        },
+        {
           "shop": "An Phát PC",
           "product_name": "Màn Hình Dell UltraSharp U2724D (27.0 inch - 2K - IPS - 120Hz - 5ms - TMDS - VRR - USB TypeC)",
           "price": 9389000,
           "url": "https://www.anphatpc.com.vn/man-hinh-dell-ultrasharp-u2724d-27-inch-2k-qhd-ips-120-hz-5ms.html"
-        },
-        {
-          "shop": "MemoryZone",
-          "product_name": "Màn hình 2K Dell UltraSharp 27 Inch IPS 120Hz U2724D",
-          "price": 9450000,
-          "url": "https://memoryzone.com.vn/man-hinh-2k-dell-ultrasharp-27-inch-ips-120hz-u2724d"
         },
         {
           "shop": "TNC Store",
@@ -5575,139 +5575,139 @@
   ],
   "news": [
     {
-      "id": "3bbaa7c8c211",
-      "title": "SK hynix Says Its Contract Prices Haven't Been Affected by Falling Spot Prices",
-      "summary": "We have reported recently that memory spot prices are starting to fall , although SK hynix insists the drop hasn't reached its contract prices. We also pointed out that server DDR5 prices have been falling too…",
+      "id": "b315de5e4dfb",
+      "title": "AMD Board Partners Reportedly Delay Radeon RX 9000 Price Increase to January",
+      "summary": "GPU price increases are becoming so frequent nowadays that it's hard to keep track. However, this latest one is a bit different, since AMD Radeon cards will apparently get a short break from price hikes in…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355976/sk-hynix-says-its-contract-prices-havent-been-affected-by-falling-spot-prices",
-      "published_at": "2026-12-20T02:00:53+00:00",
+      "url": "https://www.techpowerup.com/355994/amd-board-partners-reportedly-delay-radeon-rx-9000-price-increase-to-january",
+      "published_at": "2026-12-21T02:16:36+00:00",
       "within_24h": true
     },
     {
-      "id": "bd6846da3761",
-      "title": "Nintendo Is Working on Lossless Compression for Game Data Using Neural Networks",
-      "summary": "It looks like Nintendo is working on a way to squeeze more game data into pricey cartridges without throwing away a single byte. A patent application published by the USPTO on December 17 describes a \"lossless…",
+      "id": "2cd96b2580de",
+      "title": "Keychron Warns of Tampered Downloads From Its Official Launcher",
+      "summary": "Keyboard maker Keychron says that between December 5 and 9 (UTC +8), some downloads of its tools, Keychron Assist and QMK Toolbox, from its official Keychron Launcher links \"may not have been genuine.\" Anyone who…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355975/nintendo-is-working-on-lossless-compression-for-game-data-using-neural-networks",
-      "published_at": "2026-12-20T00:56:33+00:00",
+      "url": "https://www.techpowerup.com/355993/keychron-warns-of-tampered-downloads-from-its-official-launcher",
+      "published_at": "2026-12-21T01:09:40+00:00",
       "within_24h": true
     },
     {
-      "id": "a0210559d413",
-      "title": "MSI RTX 5080 Limited Edition Sells Out at Japanese Retailer for $2,480",
-      "summary": "Japanese retailer Sofmap started taking preorders for the MSI GeForce RTX 5080 16G SUPRIM DRACO EPIC EDITION on December 18 for ¥400,000 (about $2,480). However, now its listing shows the limited allocation has…",
+      "id": "8be0156868fb",
+      "title": "Steam Players Spent Most of 2026 Playing Games From Years Ago",
+      "summary": "It looks like PC gamers stuck with older games in 2026 instead of giving the new ones a shot. Only 10% of all playtime on Steam this year went to games that actually came out in 2026. That figure comes from Steam…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355974/msi-rtx-5080-limited-edition-sells-out-at-japanese-retailer-for-usd-2-480",
-      "published_at": "2026-12-19T23:59:25+00:00",
+      "url": "https://www.techpowerup.com/355992/steam-players-spent-most-of-2026-playing-games-from-years-ago",
+      "published_at": "2026-12-20T23:58:38+00:00",
       "within_24h": true
     },
     {
-      "id": "1871075435bd",
-      "title": "Xbox Lines Up a Halo Film and Warcraft Series With Skydance",
-      "summary": "It looks like Halo is finally getting a feature film two decades after its first big-screen attempt fell apart. Xbox officially announced today that it has expanded its partnership with Skydance to develop what it…",
+      "id": "61eac5d97bb2",
+      "title": "Report: NVIDIA Wants to Rent Its GPUs Overseas Instead of Selling Them",
+      "summary": "NVIDIA is reportedly considering changing its approach to how it lets overseas cloud providers access its GPUs. Bloomberg reports , citing people familiar with the talks, that NVIDIA has started pitching…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355973/xbox-lines-up-a-halo-film-and-warcraft-series-with-skydance",
-      "published_at": "2026-12-19T23:39:15+00:00",
+      "url": "https://www.techpowerup.com/355991/report-nvidia-wants-to-rent-its-gpus-overseas-instead-of-selling-them",
+      "published_at": "2026-12-20T23:31:04+00:00",
       "within_24h": true
     },
     {
-      "id": "0d6d0c8e3a8e",
-      "title": "MAXSUN Registers Seven Z990 Motherboards, Including an MCIO Mini-ITX Model",
-      "summary": "Motherboard manufacturers are preparing their Z990 models for Intel Nova Lake-S, as the official announcement is expected to be right around the corner. Seven of MAXSUN's Z990 motherboards have just surfaced in a…",
+      "id": "a0fdd30f71f0",
+      "title": "GTA 6 Online Might Finally Bring PS5 and Xbox Players Together, Per Datamine",
+      "summary": "Rockstar hasn't said a word about GTA 6 Online, and the last rumor we heard said it is unlikely to arrive before summer 2027 . However, that won't stop the community from trying to poke at the game files to find…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355972/maxsun-registers-seven-z990-motherboards-including-an-mcio-mini-itx-model",
-      "published_at": "2026-12-19T23:14:32+00:00",
+      "url": "https://www.techpowerup.com/355990/gta-6-online-might-finally-bring-ps5-and-xbox-players-together-per-datamine",
+      "published_at": "2026-12-20T23:04:19+00:00",
       "within_24h": true
     },
     {
-      "id": "5673e6a25eb0",
-      "title": "AMD Adrenalin 26.12.1 Bug Makes Videos Stutter and Loop on Radeon RX 7000 Cards",
-      "summary": "Since AMD released Adrenalin 26.12.1 on December 16, several users have reported that their YouTube videos have suddenly started stuttering. Apparently, this is due to broken hardware-accelerated video playback…",
+      "id": "4652054a3fcb",
+      "title": "Intel Nova Lake Reportedly Loses Arrow Lake's SoC Clock Tuning",
+      "summary": "We have some more information about Intel's upcoming Nova Lake-S desktop CPUs, courtesy of reliable Intel leaker Jaykihn. Turns out, Nova Lake tuning could be slightly more limited than on the outgoing Arrow Lake…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355971/amd-adrenalin-26-12-1-bug-makes-videos-stutter-and-loop-on-radeon-rx-7000-cards",
-      "published_at": "2026-12-19T22:53:05+00:00",
+      "url": "https://www.techpowerup.com/355989/intel-nova-lake-reportedly-loses-arrow-lakes-soc-clock-tuning",
+      "published_at": "2026-12-20T22:35:57+00:00",
       "within_24h": true
     },
     {
-      "id": "01a500293d4d",
-      "title": "GIGABYTE's Revived RTX 3070 Ti Shows Up in Europe at €707",
-      "summary": "We have covered previously that NVIDIA is bringing back the RTX 3070 Ti based on the 6-year-old \"Ampere\" architecture. Recently, the China-only Gainward model was spotted selling for 3,648 RMB ($544), which is…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355970/gigabytes-revived-rtx-3070-ti-shows-up-in-europe-at-eur-707",
-      "published_at": "2026-12-19T22:30:28+00:00",
+      "id": "4379e3e0cee4",
+      "title": "Free tool addresses years-old NVIDIA laptop GPU throttling issue",
+      "summary": "NVIDIA laptop GPUs can get stuck at 210 MHz due to incorrect power readings A developer known as SimphiweGithub has released an open-source tool that restores performance on NVIDIA laptop...",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/free-tool-addresses-years-old-nvidia-laptop-gpu-throttling-issue",
+      "published_at": "2026-12-20T17:30:39+00:00",
       "within_24h": true
     },
     {
-      "id": "47167d148f3c",
-      "title": "BioShock Legend Ken Levine Says AI Could Be Useful in Game Dev, But \"It Has No F*cking Idea What Fun Is\"",
-      "summary": "Ken Levine, co-creator of the original BioShock series and current creative director of Ghost Story, has been working on his studio's next game, Judas, which reappeared at this year's The Game Awards after an…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355951/bioshock-legend-ken-levine-says-ai-could-be-useful-in-game-dev-but-it-has-no-f-cking-idea-what-fun-is",
-      "published_at": "2026-12-19T05:01:43+00:00",
+      "id": "49036b2335f1",
+      "title": "ASUS CES 2027 OLED monitor lineup leaks, includes 4K 360Hz and QHD 750Hz triple-mode models",
+      "summary": "ASUS prepares five ROG OLED gaming monitors for CES 2027 ASUS website reveals upcoming ROG OLED monitors ASUS appears to be preparing its website for the CES 2027 monitor announcements....",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/asus-ces-2027-oled-monitor-lineup-leaks-includes-4k-360hz-and-qhd-750hz-triple-mode-models",
+      "published_at": "2026-12-20T16:47:46+00:00",
       "within_24h": true
     },
     {
-      "id": "62ab0579b403",
-      "title": "GIGABYTE Teases Z990 AERO Wood for Intel Nova Lake-S",
-      "summary": "If you're looking to make a certain kind of statement with your Nova Lake-S build, this upcoming GIGABYTE motherboard just might be for you. The company's Japanese AORUS account on X has posted a short teaser of…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355958/gigabyte-teases-z990-aero-wood-for-intel-nova-lake-s",
-      "published_at": "2026-12-19T01:45:25+00:00",
-      "within_24h": false
+      "id": "c4132eea93ff",
+      "title": "Someone figured out how to run DLSS 5 in a web browser, earns endorsement from NVIDIA’s DLSS research director",
+      "summary": "Developer brings DLSS 5 to web browsers Independent game developer Pavel has demonstrated NVIDIA DLSS 5 Neural Rendering running directly in a custom web browser called MegaBrowser. The technology is...",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/someone-figured-out-how-to-run-dlss-5-in-a-web-browser-earns-endorsement-from-nvidias-dlss-research-director",
+      "published_at": "2026-12-20T15:36:21+00:00",
+      "within_24h": true
     },
     {
-      "id": "5ba0706b3d74",
-      "title": "Call of Duty: Modern Warfare 4 Is Free to Play Until December 21, DMZ Included",
-      "summary": "Many gamers are certainly curious about Call of Duty: Modern Warfare 4, but not curious enough to pay the full price. For them, Activision has launched a free trial so players can try a decent chunk of it for…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355957/call-of-duty-modern-warfare-4-is-free-to-play-until-december-21-dmz-included",
-      "published_at": "2026-12-19T00:55:50+00:00",
-      "within_24h": false
+      "id": "a4ccfa7551df",
+      "title": "Intel Nova Lake reportedly drops SoC base clock overclocking support",
+      "summary": "Intel Nova Lake overclocking leak reveals new restrictions for Z990 motherboards Intel Nova Lake to restrict external clock tuning to compute tiles Intel's upcoming Core Ultra Series 4 desktop processors...",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/intel-nova-lake-reportedly-drops-soc-base-clock-overclocking-support",
+      "published_at": "2026-12-20T14:32:14+00:00",
+      "within_24h": true
     },
     {
-      "id": "f16a586a2109",
-      "title": "Graphics Card Shipments in China Drop 56% Year-Over-Year as Prices Stay High",
-      "summary": "Graphics card shipments have been dropping gradually over the past several months due to high prices, and new data from China backs up that trend. According to supply chain source Board Channels , sell-in…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355956/graphics-card-shipments-in-china-drop-56-year-over-year-as-prices-stay-high",
-      "published_at": "2026-12-18T23:59:19+00:00",
-      "within_24h": false
+      "id": "075b4a2fd525",
+      "title": "Modder builds NVIDIA Reflex-like technology for Apple Silicon Macs with up to 72% lower post-input delay",
+      "summary": "Open-source macOS gaming tool removes 120 FPS limit, cuts post-input delay by up to 72% Developer Aleksandr Oreshkin has released HedgehogWSI, an open-source project designed to reduce gaming latency on...",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/modder-builds-nvidia-reflex-like-technology-for-apple-silicon-macs-with-up-to-72-lower-post-input-delay",
+      "published_at": "2026-12-20T13:42:44+00:00",
+      "within_24h": true
     },
     {
-      "id": "823435bc5d2e",
-      "title": "Ace Combat 8: Wings of Theve Gets a Free Demo on PC and Consoles",
-      "summary": "If you're still on the fence about picking up Ace Combat 8, you can now play the first four missions to see if you really like it. Bandai Namco has released a demo on the PS5, Xbox Series X|S, and PC via Steam…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355955/ace-combat-8-wings-of-theve-gets-a-free-demo-on-pc-and-consoles",
-      "published_at": "2026-12-18T23:31:33+00:00",
-      "within_24h": false
+      "id": "856aa0945629",
+      "title": "ANTGAMER ANT272TUE launches with LG Display’s RGB Stripe OLED panel",
+      "summary": "ANTGAMER launches 4K 240Hz Tandem RGB OLED monitor at 21% below announced price ANTGAMER ANT272TUE features LG Display's Tandem OLED panel without white subpixels ANTGAMER has launched its ANT272TUE gaming...",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/antgamer-ant272tue-launches-with-lg-displays-rgb-stripe-oled-panel",
+      "published_at": "2026-12-20T12:13:18+00:00",
+      "within_24h": true
     },
     {
-      "id": "c7dac0ef700b",
-      "title": "Crowxis Brings Low-Profile Radeon RX 9050 to Japan for Around $300",
-      "summary": "We have seen the low-profile Radeon RX 9050 floating around under the PowerColor brand, but it looks like that card will be available in Japan first under a different name. CFD Sales has announced the…",
+      "id": "53fc0c63957a",
+      "title": "This Week in Gaming (Week 52)",
+      "summary": "As we enter Christmas week, things are slowing down, but we still got a week of somewhat decent releases, compared to what it has looked like in the past. We kick off Christmas week with a hike with some dude…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355954/crowxis-brings-low-profile-radeon-rx-9050-to-japan-for-around-usd-300",
-      "published_at": "2026-12-18T23:07:21+00:00",
-      "within_24h": false
+      "url": "https://www.techpowerup.com/355984/this-week-in-gaming-week-52",
+      "published_at": "2026-12-20T11:46:17+00:00",
+      "within_24h": true
     },
     {
-      "id": "08196d31fc19",
-      "title": "Microsoft Backs Off New Outlook Push, Classic App Supported Until at Least 2035",
-      "summary": "Users who are still holding on to classic Outlook on Windows now have a lot more breathing room. In a Message Center notice (MC1594989) sent to Microsoft 365 admins on December 16, Microsoft says support for…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355953/microsoft-backs-off-new-outlook-push-classic-app-supported-until-at-least-2035",
-      "published_at": "2026-12-18T22:41:09+00:00",
-      "within_24h": false
+      "id": "21a054530a5f",
+      "title": "HP’s first 34-inch QD-OLED business monitor features 120Hz refresh rate and costs $899",
+      "summary": "HP Series 7 Pro 734wx brings 120Hz Penta Tandem QD-OLED to business monitor HP has published specifications for its Series 7 Pro 734wx, the company's first 34-inch QD-OLED monitor designed...",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/hps-first-34-inch-qd-oled-business-monitor-features-120hz-refresh-rate-and-costs-899",
+      "published_at": "2026-12-20T11:25:55+00:00",
+      "within_24h": true
     },
     {
-      "id": "7f9a04286865",
-      "title": "Kioxia to Acquire Toshiba's Philippine SSD Assembly Plant",
-      "summary": "Kioxia announced that it has agreed to acquire the SSD manufacturing business of Toshiba Information Equipment (Philippines). The transaction involves transferring the business to a new company, whose shares will…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/355949/kioxia-to-acquire-toshibas-philippine-ssd-assembly-plant",
-      "published_at": "2026-12-18T21:05:16+00:00",
-      "within_24h": false
+      "id": "86486396e83e",
+      "title": "AMD investigates video playback issues affecting its latest Radeon driver",
+      "summary": "AMD Radeon users report broken video playback after Adrenalin 26.12.1 driver update Radeon RX 6000 and RX 7000 users affected AMD's latest graphics driver reportedly introduces a bug affecting…",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/amd-investigates-video-playback-issues-affecting-its-latest-radeon-driver",
+      "published_at": "2026-12-20T10:38:37+00:00",
+      "within_24h": true
     }
   ]
 }
