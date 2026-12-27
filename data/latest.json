@@ -1,12 +1,12 @@
 {
-  "date": "2026-12-26",
-  "updated_at": "2026-12-26T11:07:10+07:00",
+  "date": "2026-12-27",
+  "updated_at": "2026-12-27T10:49:11+07:00",
   "timezone": "Asia/Ho_Chi_Minh",
   "summary": {
     "total_components": 121,
     "tracked_with_price": 118,
-    "price_drops": 7,
-    "price_increases": 7,
+    "price_drops": 3,
+    "price_increases": 0,
     "total_news": 15,
     "shops_checked": 10,
     "shops_healthy": 10
@@ -15,25 +15,25 @@
     {
       "name": "MemoryZone",
       "ok": true,
-      "matched_items": 51,
+      "matched_items": 52,
       "error": null
     },
     {
       "name": "GearVN",
       "ok": true,
-      "matched_items": 44,
+      "matched_items": 43,
       "error": null
     },
     {
       "name": "Tin Học Ngôi Sao",
       "ok": true,
-      "matched_items": 66,
+      "matched_items": 67,
       "error": null
     },
     {
       "name": "An Phát PC",
       "ok": true,
-      "matched_items": 51,
+      "matched_items": 49,
       "error": null
     },
     {
@@ -45,19 +45,19 @@
     {
       "name": "Hoàng Hà PC",
       "ok": true,
-      "matched_items": 46,
+      "matched_items": 45,
       "error": null
     },
     {
       "name": "KCCShop",
       "ok": true,
-      "matched_items": 86,
+      "matched_items": 87,
       "error": null
     },
     {
       "name": "Phong Vũ",
       "ok": true,
-      "matched_items": 36,
+      "matched_items": 37,
       "error": null
     },
     {
@@ -83,7 +83,7 @@
     {
       "name": "TechPowerUp",
       "ok": true,
-      "count": 98,
+      "count": 97,
       "error": null
     }
   ],
@@ -94,9 +94,9 @@
       "category": "CPU",
       "spec_note": "4 nhân / 8 luồng · LGA 1700 · Boost 4.3GHz",
       "cheapest_price": 2679000,
-      "previous_price": 2390000,
-      "price_diff": 289000,
-      "price_diff_percent": 12.1,
+      "previous_price": 2679000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "TNC Store",
       "cheapest_product_name": "CPU Intel Core i3-12100F 4C/8T (3.3 Ghz up to 4.3GHz, 12MB, LGA1700, Alder Lake) Hàng Tray",
       "cheapest_url": "https://www.tncstore.vn/products/cpu-intel-core-i3-12100f-4c-8t-3-3-ghz-up-to-4-3ghz-12mb-lga1700-alder-lake-hang-tray",
@@ -229,9 +229,9 @@
       "category": "CPU",
       "spec_note": "10 nhân / 16 luồng · LGA 1700 · Boost 4.7GHz",
       "cheapest_price": 3090000,
-      "previous_price": 3590000,
-      "price_diff": -500000,
-      "price_diff_percent": -13.9,
+      "previous_price": 3090000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Tin Học Ngôi Sao",
       "cheapest_product_name": "CPU Intel Core i5 14400F Tray | LGA 1700, 10 nhân/16 luồng, Max 4.7 GHz",
       "cheapest_url": "https://tinhocngoisao.com/products/cpu-intel-core-i5-14400f-tr",
@@ -766,9 +766,9 @@
       "category": "CPU",
       "spec_note": "8 nhân / 16 luồng · Socket AM4 · TDP 65W",
       "cheapest_price": 3990000,
-      "previous_price": 3450000,
-      "price_diff": 540000,
-      "price_diff_percent": 15.7,
+      "previous_price": 3990000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Tin Học Ngôi Sao",
       "cheapest_product_name": "CPU AMD Ryzen 7 5700X Tray - Nobox | AM4, 8 nhân/16 luồng, Max 4.6 GHz",
       "cheapest_url": "https://tinhocngoisao.com/products/cpu-amd-ryzen-7-5700x-chinh-hang-no-box-100-000000926",
@@ -832,9 +832,9 @@
       "category": "CPU",
       "spec_note": "6 nhân / 12 luồng · Socket AM5 · Boost 5.0GHz",
       "cheapest_price": 2930000,
-      "previous_price": 3350000,
-      "price_diff": -420000,
-      "price_diff_percent": -12.5,
+      "previous_price": 2930000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "CPU AMD Ryzen 5 7500F Tray (3.7 GHz Upto 5.0 GHz / 38MB / 6 Cores, 12 Threads / 65W / AM5) (Full VAT)",
       "cheapest_url": "https://kccshop.vn/cpu-amd-ryzen-5-7500f-tray-3-7-ghz-upto-5-0-ghz-38mb-6-cores-12-threads-65w-am5/",
@@ -877,9 +877,9 @@
       "category": "CPU",
       "spec_note": "6 nhân / 12 luồng · Socket AM5 · Boost 5.1GHz",
       "cheapest_price": 4990000,
-      "previous_price": 5079000,
-      "price_diff": -89000,
-      "price_diff_percent": -1.8,
+      "previous_price": 4990000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Minh An Computer",
       "cheapest_product_name": "CPU AMD Ryzen 5 7600 (6 Nhân / 12 Luồng | 3.8GHz Boost 5.1GHz | 32MB Cache | TDP 65W | Socket AM5)",
       "cheapest_url": "https://minhancomputer.com/cpu-amd-ryzen-5-7600.html",
@@ -973,9 +973,9 @@
       "category": "CPU",
       "spec_note": "8 nhân / 16 luồng · 3D V-Cache 104MB · AM5",
       "cheapest_price": 6890000,
-      "previous_price": 6990000,
-      "price_diff": -100000,
-      "price_diff_percent": -1.4,
+      "previous_price": 6890000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "CPU AMD Ryzen 7 7800X3D Tray (4.2GHz Boost 5.0GHz / 8 nhân 16 luồng / 104MB / AM5) (Full VAT)",
       "cheapest_url": "https://kccshop.vn/cpu-amd-ryzen-7-7800x3d-tray-4-2ghz-boost-5-0ghz-8-nhan-16-luong-104mb-am5/",
@@ -1075,9 +1075,9 @@
       "category": "CPU",
       "spec_note": "8 nhân / 16 luồng · Zen 5 3D V-Cache · Vua Gaming",
       "cheapest_price": 11990000,
-      "previous_price": 10559000,
-      "price_diff": 1431000,
-      "price_diff_percent": 13.6,
+      "previous_price": 11990000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "MemoryZone",
       "cheapest_product_name": "CPU AMD Ryzen 7 9800X3D Up to 5.2GHz 8 cores 16 threads 104MB 100-000001084 (Tray New AMD VN)",
       "cheapest_url": "https://memoryzone.com.vn/cpu-amd-ryzen-7-9800x3d-up-to-5-2ghz-8-cores-16-threads-104mb-100-000001084-tray-new-amd-vn",
@@ -1093,6 +1093,12 @@
           "product_name": "CPU AMD Ryzen 7 9800X3D (4.7GHz Up to 5.2GHz / 8 nhân 16 luồng / 104MB / AM5)",
           "price": 12140000,
           "url": "https://kccshop.vn/cpu-amd-ryzen-7-9800x3d-4-7ghz-up-to-5-2ghz-8-nhan-16-luong-104mb-am5/"
+        },
+        {
+          "shop": "Tin Học Ngôi Sao",
+          "product_name": "CPU AMD Ryzen 7 9800X3D Tray - Nobox | AM5, 8 nhân/16 luồng, Max 5.2 GHz",
+          "price": 12590000,
+          "url": "https://tinhocngoisao.com/products/cpu-amd-ryzen-7-9800x3d-chinh-hang-no-box"
         },
         {
           "shop": "Phong Vũ",
@@ -1407,9 +1413,9 @@
         },
         {
           "shop": "KCCShop",
-          "product_name": "Card màn hình MSI RTX 3060 VENTUS 2X OC 12 GB (12GB GDDR6, 192-bit, HDMI +DP, 1×8-pin)",
-          "price": 10390000,
-          "url": "https://kccshop.vn/card-man-hinh-msi-rtx-3060-ventus-2x-oc-12-gb/"
+          "product_name": "VGA Colorful GeForce RTX 3060 Battle AX DUO 12GB V2-V",
+          "price": 10490000,
+          "url": "https://kccshop.vn/vga-colorful-geforce-rtx-3060-battle-ax-duo-12gb-v2-v/"
         },
         {
           "shop": "Minh An Computer",
@@ -1712,9 +1718,9 @@
       "category": "VGA",
       "spec_note": "8GB GDDR7 · Blackwell · DLSS 4",
       "cheapest_price": 15899000,
-      "previous_price": 13990000,
-      "price_diff": 1909000,
-      "price_diff_percent": 13.6,
+      "previous_price": 15899000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "An Phát PC",
       "cheapest_product_name": "VGA Gigabyte RTX 5060 Ti Windforce Max OC 8GB GDDR7 (N506TWF2MAXOC_8GD)",
       "cheapest_url": "https://www.anphatpc.com.vn/vga-gigabyte-rtx-5060-ti-windforce-max-oc-8gb-gddr7-n506twf2maxoc_8gd.html",
@@ -2051,9 +2057,9 @@
       "category": "VGA",
       "spec_note": "32GB GDDR7 · 1.79 TB/s · Đỉnh cao 4K & Local AI 32B",
       "cheapest_price": 194250000,
-      "previous_price": 209000000,
-      "price_diff": -14750000,
-      "price_diff_percent": -7.1,
+      "previous_price": 194250000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "VGA Asus TUF Gaming GeForce RTX 5090 32GB GDDR7 (TUF-RTX5090-32G-GAMING)",
       "cheapest_url": "https://kccshop.vn/vga-asus-tuf-gaming-geforce-rtx-5090-32gb-gddr7-tuf-rtx5090-32g-gaming/",
@@ -2538,67 +2544,67 @@
       "name": "Mainboard B760M DDR4 (LGA 1700)",
       "category": "Mainboard",
       "spec_note": "Micro-ATX · Intel Gen 12/13/14 · Khe RAM DDR4",
-      "cheapest_price": 2849000,
-      "previous_price": 2390000,
-      "price_diff": 459000,
-      "price_diff_percent": 19.2,
+      "cheapest_price": 2399000,
+      "previous_price": 2849000,
+      "price_diff": -450000,
+      "price_diff_percent": -15.8,
       "cheapest_shop": "An Phát PC",
-      "cheapest_product_name": "Mainboard Gigabyte B760M GAMING PLUS WIFI DDR4 (Bluetooth)",
-      "cheapest_url": "https://www.anphatpc.com.vn/mainboard-gigabyte-b760m-gaming-plus-wifi-ddr4.html",
+      "cheapest_product_name": "Mainboard Gigabyte B760M D DDR4",
+      "cheapest_url": "https://www.anphatpc.com.vn/mainboard-gigabyte-b760m-d-ddr4.html",
       "offers": [
         {
           "shop": "An Phát PC",
-          "product_name": "Mainboard Gigabyte B760M GAMING PLUS WIFI DDR4 (Bluetooth)",
-          "price": 2849000,
-          "url": "https://www.anphatpc.com.vn/mainboard-gigabyte-b760m-gaming-plus-wifi-ddr4.html"
+          "product_name": "Mainboard Gigabyte B760M D DDR4",
+          "price": 2399000,
+          "url": "https://www.anphatpc.com.vn/mainboard-gigabyte-b760m-d-ddr4.html"
+        },
+        {
+          "shop": "KCCShop",
+          "product_name": "Mainboard MSI PRO B760M-P DDR4",
+          "price": 2450000,
+          "url": "https://kccshop.vn/mainboard-msi-pro-b760m-p-ddr4/"
+        },
+        {
+          "shop": "TNC Store",
+          "product_name": "Bo Mạch Chủ MSI PRO B760M-B DDR4",
+          "price": 2479000,
+          "url": "https://www.tncstore.vn/products/bo-mach-chu-msi-pro-b760m-b-ddr4"
+        },
+        {
+          "shop": "Minh An Computer",
+          "product_name": "Mainboard ASUS PRIME B760M-K DDR4 (LGA 1700 | mATX | 2 khe RAM DDR4)",
+          "price": 2490000,
+          "url": "https://minhancomputer.com/mainboard-asus-prime-b760m-k-ddr4.html"
+        },
+        {
+          "shop": "Hoàng Hà PC",
+          "product_name": "Mainboard Colorful BATTLE-AX B760M-G WIFI V20A DDR4",
+          "price": 2500000,
+          "url": "https://hoanghapc.vn/mainboard-colorful-battle-ax-b760m-g-wifi-v20a"
+        },
+        {
+          "shop": "Phong Vũ",
+          "product_name": "Mainboard Msi  PRO B760M-E DDR4",
+          "price": 2549000,
+          "url": "https://phongvu.vn/bo-mach-chinh-mainboard-msi-pro-b760m-e-ddr4--s230200078"
+        },
+        {
+          "shop": "GearVN",
+          "product_name": "Bo mạch chủ ASUS PRIME B760M-K D4",
+          "price": 2590000,
+          "url": "https://gearvn.com/products/bo-mach-chu-asus-prime-b760m-k-d4"
+        },
+        {
+          "shop": "MemoryZone",
+          "product_name": "Mainboard ASUS B760M-AYW WIFI DDR4",
+          "price": 2600000,
+          "url": "https://memoryzone.com.vn/mainboard-pc-asus-b760m-ayw-wifi-d4"
         },
         {
           "shop": "TITEK",
           "product_name": "Mainboard ASUS B760M-AYW WIFI D4 (Intel B760, LGA1700, 2 x DDR4 64GB, mATX)",
           "price": 2850000,
           "url": "https://titekvn.com/products/mainboard-asus-b760m-ayw-wifi-d4-intel-b760-lga1700-2-x-ddr4-64gb-matx"
-        },
-        {
-          "shop": "TNC Store",
-          "product_name": "Bo Mạch Chủ GIGABYTE B760M DS3H DDR4",
-          "price": 2879000,
-          "url": "https://www.tncstore.vn/products/bo-mach-chu-gigabyte-b760m-ds3h-ddr4"
-        },
-        {
-          "shop": "KCCShop",
-          "product_name": "Mainboard ASUS PRIME B760M-A D4-CSM",
-          "price": 2890000,
-          "url": "https://kccshop.vn/mainboard-asus-prime-b760m-a-d4-csm/"
-        },
-        {
-          "shop": "Phong Vũ",
-          "product_name": "Mainboard Gigabyte B760M GAMING PLUS WiFi 6 DDR4",
-          "price": 2890000,
-          "url": "https://phongvu.vn/mainboard-gigabyte-b760m-gaming-plus-wifi-ddr4--s240900459"
-        },
-        {
-          "shop": "Hoàng Hà PC",
-          "product_name": "Mainboard Colorful BATTLE-AX B760M-PLUS S WIFI7 V20 DDR4",
-          "price": 2990000,
-          "url": "https://hoanghapc.vn/mainboard-colorful-battle-ax-b760m-plus-s-wifi7-v20"
-        },
-        {
-          "shop": "GearVN",
-          "product_name": "Bo mạch chủ ASUS PRIME B760M-A WIFI D4 CSM",
-          "price": 3290000,
-          "url": "https://gearvn.com/products/bo-mach-chu-asus-prime-b760m-a-wifi-d4-csm"
-        },
-        {
-          "shop": "Minh An Computer",
-          "product_name": "Mainboard MSI B760M GAMING PLUS WIFI DDR4",
-          "price": 3290000,
-          "url": "https://minhancomputer.com/mainboard-msi-b760m-wifi-ddr4.html"
-        },
-        {
-          "shop": "MemoryZone",
-          "product_name": "Mainboard MSI B760M GAMING PLUS WIFI DDR4",
-          "price": 3350000,
-          "url": "https://memoryzone.com.vn/mainboard-pc-msi-b760m-gaming-plus-wifi-ddr4"
         }
       ]
     },
@@ -3384,19 +3390,43 @@
       "name": "SSD NVMe 500GB PCIe Gen3/Gen4",
       "category": "SSD",
       "spec_note": "M.2 2280 · 500GB tiết kiệm cho cấu hình phổ thông",
-      "cheapest_price": 2590000,
-      "previous_price": 2349000,
-      "price_diff": 241000,
-      "price_diff_percent": 10.3,
-      "cheapest_shop": "Tin Học Ngôi Sao",
-      "cheapest_product_name": "Ổ cứng SSD Kingston NV3 500GB | PCIe Gen4 x4 NVMe, M.2 2280 (SNV3S/500G)",
-      "cheapest_url": "https://tinhocngoisao.com/products/o-cung-ssd-kingston-500gb-nv3-m-2-2280-nvme-snv3s-500g",
+      "cheapest_price": 2349000,
+      "previous_price": 2590000,
+      "price_diff": -241000,
+      "price_diff_percent": -9.3,
+      "cheapest_shop": "TNC Store",
+      "cheapest_product_name": "Ổ Cứng SSD Western Digital Black SN770 500GB M2 PCIe NVMe Gen 4×4 WDS500G3X0E",
+      "cheapest_url": "https://www.tncstore.vn/products/o-cung-western-digital-black-sn770-500g",
       "offers": [
         {
+          "shop": "TNC Store",
+          "product_name": "Ổ Cứng SSD Western Digital Black SN770 500GB M2 PCIe NVMe Gen 4×4 WDS500G3X0E",
+          "price": 2349000,
+          "url": "https://www.tncstore.vn/products/o-cung-western-digital-black-sn770-500g"
+        },
+        {
           "shop": "Tin Học Ngôi Sao",
-          "product_name": "Ổ cứng SSD Kingston NV3 500GB | PCIe Gen4 x4 NVMe, M.2 2280 (SNV3S/500G)",
-          "price": 2590000,
-          "url": "https://tinhocngoisao.com/products/o-cung-ssd-kingston-500gb-nv3-m-2-2280-nvme-snv3s-500g"
+          "product_name": "Ổ cứng SSD Lexar NQ710 500GB | PCIe Gen4 x4 NVMe, M.2 2280",
+          "price": 2350000,
+          "url": "https://tinhocngoisao.com/products/o-cung-ssd-lexar-nq710-500g-nvme-gen4"
+        },
+        {
+          "shop": "Phong Vũ",
+          "product_name": "Ổ cứng SSD SP UD90 500GB M.2 NVMe",
+          "price": 2390000,
+          "url": "https://phongvu.vn/o-cung-ssd-sp-ud90-500gb-pcie-gen4-x4-nvme-m-2-2280--s261000690"
+        },
+        {
+          "shop": "MemoryZone",
+          "product_name": "SSD Kingston NV3 500GB M.2 PCIe Gen4 x4 NVMe SNV3S/500G",
+          "price": 2450000,
+          "url": "https://memoryzone.com.vn/ssd-kingston-nv3-500gb-m-2-pcie-gen4-x4-nvme-snv3s-500g"
+        },
+        {
+          "shop": "KCCShop",
+          "product_name": "Ổ cứng SSD Kingston NV3 500GB M.2 PCIe Gen4 x4 NVMe SNV3S/500G",
+          "price": 2450000,
+          "url": "https://kccshop.vn/o-cung-ssd-kingston-nv3-500gb-m-2-pcie-gen4-x4-nvme-snv3s-500g/"
         },
         {
           "shop": "Minh An Computer",
@@ -3409,30 +3439,6 @@
           "product_name": "Ổ cứng SSD Patriot P400 500GB | M.2 NVMe 2280, PCIe Gen 4x4",
           "price": 2790000,
           "url": "https://titekvn.com/products/o-cung-ssd-patriot-p400-500gb-m-2-nvme-2280-pcie-gen-4x4-p400lp500gm28h"
-        },
-        {
-          "shop": "TNC Store",
-          "product_name": "Ổ cứng SSD Samsung 980 500GB M.2 NVMe PCIe Gen 3.0 x4",
-          "price": 2979000,
-          "url": "https://www.tncstore.vn/products/o-cung-ssd-samsung-980-500gb-m2-nvme"
-        },
-        {
-          "shop": "GearVN",
-          "product_name": "Ổ cứng SSD Kingston NV3 500GB M.2 PCIe NVMe Gen4",
-          "price": 2990000,
-          "url": "https://gearvn.com/products/o-cung-ssd-kingston-nv3-500gb-m-2-pcie-nvme-gen4"
-        },
-        {
-          "shop": "Hoàng Hà PC",
-          "product_name": "Ổ cứng SSD Sandisk Optimus 5100 500GB PCle 4.0 M.2 NVME (Đọc 6600MB/s - Ghi 5600MB/s)",
-          "price": 2990000,
-          "url": "https://hoanghapc.vn/o-cung-ssd-sandisk-optimus-5100-500gb"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "Ổ cứng SSD Kingston NV3 500GB PCIe 4.0 x4 M.2 NVMe  (SNV3S/500G)",
-          "price": 3069000,
-          "url": "https://www.anphatpc.com.vn/o-cung-ssd-kingston-nv3-500gb-pcie-4.0-x4-m.2-nvme-snv3s/500g.html"
         }
       ]
     },
@@ -3445,16 +3451,10 @@
       "previous_price": 3590000,
       "price_diff": 0,
       "price_diff_percent": 0.0,
-      "cheapest_shop": "Tin Học Ngôi Sao",
-      "cheapest_product_name": "Ổ cứng SSD Western Digital Blue SN5000 1TB | PCIe Gen4 x4 NVMe, M.2 2280 (WDS100T4B0E)",
-      "cheapest_url": "https://tinhocngoisao.com/products/o-cung-ssd-western-blue-sn5000-1tb-nvme-gen-4x4-wds100t4b0e",
+      "cheapest_shop": "KCCShop",
+      "cheapest_product_name": "Ổ cứng SSD 1TB Patriot P400 LITE GEN4X4 M2 NVME (P400LP1KGM28H)",
+      "cheapest_url": "https://kccshop.vn/o-cung-ssd-1tb-patriot-p400-lite-gen4x4-m2-nvme-p400lp1kgm28h/",
       "offers": [
-        {
-          "shop": "Tin Học Ngôi Sao",
-          "product_name": "Ổ cứng SSD Western Digital Blue SN5000 1TB | PCIe Gen4 x4 NVMe, M.2 2280 (WDS100T4B0E)",
-          "price": 3590000,
-          "url": "https://tinhocngoisao.com/products/o-cung-ssd-western-blue-sn5000-1tb-nvme-gen-4x4-wds100t4b0e"
-        },
         {
           "shop": "KCCShop",
           "product_name": "Ổ cứng SSD 1TB Patriot P400 LITE GEN4X4 M2 NVME (P400LP1KGM28H)",
@@ -3478,6 +3478,12 @@
           "product_name": "Ổ Cứng SSD Kingston Fury Renegade Heatsink 1TB NVMe PCIe 4.0 (SFYRSK/1000G)",
           "price": 3779000,
           "url": "https://www.tncstore.vn/products/o-cung-ssd-kingston-fury-renegade-heatsink-1tb-nvme-pcie-4-0-sfyrsk-1000g"
+        },
+        {
+          "shop": "Tin Học Ngôi Sao",
+          "product_name": "Ổ cứng SSD Kioxia Exceria Basic 1TB | PCIe Gen4 x4 NVMe, M.2 Type 2280-S3-M (LSF10Z001TG8)",
+          "price": 3990000,
+          "url": "https://tinhocngoisao.com/products/o-cung-ssd-kioxia-exceria-basic-r7200-w6500-1tb-nvme-gen4-lsf10z001tg8"
         },
         {
           "shop": "An Phát PC",
@@ -3511,9 +3517,9 @@
       "category": "SSD",
       "spec_note": "M.2 2280 · PCIe 4.0 x4 · Đọc 7.450 MB/s",
       "cheapest_price": 7900000,
-      "previous_price": 7989000,
-      "price_diff": -89000,
-      "price_diff_percent": -1.1,
+      "previous_price": 7900000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Minh An Computer",
       "cheapest_product_name": "Ổ cứng SSD SAMSUNG 990 PRO 1TB (M.2 NVMe Gen 4 x 4 | Đọc 7450MB - Ghi 6900MB/s)",
       "cheapest_url": "https://minhancomputer.com/o-cung-ssd-samsung-990-pro-1tb.html",
@@ -3568,9 +3574,9 @@
       "category": "SSD",
       "spec_note": "M.2 2280 · 2TB lưu Model AI & Project 3D",
       "cheapest_price": 5939000,
-      "previous_price": 5990000,
-      "price_diff": -51000,
-      "price_diff_percent": -0.9,
+      "previous_price": 5939000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "TNC Store",
       "cheapest_product_name": "Ổ Cứng SSD Kingston Fury Renegade 2TB NVMe M.2 2280 PCIe Gen 4x4 (SFYRD/2000G)",
       "cheapest_url": "https://www.tncstore.vn/products/o-cung-ssd-kingston-fury-renegade-2tb-nvme-m-2-2280-pcie-gen-4x4-sfyrd-2000g",
@@ -3744,19 +3750,19 @@
       "name": "Nguồn 750W 80 Plus / Cybenetics Gold",
       "category": "PSU",
       "spec_note": "Công suất 750W · Chuẩn ATX 3.0 / 3.1",
-      "cheapest_price": 1739000,
-      "previous_price": 1699000,
-      "price_diff": 40000,
-      "price_diff_percent": 2.4,
+      "cheapest_price": 1690000,
+      "previous_price": 1739000,
+      "price_diff": -49000,
+      "price_diff_percent": -2.8,
       "cheapest_shop": "KCCShop",
-      "cheapest_product_name": "Nguồn máy tính EINAREX NEXUS Lite 750W 80 Plus GOLD",
-      "cheapest_url": "https://kccshop.vn/nguon-may-tinh-einarex-nexus-lite-750w-80-plus-gold/",
+      "cheapest_product_name": "Nguồn Máy Tính Darkflash PMT750 - 750w Black (ATX 3.1 - PCIe 5.1 80 Plus Gold - Full Modul)",
+      "cheapest_url": "https://kccshop.vn/nguon-may-tinh-darkflash-pmt750-750w-black-atx-3-1-pcie-5-1-80-plus-gold-full-modul/",
       "offers": [
         {
           "shop": "KCCShop",
-          "product_name": "Nguồn máy tính EINAREX NEXUS Lite 750W 80 Plus GOLD",
-          "price": 1739000,
-          "url": "https://kccshop.vn/nguon-may-tinh-einarex-nexus-lite-750w-80-plus-gold/"
+          "product_name": "Nguồn Máy Tính Darkflash PMT750 - 750w Black (ATX 3.1 - PCIe 5.1 80 Plus Gold - Full Modul)",
+          "price": 1690000,
+          "url": "https://kccshop.vn/nguon-may-tinh-darkflash-pmt750-750w-black-atx-3-1-pcie-5-1-80-plus-gold-full-modul/"
         },
         {
           "shop": "MemoryZone",
@@ -4249,9 +4255,9 @@
         },
         {
           "shop": "GearVN",
-          "product_name": "Tản nhiệt AIO Corsair NAUTILUS 360 ARGB White",
+          "product_name": "Tản nhiệt AIO Corsair NAUTILUS 360 ARGB Black (CW-9060093-WW)",
           "price": 2490000,
-          "url": "https://gearvn.com/products/tan-nhiet-aio-corsair-nautilus-360-argb-white"
+          "url": "https://gearvn.com/products/tan-nhiet-aio-corsair-nautilus-360-argb-black"
         },
         {
           "shop": "TITEK",
@@ -4675,12 +4681,6 @@
           "product_name": "CPU AMD Ryzen 9 9950X3D (16 Nhân / 32 Luồng | 4.3 GHz Boost 5.7GHz | 140MB Cache | TDP 170W | Socket AM5)",
           "price": 20290000,
           "url": "https://minhancomputer.com/cpu-amd-ryzen-9-9950x3d.html"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "CPU AMD Ryzen 9 9950X3D (AMD AM5 - 16 Core - 32 Thread - Base 4.3Ghz - Turbo 5.7Ghz - Cache 140MB)",
-          "price": 20499000,
-          "url": "https://www.anphatpc.com.vn/cpu-amd-ryzen-9-9950x3d.html"
         }
       ]
     },
@@ -5551,21 +5551,21 @@
   ],
   "news": [
     {
-      "id": "f9c25596f76d",
-      "title": "Modder Gets Steam Running on Sony's PlayStation Portal",
-      "summary": "Sony built the PlayStation Portal to stream PlayStation games, but curiously, one modder is using theirs for Steam. A developer called scanf shared a photo of Steam being streamed to the $250 handheld on December…",
+      "id": "91c881c528a9",
+      "title": "Microsoft's OneDrive and SharePoint Team Now Codes With AI Agents",
+      "summary": "Microsoft recently revealed that its new Windows 11 Photos app was mostly built using AI , but it now looks like AI agents at Microsoft have been doing a lot more than that. Jeff Teper, the executive in charge of…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356128/modder-gets-steam-running-on-sonys-playstation-portal",
-      "published_at": "2026-12-26T01:12:32+00:00",
+      "url": "https://www.techpowerup.com/356145/microsofts-onedrive-and-sharepoint-team-now-codes-with-ai-agents",
+      "published_at": "2026-12-27T00:59:34+00:00",
       "within_24h": true
     },
     {
-      "id": "eb043f31315f",
-      "title": "(PR) ADATA Showcases AI Innovations at CES 2027",
-      "summary": "ADATA Technology, the global leader in memory modules and flash storage, will present its latest innovations under the theme \"Powering AI Possibilities\" at CES 2027, taking place from January 6 to 9 in Las Vegas…",
+      "id": "b68e8581e391",
+      "title": "Anbernic and Mangmi Handhelds Reportedly Ship With Heavily Worn Storage Chips",
+      "summary": "Some Anbernic and Mangmi owners on Reddit say their brand-new handhelds came with storage chips that have already used up a good chunk of their rated life. That's quite odd for a handheld that's supposed to be…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356127/adata-showcases-ai-innovations-at-ces-2027",
-      "published_at": "2026-12-26T00:09:34+00:00",
+      "url": "https://www.techpowerup.com/356144/anbernic-and-mangmi-handhelds-reportedly-ship-with-heavily-worn-storage-chips",
+      "published_at": "2026-12-26T23:58:17+00:00",
       "within_24h": true
     },
     {
@@ -5574,34 +5574,34 @@
       "summary": "A gaming PC isn't ready to play until it has an operating system, and that license comes after the budget has already gone to the GPU, CPU, and case. To get the build running for less, consider a Microsoft Windows…",
       "source": "TechPowerUp",
       "url": "https://www.techpowerup.com/355998/your-new-gaming-pc-needs-an-os-and-windows-11-pro-is-only-usd-9-97",
-      "published_at": "2026-12-26T00:06:16+00:00",
+      "published_at": "2026-12-26T23:45:06+00:00",
       "within_24h": true
     },
     {
-      "id": "15a1f5e3f297",
-      "title": "OSCOO Announces the MD800 Portable SSD Series",
-      "summary": "Chinese storage brand OSCOO has announced the MD800, a compact portable SSD series. Founded in 2006, the company has designed the drive for high-speed external storage, including ProRes video recording on…",
+      "id": "885ceae42bd7",
+      "title": "Mechrevo's CES Teaser Hints at a New Water-Cooled Gaming Laptop",
+      "summary": "Chinese brand Machrevo posted a CES 2027 teaser showing the back of a gaming laptop with pink and cyan lighting along its rear edge. There are no name or specs in the teaser, but Weibo tech blogger Gucheng…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356125/oscoo-announces-the-md800-portable-ssd-series",
-      "published_at": "2026-12-26T00:02:58+00:00",
+      "url": "https://www.techpowerup.com/356143/mechrevos-ces-teaser-hints-at-a-new-water-cooled-gaming-laptop",
+      "published_at": "2026-12-26T23:31:54+00:00",
       "within_24h": true
     },
     {
-      "id": "f9a9e32f9c18",
-      "title": "Activision Credits Modern Warfare 4 for \"Meaningful\" Call of Duty Growth",
-      "summary": "Call of Duty is growing again, at least if you take Activision's word seriously. In a statement to IGN , the publisher said Modern Warfare 4 \"has delivered meaningful year-over-year growth for the Call of Duty…",
+      "id": "31bd3983161f",
+      "title": "Take-Two Applies for \"SixM\" Trademark Covering Multiplayer Mods and Servers",
+      "summary": "As we have extensively covered before, the modding scene around GTA 6 has been pretty impressive to observe, even though GTA 6 has not even been officially confirmed for PC yet. Among those fan-made mods, many of…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356126/activision-credits-modern-warfare-4-for-meaningful-call-of-duty-growth",
-      "published_at": "2026-12-25T23:59:05+00:00",
+      "url": "https://www.techpowerup.com/356142/take-two-applies-for-sixm-trademark-covering-multiplayer-mods-and-servers",
+      "published_at": "2026-12-26T22:59:38+00:00",
       "within_24h": true
     },
     {
-      "id": "70685be34044",
-      "title": "Thermalright Put a Screen on a GPU Anti-Sag Bracket, Because Why Not",
-      "summary": "The trend of putting screens on everything seems to be getting more egregious by the day. Thermalright's new GPU bracket (the stick that holds up your graphics card) now has its own screen. Named the GPU Bracket…",
+      "id": "5653606eef35",
+      "title": "Steam Deck Sales Down an Estimated 76% in 2026",
+      "summary": "It looks like 2026 was a rough year for Steam Deck sales. Linux gaming site Boiling Steam estimates that Valve has moved roughly 270,000 units in 2026, compared with about 1.13 million in 2025. That works out to…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356124/thermalright-put-a-screen-on-a-gpu-anti-sag-bracket-because-why-not",
-      "published_at": "2026-12-25T23:38:42+00:00",
+      "url": "https://www.techpowerup.com/356139/steam-deck-sales-down-an-estimated-76-in-2026",
+      "published_at": "2026-12-26T22:01:41+00:00",
       "within_24h": true
     },
     {
@@ -5610,79 +5610,79 @@
       "summary": "AI models differ in what they do well, so committing to one monthly plan means giving up what the others are good at. An alternative is AskAnyModel AI Pro, a browser workspace with more than 50 AI models …",
       "source": "TechPowerUp",
       "url": "https://www.techpowerup.com/355999/compare-up-to-six-ai-answers-side-by-side-for-a-one-time-usd-39-99",
-      "published_at": "2026-12-25T23:21:35+00:00",
+      "published_at": "2026-12-26T20:02:39+00:00",
       "within_24h": true
     },
     {
-      "id": "665cef221c41",
-      "title": "Intel and Meta Engineers Speed Up Older AMD CPUs on Linux",
-      "summary": "Something interesting just happened over in Linux town, as engineers at Meta and Intel teamed up to give AMD CPUs a small speedup on Linux. Meta's Kiryl Shutsemau wrote the Linux patch , while Intel's Dave Hansen…",
+      "id": "0246027f0355",
+      "title": "Radeon RX 570 gets Resizable BAR enabled on 15-year-old Intel platform without BIOS flashing",
+      "summary": "ReBarLab enables Resizable BAR directly from a USB drive A developer has released ReBarLab 1.3, an open-source UEFI application that enables Resizable BAR on older hardware without modifying the motherboard...",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/radeon-rx-570-gets-resizable-bar-enabled-on-15-year-old-intel-platform-without-bios-flashing",
+      "published_at": "2026-12-26T19:55:08+00:00",
+      "within_24h": true
+    },
+    {
+      "id": "aee4a7e490f0",
+      "title": "MECHREVO teases next-gen gaming laptop with RGB taillights for CES 2027",
+      "summary": "MECHREVO gives its gaming laptop RGB taillights MECHREVO has shared a teaser for its upcoming gaming laptop ahead of CES 2027. The image shows a redesigned rear section with an...",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/mechrevo-teases-next-gen-gaming-laptop-with-rgb-taillights-for-ces-2027",
+      "published_at": "2026-12-26T18:49:00+00:00",
+      "within_24h": true
+    },
+    {
+      "id": "f8dd6ee2db5b",
+      "title": "Moore Threads Teases New Gaming GPU with 50x Ray Tracing Performance and 64 GB VRAM",
+      "summary": "Chinese GPU maker Moore Threads is set to unveil a new gaming graphics card at the MUSA Developer Conference (MDC 2026) in Beijing, scheduled for December 29-30. The new GPU is promised to deliver significant…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356123/intel-and-meta-engineers-speed-up-older-amd-cpus-on-linux",
-      "published_at": "2026-12-25T23:04:27+00:00",
+      "url": "https://www.techpowerup.com/356135/moore-threads-teases-new-gaming-gpu-with-50x-ray-tracing-performance-and-64-gb-vram",
+      "published_at": "2026-12-26T18:03:37+00:00",
       "within_24h": true
     },
     {
-      "id": "0eb706af4242",
-      "title": "TCL to Show Its First SQD-Mini LED Monitor in January",
-      "summary": "TCL's CES 2027 lineup includes what it calls the world's first SQD-Mini LED monitor, though the announcement is scarce on details. We don't know the model name, size, resolution, refresh rate, or price yet, but…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356122/tcl-to-show-its-first-sqd-mini-led-monitor-in-january",
-      "published_at": "2026-12-25T22:30:43+00:00",
-      "within_24h": true
-    },
-    {
-      "id": "2005037b0ca7",
-      "title": "Thermalright GPU support bracket features a 4.58-inch LCD and costs $59.90",
-      "summary": "GPU anti-sag brackets are getting larger displays Thermalright has listed black and white versions of its GPU Bracket LCD 4.58. The accessory combines an adjustable graphics card support with a...",
+      "id": "951d527e420e",
+      "title": "Moore Threads to unveil new gaming GPU next week with claimed 50x ray tracing performance",
+      "summary": "Moore Threads prepares Lushan gaming GPU reveal with hardware ray tracing and increased VRAM Moore Threads has confirmed plans to present its next-generation desktop GPU at the MUSA Developer Conference...",
       "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/thermalright-gpu-support-bracket-features-a-4-58-inch-lcd-and-costs-59-90",
-      "published_at": "2026-12-25T18:25:43+00:00",
+      "url": "https://videocardz.com/newz/moore-threads-to-unveil-new-gaming-gpu-next-week-with-claimed-50x-ray-tracing-performance",
+      "published_at": "2026-12-26T17:15:31+00:00",
       "within_24h": true
     },
     {
-      "id": "b4490438a847",
-      "title": "Modder turns Xbox Series S into gaming handheld with 7-inch AMOLED screen and dual NVMe SSDs",
-      "summary": "Custom Xbox Series S handheld runs games natively Earlier this year, we covered two custom PlayStation 4 Slim handhelds built by Redditor wewillmakeitnow. The same modder has now taken on...",
+      "id": "c59061272b73",
+      "title": "AMD Radeon VII owner finds protective film still on VRM thermal pads after seven years",
+      "summary": "Radeon VII teardown reveals apparent factory assembly error A Redditor who recently purchased a second-hand AMD Radeon VII on eBay discovered that its VRM thermal pads still had their protective...",
       "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/modder-turns-xbox-series-s-into-gaming-handheld-with-7-inch-amoled-screen-and-dual-nvme-ssds",
-      "published_at": "2026-12-25T17:15:54+00:00",
+      "url": "https://videocardz.com/newz/amd-radeon-vii-owner-finds-protective-film-still-on-vrm-thermal-pads-after-seven-years",
+      "published_at": "2026-12-26T16:07:06+00:00",
       "within_24h": true
     },
     {
-      "id": "e6225e954486",
-      "title": "ANBERNIC and MANGMI suspected of using recycled storage chips in gaming handhelds",
-      "summary": "New ANBERNIC and MANGMI handhelds reportedly show up to 60% NAND storage wear Handheld owners question whether manufacturers are using recycled storage chips. Owners of recently purchased ANBERNIC and MANGMI...",
+      "id": "9654aa4b9188",
+      "title": "PlayStation Portal reportedly runs Steam Link on latest jailbroken firmware",
+      "summary": "PlayStation Portal reportedly jailbroken on latest 8.0.0 firmware, Steam Link now working Sony's handheld could gain support for PC game streaming. We reported yesterday on the release of qLiteOut, an...",
       "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/anbernic-and-mangmi-suspected-of-using-recycled-storage-chips-in-gaming-handhelds",
-      "published_at": "2026-12-25T16:29:04+00:00",
+      "url": "https://videocardz.com/newz/playstation-portal-reportedly-runs-steam-link-on-latest-jailbroken-firmware",
+      "published_at": "2026-12-26T15:18:11+00:00",
       "within_24h": true
     },
     {
-      "id": "c4a81745c08a",
-      "title": "PlayStation Portal gets open-source jailbreak",
-      "summary": "PlayStation Portal jailbreak enables temporary root access using an ESP32-C3 board Sony's handheld gets a hardware-assisted jailbreak. Developer Sy1ens has released an open-source project called qLiteOut, which…",
+      "id": "859776f7037e",
+      "title": "JAPANNEXT launches a 49-inch monitor so wide that even this unnecessarily long title fits on it",
+      "summary": "JAPANNEXT launches 49-inch 32:9 $678 super ultrawide monitor with 5120×1440 resolution JAPANNEXT has released the JN-49V120DQ-HSC9, a 49-inch ultrawide monitor based on a curved VA panel. The display features a...",
       "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/playstation-portal-gets-open-source-jailbreak",
-      "published_at": "2026-12-25T15:24:34+00:00",
+      "url": "https://videocardz.com/newz/japannext-launches-a-49-inch-monitor-so-wide-that-even-this-unnecessarily-long-title-fits-on-it",
+      "published_at": "2026-12-26T14:32:51+00:00",
       "within_24h": true
     },
     {
-      "id": "5899597df4cf",
-      "title": "ASUS lists its ROG gaming PC with holographic fans for €14,999 in Europe",
-      "summary": "ASUS ROG G1000 Edition 20 gaming PC costs €14,999 in Germany and £9,999 in the UK ASUS puts a price on its 40kg anniversary gaming PC. ASUS has listed its...",
+      "id": "436964b34731",
+      "title": "PlayStation 5 hardware running Windows 11 matches GeForce RTX 4060 in Geekbench 7 Vulkan test",
+      "summary": "PlayStation 5 running Windows 11 matches GeForce RTX 4060 in Geekbench 7 Vulkan test PS5 and PS5 Pro tested under Windows 11. Earlier this week, we covered PSWloader, a project...",
       "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/asus-lists-its-rog-gaming-pc-with-holographic-fans-for-e14999-in-europe",
-      "published_at": "2026-12-25T14:32:17+00:00",
-      "within_24h": true
-    },
-    {
-      "id": "7e4485be68ca",
-      "title": "MINISFORUM teases single-slot AI 6000 accelerator with 96GB memory",
-      "summary": "MINISFORUM prepares its own AI accelerator card Earlier this week, we reported on MINISFORUM's upcoming Mini-PCs based on AMD Medusa and Intel Nova Lake-H processors. The company is also preparing...",
-      "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/minisforum-teases-single-slot-ai-6000-accelerator-with-96gb-memory",
-      "published_at": "2026-12-25T13:30:28+00:00",
+      "url": "https://videocardz.com/newz/playstation-5-hardware-running-windows-11-matches-geforce-rtx-4060-in-geekbench-7-vulkan-test",
+      "published_at": "2026-12-26T13:45:45+00:00",
       "within_24h": true
     }
   ]
