@@ -1,12 +1,12 @@
 {
-  "date": "2026-12-29",
-  "updated_at": "2026-12-29T12:32:48+07:00",
+  "date": "2026-12-30",
+  "updated_at": "2026-12-30T11:32:21+07:00",
   "timezone": "Asia/Ho_Chi_Minh",
   "summary": {
     "total_components": 121,
     "tracked_with_price": 118,
-    "price_drops": 13,
-    "price_increases": 29,
+    "price_drops": 5,
+    "price_increases": 2,
     "total_news": 15,
     "shops_checked": 10,
     "shops_healthy": 10
@@ -27,25 +27,25 @@
     {
       "name": "Tin Học Ngôi Sao",
       "ok": true,
-      "matched_items": 65,
+      "matched_items": 66,
       "error": null
     },
     {
       "name": "An Phát PC",
       "ok": true,
-      "matched_items": 51,
+      "matched_items": 53,
       "error": null
     },
     {
       "name": "TITEK",
       "ok": true,
-      "matched_items": 85,
+      "matched_items": 83,
       "error": null
     },
     {
       "name": "Hoàng Hà PC",
       "ok": true,
-      "matched_items": 45,
+      "matched_items": 44,
       "error": null
     },
     {
@@ -69,7 +69,7 @@
     {
       "name": "Minh An Computer",
       "ok": true,
-      "matched_items": 49,
+      "matched_items": 50,
       "error": null
     }
   ],
@@ -83,7 +83,7 @@
     {
       "name": "TechPowerUp",
       "ok": true,
-      "count": 88,
+      "count": 86,
       "error": null
     }
   ],
@@ -94,9 +94,9 @@
       "category": "CPU",
       "spec_note": "4 nhân / 8 luồng · LGA 1700 · Boost 4.3GHz",
       "cheapest_price": 2679000,
-      "previous_price": 2390000,
-      "price_diff": 289000,
-      "price_diff_percent": 12.1,
+      "previous_price": 2679000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "TNC Store",
       "cheapest_product_name": "CPU Intel Core i3-12100F 4C/8T (3.3 Ghz up to 4.3GHz, 12MB, LGA1700, Alder Lake) Hàng Tray",
       "cheapest_url": "https://www.tncstore.vn/products/cpu-intel-core-i3-12100f-4c-8t-3-3-ghz-up-to-4-3ghz-12mb-lga1700-alder-lake-hang-tray",
@@ -128,7 +128,7 @@
         {
           "shop": "An Phát PC",
           "product_name": "CPU Intel Core i3 12100F (Intel LGA1700 - 4 Core - 8 Thread - Base 3.3Ghz - Turbo 4.3Ghz - Cache 12MB - No iGPU)",
-          "price": 2890000,
+          "price": 2990000,
           "url": "https://www.anphatpc.com.vn/cpu-intel-core-i3-12100f-up-to-4.30ghz-4-nhan-8-luong-12mb-cache-socket-1700-alder-lake.html"
         },
         {
@@ -144,49 +144,55 @@
       "name": "Intel Core i5-12400F",
       "category": "CPU",
       "spec_note": "6 nhân / 12 luồng · LGA 1700 · Boost 4.4GHz",
-      "cheapest_price": 2490000,
+      "cheapest_price": 3550000,
       "previous_price": 2490000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
-      "cheapest_shop": "Hoàng Hà PC",
-      "cheapest_product_name": "CPU Intel Core i5 12400F Tray (Up To 4.40GHz, 6 Nhân 12 Luồng,18MB Cache, Alder Lake)",
-      "cheapest_url": "https://hoanghapc.vn/cpu-intel-core-i5-12400f-tray",
+      "price_diff": 1060000,
+      "price_diff_percent": 42.6,
+      "cheapest_shop": "Tin Học Ngôi Sao",
+      "cheapest_product_name": "CPU Intel Core i5 12400F | LGA 1700, 6 nhân/12 luồng, Max 4.4 GHz",
+      "cheapest_url": "https://tinhocngoisao.com/products/cpu-intel-core-i5-12400f-box-chinh-hang-2-50-up-to-4-40ghz",
       "offers": [
         {
-          "shop": "Hoàng Hà PC",
-          "product_name": "CPU Intel Core i5 12400F Tray (Up To 4.40GHz, 6 Nhân 12 Luồng,18MB Cache, Alder Lake)",
-          "price": 2490000,
-          "url": "https://hoanghapc.vn/cpu-intel-core-i5-12400f-tray"
-        },
-        {
-          "shop": "KCCShop",
-          "product_name": "CPU Intel Core I5 12400F Tray Không Fan (LGA 1700, 4.4Ghz, 6 nhân 12 luồng, 18MB Cache, 65W) (Full VAT)",
-          "price": 2576000,
-          "url": "https://kccshop.vn/cpu-intel-core-i5-12400f-tray-khong-fan-lga-1700-4-4ghz-6-nhan-12-luong-18mb-cache-65w/"
-        },
-        {
           "shop": "Tin Học Ngôi Sao",
-          "product_name": "CPU Intel Core i5 12400F Tray | LGA 1700, 6 nhân/12 luồng, Max 4.4 GHz",
-          "price": 2650000,
-          "url": "https://tinhocngoisao.com/products/cpu-intel-core-i5-12400f-tr"
-        },
-        {
-          "shop": "MemoryZone",
-          "product_name": "CPU Intel Core i5-12400F Up to 4.4GHz 6 cores 12 threads 18MB (Tray New)",
-          "price": 2850000,
-          "url": "https://memoryzone.com.vn/cpu-intel-core-i5-12400f-up-to-4-4ghz-6-cores-12-threads-18mb-tray-new"
-        },
-        {
-          "shop": "TITEK",
-          "product_name": "Intel Core i5 12400F / 2.5GHz Turbo 4.4GHz / 6 Nhân 12 Luồng / 18MB / LGA 1700",
-          "price": 2890000,
-          "url": "https://titekvn.com/products/intel-core-i5-12400f-2-5ghz-turbo-4-4ghz-6-nhan-12-luong-18mb-lga-1700"
+          "product_name": "CPU Intel Core i5 12400F | LGA 1700, 6 nhân/12 luồng, Max 4.4 GHz",
+          "price": 3550000,
+          "url": "https://tinhocngoisao.com/products/cpu-intel-core-i5-12400f-box-chinh-hang-2-50-up-to-4-40ghz"
         },
         {
           "shop": "TNC Store",
-          "product_name": "CPU Intel Core i5-12400F 6C/12T (Up To 4.40GHz, 18MB, Socket 1700, Alder Lake) Hàng Tray",
-          "price": 2939000,
-          "url": "https://www.tncstore.vn/products/cpu-intel-core-i5-12400f-6c-12t-up-to-4-40ghz-18mb-socket-1700-alder-lake-hang-tray"
+          "product_name": "CPU Intel Core i5-12400F 6C/12T (Up To 4.40GHz, 18MB, Socket 1700, Alder Lake)",
+          "price": 3699000,
+          "url": "https://www.tncstore.vn/products/cpu-intel-core-i5-12400f"
+        },
+        {
+          "shop": "KCCShop",
+          "product_name": "CPU Intel Core i5 12400F Chính Hãng (LGA 1700, 4.4Ghz, 6 nhân 12 luồng, 18MB Cache, 65W)",
+          "price": 3828000,
+          "url": "https://kccshop.vn/cpu-intel-core-i5-12400f-chinh-hang-lga-1700-4-4ghz-6-nhan-12-luong-18mb-cache-65w/"
+        },
+        {
+          "shop": "MemoryZone",
+          "product_name": "CPU Intel Core i5-12400F Up to 4.4GHz 6 cores 12 threads 18MB",
+          "price": 3890000,
+          "url": "https://memoryzone.com.vn/cpu-intel-core-i5-12400f-up-to-4-4ghz-6-cores-12-threads-18mb"
+        },
+        {
+          "shop": "GearVN",
+          "product_name": "Bộ vi xử lý Intel Core i5 12400F / 2.5GHz Turbo 4.4GHz / 6 Nhân 12 Luồng / 18MB / LGA 1700  (TRAY)",
+          "price": 3990000,
+          "url": "https://gearvn.com/products/bo-vi-xu-ly-intel-core-i5-12400f-tray"
+        },
+        {
+          "shop": "An Phát PC",
+          "product_name": "CPU Intel Core i5 12400F (Intel LGA1700 - 6 Core - 12 Thread - Base 2.5Ghz - Turbo 4.4Ghz - Cache 18MB - No iGPU)",
+          "price": 3990000,
+          "url": "https://www.anphatpc.com.vn/cpu-intel-core-i5-12400f-up-to-4.40ghz-6-nhan-12-luong-18mb-cache-socket-1700-alder-lake.html"
+        },
+        {
+          "shop": "Phong Vũ",
+          "product_name": "CPU Intel i5-12400F Tray (2.5 GHz - 4.4 GHz / 6 nhân 12 luồng / 18MB / 1700)",
+          "price": 4090000,
+          "url": "https://phongvu.vn/cpu-intel-core-i5-12400f-tray--s251204776"
         }
       ]
     },
@@ -196,9 +202,9 @@
       "category": "CPU",
       "spec_note": "10 nhân / 16 luồng · LGA 1700 · Boost 4.6GHz",
       "cheapest_price": 3505000,
-      "previous_price": 3470000,
-      "price_diff": 35000,
-      "price_diff_percent": 1.0,
+      "previous_price": 3505000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "CPU Intel Core i5-13400F Chính Hãng (Up To 4.60GHz, 10 Nhân 16 Luồng, 20MB Cache, Raptor Lake)",
       "cheapest_url": "https://kccshop.vn/cpu-intel-core-i5-13400f-chinh-hang-up-to-4-60ghz-10-nhan-16-luong-20mb-cache-raptor-lake/",
@@ -228,14 +234,20 @@
       "name": "Intel Core i5-14400F",
       "category": "CPU",
       "spec_note": "10 nhân / 16 luồng · LGA 1700 · Boost 4.7GHz",
-      "cheapest_price": 3299000,
-      "previous_price": 3090000,
-      "price_diff": 209000,
-      "price_diff_percent": 6.8,
-      "cheapest_shop": "TNC Store",
-      "cheapest_product_name": "CPU Intel Core i5-14400F Up To 4.7GHz/ 20 MB/ 10 Cores 16 Threads - Hàng Tray",
-      "cheapest_url": "https://www.tncstore.vn/products/cpu-intel-core-i5-14400f-up-to-4-7ghz-20-mb-10-cores-16-threads",
+      "cheapest_price": 3050000,
+      "previous_price": 3299000,
+      "price_diff": -249000,
+      "price_diff_percent": -7.5,
+      "cheapest_shop": "Tin Học Ngôi Sao",
+      "cheapest_product_name": "CPU Intel Core i5 14400F Tray | LGA 1700, 10 nhân/16 luồng, Max 4.7 GHz",
+      "cheapest_url": "https://tinhocngoisao.com/products/cpu-intel-core-i5-14400f-tr",
       "offers": [
+        {
+          "shop": "Tin Học Ngôi Sao",
+          "product_name": "CPU Intel Core i5 14400F Tray | LGA 1700, 10 nhân/16 luồng, Max 4.7 GHz",
+          "price": 3050000,
+          "url": "https://tinhocngoisao.com/products/cpu-intel-core-i5-14400f-tr"
+        },
         {
           "shop": "TNC Store",
           "product_name": "CPU Intel Core i5-14400F Up To 4.7GHz/ 20 MB/ 10 Cores 16 Threads - Hàng Tray",
@@ -259,12 +271,6 @@
           "product_name": "CPU Intel Core i5-14400F Up to 4.7GHz 10 cores 16 threads 20MB (Tray New Chính Hãng)",
           "price": 3650000,
           "url": "https://memoryzone.com.vn/cpu-intel-core-i5-14400f-up-to-4-7ghz-10-cores-16-threads-20mb-tray-new"
-        },
-        {
-          "shop": "GearVN",
-          "product_name": "Bộ vi xử lý Intel Core i5 14400F / Turbo up to 4.7GHz / 10 Nhân 16 Luồng / 20MB / LGA 1700 (Tray)",
-          "price": 3790000,
-          "url": "https://gearvn.com/products/bo-vi-xu-ly-intel-core-i5-14400f-turbo-up-to-4-7ghz-10-nhan-16-luong-20mb-lga-1700-tray"
         }
       ]
     },
@@ -274,9 +280,9 @@
       "category": "CPU",
       "spec_note": "14 nhân / 20 luồng · LGA 1700 · Boost 5.3GHz",
       "cheapest_price": 5020000,
-      "previous_price": 4970000,
-      "price_diff": 50000,
-      "price_diff_percent": 1.0,
+      "previous_price": 5020000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "CPU Intel Core i5 14600KF Tray (3,50 Ghz, up to 5.30GHz, 14 Nhân 20 Luồng, 24 MB Cache) (Full VAT)",
       "cheapest_url": "https://kccshop.vn/cpu-intel-core-i5-14600kf-tray-3-50-ghz-up-to-5-30ghz-14-nhan-20-luong-24-mb-cache/",
@@ -408,12 +414,6 @@
           "url": "https://www.anphatpc.com.vn/cpu-intel-core-i7-14700k-33mb-cache-up-to-5.6-ghz-20c28t-socket-1700.html"
         },
         {
-          "shop": "Phong Vũ",
-          "product_name": "CPU Intel Core i7-14700K (3.4 GHz - 5.6 GHz / 20 nhân 28 luồng / 33MB / 1700)",
-          "price": 11290000,
-          "url": "https://phongvu.vn/cpu-intel-core-i7-14700k--s231002130"
-        },
-        {
           "shop": "TITEK",
           "product_name": "INTEL CORE I7 14700K (3.4GHZ UP TO 5.6GHZ, 20 NHÂN 28 LUỒNG, 33MB CACHE, 125W)",
           "price": 11490000,
@@ -433,9 +433,9 @@
       "category": "CPU",
       "spec_note": "14 nhân / 14 luồng · LGA 1851 · Arrow Lake",
       "cheapest_price": 5559000,
-      "previous_price": 5550000,
-      "price_diff": 9000,
-      "price_diff_percent": 0.2,
+      "previous_price": 5559000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "TNC Store",
       "cheapest_product_name": "CPU Intel Core Ultra 5 245KF Up to 5.2 GHz/ 14 Nhân 14 Luồng/  Arrow Lake-S",
       "cheapest_url": "https://www.tncstore.vn/products/cpu-intel-core-ultra-5-245kf-up-to-5-2-ghz-14-nhan-14-luong-arrow-lake-s",
@@ -778,9 +778,9 @@
       "category": "CPU",
       "spec_note": "8 nhân / 16 luồng · Socket AM4 · TDP 65W",
       "cheapest_price": 3990000,
-      "previous_price": 4290000,
-      "price_diff": -300000,
-      "price_diff_percent": -7.0,
+      "previous_price": 3990000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Tin Học Ngôi Sao",
       "cheapest_product_name": "CPU AMD Ryzen 7 5700X Tray - Nobox | AM4, 8 nhân/16 luồng, Max 4.6 GHz",
       "cheapest_url": "https://tinhocngoisao.com/products/cpu-amd-ryzen-7-5700x-chinh-hang-no-box-100-000000926",
@@ -844,9 +844,9 @@
       "category": "CPU",
       "spec_note": "6 nhân / 12 luồng · Socket AM5 · Boost 5.0GHz",
       "cheapest_price": 2960000,
-      "previous_price": 2930000,
-      "price_diff": 30000,
-      "price_diff_percent": 1.0,
+      "previous_price": 2960000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "CPU AMD Ryzen 5 7500F Tray (3.7 GHz Upto 5.0 GHz / 38MB / 6 Cores, 12 Threads / 65W / AM5) (Full VAT)",
       "cheapest_url": "https://kccshop.vn/cpu-amd-ryzen-5-7500f-tray-3-7-ghz-upto-5-0-ghz-38mb-6-cores-12-threads-65w-am5/",
@@ -889,9 +889,9 @@
       "category": "CPU",
       "spec_note": "6 nhân / 12 luồng · Socket AM5 · Boost 5.1GHz",
       "cheapest_price": 4990000,
-      "previous_price": 4690000,
-      "price_diff": 300000,
-      "price_diff_percent": 6.4,
+      "previous_price": 4990000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Minh An Computer",
       "cheapest_product_name": "CPU AMD Ryzen 5 7600 (6 Nhân / 12 Luồng | 3.8GHz Boost 5.1GHz | 32MB Cache | TDP 65W | Socket AM5)",
       "cheapest_url": "https://minhancomputer.com/cpu-amd-ryzen-5-7600.html",
@@ -1011,6 +1011,12 @@
           "url": "https://hoanghapc.vn/cpu-amd-ryzen-7-7800x3d-tray"
         },
         {
+          "shop": "An Phát PC",
+          "product_name": "CPU AMD Ryzen 7 7800X3D (AMD AM5 - 8 Core - 16 Thread - Base 4.2Ghz - Turbo 5.0Ghz - Cache 104MB) (Tray chính hãng)",
+          "price": 7259000,
+          "url": "https://www.anphatpc.com.vn/cpu-amd-ryzen-7-7800x3d-amd-am5-8-core-16-thread-base-4.2ghz-turbo-5.0ghz-cache-104mb-tray-chinh-hang.html"
+        },
+        {
           "shop": "MemoryZone",
           "product_name": "CPU AMD Ryzen 7 7800X3D 4.2GHz 8 cores 16 threads 104MB 100-000000910 (Tray New AMD VN)",
           "price": 7350000,
@@ -1021,12 +1027,6 @@
           "product_name": "CPU AMD Ryzen 7 7800X3D Tray (No Box) | AM5, 8 nhân/16 luồng, Max 5.0GHz, 96MB Cache",
           "price": 7390000,
           "url": "https://tinhocngoisao.com/products/cpu-amd-ryzen-7-7800x3d-tray-vat-no-box-am5-8-nhan-16-luong-max-5-0ghz-96mb-cache"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "CPU AMD Ryzen 7 7800X3D (AMD AM5 - 8 Core - 16 Thread - Base 4.2Ghz - Turbo 5.0Ghz - Cache 104MB) (Tray chính hãng)",
-          "price": 7490000,
-          "url": "https://www.anphatpc.com.vn/cpu-amd-ryzen-7-7800x3d-amd-am5-8-core-16-thread-base-4.2ghz-turbo-5.0ghz-cache-104mb-tray-chinh-hang.html"
         },
         {
           "shop": "TNC Store",
@@ -1165,9 +1165,9 @@
       "category": "CPU",
       "spec_note": "16 nhân / 32 luồng · Zen 5 AM5 · Workstation",
       "cheapest_price": 11908000,
-      "previous_price": 11790000,
-      "price_diff": 118000,
-      "price_diff_percent": 1.0,
+      "previous_price": 11908000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "CPU AMD Ryzen 9 9950X Tray (4.3 GHz Upto 5.7GHz / 64MB / 16 Cores, 32 Threads / 170W / Socket AM5) (Full VAT)",
       "cheapest_url": "https://kccshop.vn/cpu-amd-ryzen-9-9950x-tray-4-3-ghz-upto-5-7ghz-64mb-16-cores-32-threads-170w-socket-am5/",
@@ -1231,9 +1231,9 @@
       "category": "VGA",
       "spec_note": "6GB GDDR6 · 192-bit · Turing DLSS",
       "cheapest_price": 5850000,
-      "previous_price": 5990000,
-      "price_diff": -140000,
-      "price_diff_percent": -2.3,
+      "previous_price": 5850000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Tin Học Ngôi Sao",
       "cheapest_product_name": "Card màn hình NVIDIA GeForce RTX 2060 T-WOLF | 6GB GDDR6, 1920 CUDA, 500W",
       "cheapest_url": "https://tinhocngoisao.com/products/card-man-hinh-vga-t-wolf-rtx-2060-6gb-gddr6",
@@ -1424,16 +1424,16 @@
           "url": "https://minhancomputer.com/card-man-hinh-colorful-geforce-rtx-3060-duo-nb-12g-l-v.html"
         },
         {
+          "shop": "KCCShop",
+          "product_name": "Card màn hình MSI RTX 3060 VENTUS 2X OC 12 GB (12GB GDDR6, 192-bit, HDMI +DP, 1×8-pin)",
+          "price": 10496000,
+          "url": "https://kccshop.vn/card-man-hinh-msi-rtx-3060-ventus-2x-oc-12-gb/"
+        },
+        {
           "shop": "TITEK",
           "product_name": "Card màn hình Colorful GeForce RTX 3060 Battle AX DUO 12GB V2-V | 12GB GDDR6, 3584 CUDA, 192-bit",
           "price": 10590000,
           "url": "https://titekvn.com/products/card-man-hinh-colorful-geforce-rtx-3060-nb-duo-12gb-v2-l-v"
-        },
-        {
-          "shop": "KCCShop",
-          "product_name": "VGA Colorful GeForce RTX 3060 Battle AX DUO 12GB V2-V",
-          "price": 10595000,
-          "url": "https://kccshop.vn/vga-colorful-geforce-rtx-3060-battle-ax-duo-12gb-v2-v/"
         },
         {
           "shop": "An Phát PC",
@@ -1675,16 +1675,16 @@
           "url": "https://tinhocngoisao.com/products/card-man-hinh-inno3d-geforce-rtx-5060-twin-x2-v2-n50602-08d7-198072n-8gb-gddr7-3840-cuda-28gbps-550w"
         },
         {
-          "shop": "An Phát PC",
-          "product_name": "VGA ASUS Dual RTX 5060 8GB ANCHOR OC GDDR7 (DUAL-RTX5060-O8G-ANCHOR)",
-          "price": 13490000,
-          "url": "https://www.anphatpc.com.vn/vga-asus-dual-rtx-5060-8gb-anchor-oc-gddr7.html"
-        },
-        {
           "shop": "MemoryZone",
           "product_name": "VGA Gigabyte GeForce RTX 5060 WINDFORCE OC 8GB GDDR7",
           "price": 13500000,
           "url": "https://memoryzone.com.vn/vga-gigabyte-geforce-rtx-5060-winforce-oc-8gb-gddr7"
+        },
+        {
+          "shop": "An Phát PC",
+          "product_name": "VGA Palit GeForce RTX 5060 Infinity 2 OC 8GB GDDR7",
+          "price": 13899000,
+          "url": "https://www.anphatpc.com.vn/vga-palit-geforce-rtx-5060-infinity-2-oc.html"
         },
         {
           "shop": "GearVN",
@@ -1723,20 +1723,14 @@
       "name": "NVIDIA GeForce RTX 5060 Ti 8GB",
       "category": "VGA",
       "spec_note": "8GB GDDR7 · Blackwell · DLSS 4",
-      "cheapest_price": 15899000,
-      "previous_price": 16000000,
-      "price_diff": -101000,
-      "price_diff_percent": -0.6,
-      "cheapest_shop": "An Phát PC",
-      "cheapest_product_name": "VGA Gigabyte RTX 5060 Ti Windforce Max OC 8GB GDDR7 (N506TWF2MAXOC_8GD)",
-      "cheapest_url": "https://www.anphatpc.com.vn/vga-gigabyte-rtx-5060-ti-windforce-max-oc-8gb-gddr7-n506twf2maxoc_8gd.html",
+      "cheapest_price": 16160000,
+      "previous_price": 15899000,
+      "price_diff": 261000,
+      "price_diff_percent": 1.6,
+      "cheapest_shop": "KCCShop",
+      "cheapest_product_name": "VGA Gigabyte GeForce RTX 5060 Ti WINDFORCE 8G (GV-N506TWF2-8GD)",
+      "cheapest_url": "https://kccshop.vn/vga-gigabyte-geforce-rtx-5060-ti-windforce-8g-gv-n506twf2-8gd/",
       "offers": [
-        {
-          "shop": "An Phát PC",
-          "product_name": "VGA Gigabyte RTX 5060 Ti Windforce Max OC 8GB GDDR7 (N506TWF2MAXOC_8GD)",
-          "price": 15899000,
-          "url": "https://www.anphatpc.com.vn/vga-gigabyte-rtx-5060-ti-windforce-max-oc-8gb-gddr7-n506twf2maxoc_8gd.html"
-        },
         {
           "shop": "KCCShop",
           "product_name": "VGA Gigabyte GeForce RTX 5060 Ti WINDFORCE 8G (GV-N506TWF2-8GD)",
@@ -1754,6 +1748,12 @@
           "product_name": "Card màn hình ZOTAC GAMING GeForce RTX 5060 Ti 8GB GDDR7 MOON WHITE OC (ZT-B50610C-10M) | 4608 CUDA, 2602MHz, IceStorm 2.0",
           "price": 16550000,
           "url": "https://tinhocngoisao.com/products/card-man-hinh-zotac-gaming-geforce-rtx-5060-ti-8gb-gddr7-moon-white-oc-zt-b50610c-10m-4608-cuda-2602mhz-icestorm-2-0"
+        },
+        {
+          "shop": "An Phát PC",
+          "product_name": "VGA ASUS Dual RTX 5060 Ti 8GB GDDR7 OC (DUAL-RTX5060TI-O8G)",
+          "price": 16899000,
+          "url": "https://www.anphatpc.com.vn/vga-asus-dual-rtx-5060-ti-8gb-gddr7-oc-dual-rtx5060ti-o8g.html"
         },
         {
           "shop": "TITEK",
@@ -1781,9 +1781,9 @@
       "category": "VGA",
       "spec_note": "16GB GDDR7 · Blackwell · PCIe 5.0",
       "cheapest_price": 22990000,
-      "previous_price": 23000000,
-      "price_diff": -10000,
-      "price_diff_percent": -0.0,
+      "previous_price": 22990000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Hoàng Hà PC",
       "cheapest_product_name": "VGA COLORFUL GeForce RTX 5060 Ti Gaming DUO 16GB V2-V (16GB GDDR7, 128-bit, HDMI +DP, 1x8-pin)",
       "cheapest_url": "https://hoanghapc.vn/vga-colorful-geforce-rtx-5060-ti-gaming-duo-16gb-v2-v",
@@ -1993,19 +1993,31 @@
       "name": "NVIDIA GeForce RTX 5080 16GB",
       "category": "VGA",
       "spec_note": "16GB GDDR7 · 960 GB/s · Flagship 4K & AI",
-      "cheapest_price": 54739000,
-      "previous_price": 52489000,
-      "price_diff": 2250000,
-      "price_diff_percent": 4.3,
+      "cheapest_price": 52489000,
+      "previous_price": 54739000,
+      "price_diff": -2250000,
+      "price_diff_percent": -4.1,
       "cheapest_shop": "TNC Store",
-      "cheapest_product_name": "Card Màn Hình Gigabyte GeForce RTX 5080 AERO OC SFF 16G (GV-N5080AERO OC-16GD)",
-      "cheapest_url": "https://www.tncstore.vn/products/card-man-hinh-gigabyte-geforce-rtx-5080-aero-oc-sff-16g-gv-n5080aero-oc-16gd",
+      "cheapest_product_name": "Card Màn Hình Gigabyte GeForce RTX 5080 GAMING OC 16G (GV-N5080GAMING OC-16GD)",
+      "cheapest_url": "https://www.tncstore.vn/products/card-man-hinh-gigabyte-geforce-rtx-5080-gaming-oc-16g-gv-n5080gaming-oc-16gd",
       "offers": [
         {
           "shop": "TNC Store",
-          "product_name": "Card Màn Hình Gigabyte GeForce RTX 5080 AERO OC SFF 16G (GV-N5080AERO OC-16GD)",
-          "price": 54739000,
-          "url": "https://www.tncstore.vn/products/card-man-hinh-gigabyte-geforce-rtx-5080-aero-oc-sff-16g-gv-n5080aero-oc-16gd"
+          "product_name": "Card Màn Hình Gigabyte GeForce RTX 5080 GAMING OC 16G (GV-N5080GAMING OC-16GD)",
+          "price": 52489000,
+          "url": "https://www.tncstore.vn/products/card-man-hinh-gigabyte-geforce-rtx-5080-gaming-oc-16g-gv-n5080gaming-oc-16gd"
+        },
+        {
+          "shop": "TITEK",
+          "product_name": "Card màn hình ZOTAC GAMING GeForce RTX 5080 SOLID 16GB GDDR7",
+          "price": 52990000,
+          "url": "https://titekvn.com/products/card-man-hinh-zotac-gaming-geforce-rtx-5080-solid-16gb-gddr7"
+        },
+        {
+          "shop": "An Phát PC",
+          "product_name": "VGA Gigabyte RTX 5080 Windforce OC V2 SFF 16GB (GV-N5080WF3OC V2 SFF-16GD)",
+          "price": 54699000,
+          "url": "https://www.anphatpc.com.vn/vga-gigabyte-rtx-5080-16gb-gv-n5080wf3oc-v2-sff-16gd.html"
         },
         {
           "shop": "KCCShop",
@@ -2042,18 +2054,6 @@
           "product_name": "Card màn hình NVIDIA GeForce RTX 5080 MSI VENTUS 3X OC | 16GB GDDR7, 10752 CUDA, 850W",
           "price": 61490000,
           "url": "https://tinhocngoisao.com/products/card-man-hinh-vga-msi-geforce-rtx-5080-16g-ventus-3x-oc"
-        },
-        {
-          "shop": "TITEK",
-          "product_name": "Card màn hình Colorful iGame GeForce RTX 5080 Ultra OC 16GB-V",
-          "price": 61990000,
-          "url": "https://titekvn.com/products/card-man-hinh-colorful-igame-geforce-rtx-5080-ultra-oc-16gb-v"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "VGA MSI RTX 5080 16GB GAMING TRIO OC",
-          "price": 64699000,
-          "url": "https://www.anphatpc.com.vn/vga-msi-rtx-5080-16gb-gaming-trio-oc.html"
         }
       ]
     },
@@ -2063,9 +2063,9 @@
       "category": "VGA",
       "spec_note": "32GB GDDR7 · 1.79 TB/s · Đỉnh cao 4K & Local AI 32B",
       "cheapest_price": 195000000,
-      "previous_price": 194250000,
-      "price_diff": 750000,
-      "price_diff_percent": 0.4,
+      "previous_price": 195000000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Minh An Computer",
       "cheapest_product_name": "Card màn hình Gigabyte RTX 5090 WINDFORCE OC 32GB (N5090WF3OC-32GD)",
       "cheapest_url": "https://minhancomputer.com/card-man-hinh-gigabyte-rtx-5090-windforce-oc-32gb-n5090wf3oc-32gd.html",
@@ -2189,9 +2189,9 @@
         },
         {
           "shop": "KCCShop",
-          "product_name": "VGA GIGABYTE Radeon RX 7600 GAMING OC 8G (GV-R76GAMING-OC-8GD)",
-          "price": 8190000,
-          "url": "https://kccshop.vn/vga-gigabyte-radeon-rx-7600-gaming-oc-8g/"
+          "product_name": "Card màn hình Asus Dual Radeon RX 7600 EVO OC Edition 8GB GDDR6 (DUAL-RX7600-O8G-EVO)",
+          "price": 8474000,
+          "url": "https://kccshop.vn/card-man-hinh-asus-dual-radeon-rx-7600-evo-oc-edition-8gb-gddr6-dual-rx7600-o8g-evo/"
         },
         {
           "shop": "Tin Học Ngôi Sao",
@@ -2370,6 +2370,12 @@
           "url": "https://kccshop.vn/mainboard-msi-a520m-a-pro/"
         },
         {
+          "shop": "Minh An Computer",
+          "product_name": "Mainboard Gigabyte A520M-K V2",
+          "price": 1450000,
+          "url": "https://minhancomputer.com/mainboard-gigabyte-a520m-k-v2.html"
+        },
+        {
           "shop": "TITEK",
           "product_name": "MAINBOARD ASUS PRIME A520M-K",
           "price": 1490000,
@@ -2401,9 +2407,9 @@
       "category": "Mainboard",
       "spec_note": "Micro-ATX · PCIe 4.0 · Hỗ trợ Ryzen 5000",
       "cheapest_price": 2505000,
-      "previous_price": 2529000,
-      "price_diff": -24000,
-      "price_diff_percent": -0.9,
+      "previous_price": 2505000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "Mainboard ASROCK B550M PRO4 (AMD B550, Socket AM4, m-ATX, 4 khe RAM DDR4)",
       "cheapest_url": "https://kccshop.vn/mainboard-asrock-b550m-pro4-2/",
@@ -2544,67 +2550,67 @@
       "name": "Mainboard B760M DDR4 (LGA 1700)",
       "category": "Mainboard",
       "spec_note": "Micro-ATX · Intel Gen 12/13/14 · Khe RAM DDR4",
-      "cheapest_price": 2850000,
-      "previous_price": 2450000,
-      "price_diff": 400000,
-      "price_diff_percent": 16.3,
-      "cheapest_shop": "TITEK",
-      "cheapest_product_name": "Mainboard ASUS B760M-AYW WIFI D4 (Intel B760, LGA1700, 2 x DDR4 64GB, mATX)",
-      "cheapest_url": "https://titekvn.com/products/mainboard-asus-b760m-ayw-wifi-d4-intel-b760-lga1700-2-x-ddr4-64gb-matx",
+      "cheapest_price": 2399000,
+      "previous_price": 2850000,
+      "price_diff": -451000,
+      "price_diff_percent": -15.8,
+      "cheapest_shop": "An Phát PC",
+      "cheapest_product_name": "Mainboard Gigabyte B760M D DDR4",
+      "cheapest_url": "https://www.anphatpc.com.vn/mainboard-gigabyte-b760m-d-ddr4.html",
       "offers": [
+        {
+          "shop": "An Phát PC",
+          "product_name": "Mainboard Gigabyte B760M D DDR4",
+          "price": 2399000,
+          "url": "https://www.anphatpc.com.vn/mainboard-gigabyte-b760m-d-ddr4.html"
+        },
+        {
+          "shop": "KCCShop",
+          "product_name": "Mainboard MSI PRO B760M-P DDR4",
+          "price": 2475000,
+          "url": "https://kccshop.vn/mainboard-msi-pro-b760m-p-ddr4/"
+        },
+        {
+          "shop": "TNC Store",
+          "product_name": "Bo Mạch Chủ MSI PRO B760M-B DDR4",
+          "price": 2479000,
+          "url": "https://www.tncstore.vn/products/bo-mach-chu-msi-pro-b760m-b-ddr4"
+        },
+        {
+          "shop": "Minh An Computer",
+          "product_name": "Mainboard ASUS PRIME B760M-K DDR4 (LGA 1700 | mATX | 2 khe RAM DDR4)",
+          "price": 2490000,
+          "url": "https://minhancomputer.com/mainboard-asus-prime-b760m-k-ddr4.html"
+        },
+        {
+          "shop": "Hoàng Hà PC",
+          "product_name": "Mainboard Colorful BATTLE-AX B760M-G WIFI V20A DDR4",
+          "price": 2500000,
+          "url": "https://hoanghapc.vn/mainboard-colorful-battle-ax-b760m-g-wifi-v20a"
+        },
+        {
+          "shop": "Phong Vũ",
+          "product_name": "Mainboard Msi  PRO B760M-E DDR4",
+          "price": 2549000,
+          "url": "https://phongvu.vn/bo-mach-chinh-mainboard-msi-pro-b760m-e-ddr4--s230200078"
+        },
+        {
+          "shop": "GearVN",
+          "product_name": "Bo mạch chủ ASUS PRIME B760M-K D4",
+          "price": 2590000,
+          "url": "https://gearvn.com/products/bo-mach-chu-asus-prime-b760m-k-d4"
+        },
+        {
+          "shop": "MemoryZone",
+          "product_name": "Mainboard ASUS B760M-AYW WIFI DDR4",
+          "price": 2600000,
+          "url": "https://memoryzone.com.vn/mainboard-pc-asus-b760m-ayw-wifi-d4"
+        },
         {
           "shop": "TITEK",
           "product_name": "Mainboard ASUS B760M-AYW WIFI D4 (Intel B760, LGA1700, 2 x DDR4 64GB, mATX)",
           "price": 2850000,
           "url": "https://titekvn.com/products/mainboard-asus-b760m-ayw-wifi-d4-intel-b760-lga1700-2-x-ddr4-64gb-matx"
-        },
-        {
-          "shop": "TNC Store",
-          "product_name": "Bo Mạch Chủ GIGABYTE B760M DS3H DDR4",
-          "price": 2879000,
-          "url": "https://www.tncstore.vn/products/bo-mach-chu-gigabyte-b760m-ds3h-ddr4"
-        },
-        {
-          "shop": "Phong Vũ",
-          "product_name": "Mainboard Gigabyte B760M GAMING PLUS WiFi 6 DDR4",
-          "price": 2890000,
-          "url": "https://phongvu.vn/mainboard-gigabyte-b760m-gaming-plus-wifi-ddr4--s240900459"
-        },
-        {
-          "shop": "KCCShop",
-          "product_name": "Mainboard ASUS PRIME B760M-A D4-CSM",
-          "price": 2919000,
-          "url": "https://kccshop.vn/mainboard-asus-prime-b760m-a-d4-csm/"
-        },
-        {
-          "shop": "Hoàng Hà PC",
-          "product_name": "Mainboard Colorful BATTLE-AX B760M-PLUS S WIFI7 V20 DDR4",
-          "price": 2990000,
-          "url": "https://hoanghapc.vn/mainboard-colorful-battle-ax-b760m-plus-s-wifi7-v20"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "Mainboard Gigabyte B760M GAMING PLUS WIFI DDR4 (Bluetooth)",
-          "price": 2999000,
-          "url": "https://www.anphatpc.com.vn/mainboard-gigabyte-b760m-gaming-plus-wifi-ddr4.html"
-        },
-        {
-          "shop": "GearVN",
-          "product_name": "Bo mạch chủ ASUS PRIME B760M-A WIFI D4 CSM",
-          "price": 3290000,
-          "url": "https://gearvn.com/products/bo-mach-chu-asus-prime-b760m-a-wifi-d4-csm"
-        },
-        {
-          "shop": "Minh An Computer",
-          "product_name": "Mainboard MSI B760M GAMING PLUS WIFI DDR4",
-          "price": 3290000,
-          "url": "https://minhancomputer.com/mainboard-msi-b760m-wifi-ddr4.html"
-        },
-        {
-          "shop": "MemoryZone",
-          "product_name": "Mainboard MSI B760M GAMING PLUS WIFI DDR4",
-          "price": 3350000,
-          "url": "https://memoryzone.com.vn/mainboard-pc-msi-b760m-gaming-plus-wifi-ddr4"
         }
       ]
     },
@@ -2677,9 +2683,9 @@
       "category": "Mainboard",
       "spec_note": "ATX · VRM Cao cấp cho i5-14600KF / i7-14700K",
       "cheapest_price": 5890000,
-      "previous_price": 5880000,
-      "price_diff": 10000,
-      "price_diff_percent": 0.2,
+      "previous_price": 5890000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "GearVN",
       "cheapest_product_name": "Bo mạch chủ GIGABYTE Z790 EAGLE AX DDR5",
       "cheapest_url": "https://gearvn.com/products/bo-mach-chu-gigabyte-z790-eagle-ax-ddr5-1",
@@ -2746,9 +2752,9 @@
       "category": "Mainboard",
       "spec_note": "Micro-ATX · Hỗ trợ Ryzen 7000/9000 · DDR5",
       "cheapest_price": 2089000,
-      "previous_price": 2090000,
-      "price_diff": -1000,
-      "price_diff_percent": -0.0,
+      "previous_price": 2089000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "An Phát PC",
       "cheapest_product_name": "Mainboard ASUS PRIME A620M-E DDR5",
       "cheapest_url": "https://www.anphatpc.com.vn/mainboard-asus-prime-a620m-e-ddr5.html",
@@ -2866,9 +2872,9 @@
       "category": "Mainboard",
       "spec_note": "mATX / ATX · PCIe 5.0 · Ryzen 9000 Series",
       "cheapest_price": 6232000,
-      "previous_price": 6170000,
-      "price_diff": 62000,
-      "price_diff_percent": 1.0,
+      "previous_price": 6232000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "Mainboard MSI B850 GAMING PLUS WIFI",
       "cheapest_url": "https://kccshop.vn/mainboard-msi-b850-gaming-plus-wifi/",
@@ -2905,9 +2911,9 @@
       "category": "Mainboard",
       "spec_note": "ATX · VRM Cao cấp · Hỗ trợ Ryzen 7000/9000",
       "cheapest_price": 5150000,
-      "previous_price": 4990000,
-      "price_diff": 160000,
-      "price_diff_percent": 3.2,
+      "previous_price": 5150000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "MemoryZone",
       "cheapest_product_name": "Mainboard Gigabyte X870 EAGLE WIFI 7 DDR5",
       "cheapest_url": "https://memoryzone.com.vn/mainboard-pc-gigabyte-x870-eagle-wifi-7",
@@ -2962,9 +2968,9 @@
       "category": "Mainboard",
       "spec_note": "Micro-ATX · Hỗ trợ Intel Core Ultra Series 2",
       "cheapest_price": 4596000,
-      "previous_price": 4550000,
-      "price_diff": 46000,
-      "price_diff_percent": 1.0,
+      "previous_price": 4596000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "Mainboard MSI B860M GAMING WIFI DDR5",
       "cheapest_url": "https://kccshop.vn/mainboard-msi-b860m-gaming-wifi-ddr5/",
@@ -3019,9 +3025,9 @@
       "category": "Mainboard",
       "spec_note": "ATX · PCIe 5.0 · VRM Cao cấp cho Core Ultra 7/9",
       "cheapest_price": 5890000,
-      "previous_price": 5850000,
-      "price_diff": 40000,
-      "price_diff_percent": 0.7,
+      "previous_price": 5890000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Phong Vũ",
       "cheapest_product_name": "Mainboard Msi  PRO Z890-S WiFi 6E DDR5",
       "cheapest_url": "https://phongvu.vn/mainboard-msi-pro-z890-s-wifi-6e-ddr5--s260402024",
@@ -3094,8 +3100,8 @@
       "category": "RAM",
       "spec_note": "UDIMM Desktop · Bus 3200MHz",
       "cheapest_price": 2500000,
-      "previous_price": 2499000,
-      "price_diff": 1000,
+      "previous_price": 2500000,
+      "price_diff": 0,
       "price_diff_percent": 0.0,
       "cheapest_shop": "Hoàng Hà PC",
       "cheapest_product_name": "RAM DDR4 PNY XLR8 16GB 3200MHz (1x16GB) - MD16GD4320016XR",
@@ -3202,9 +3208,9 @@
       "category": "RAM",
       "spec_note": "UDIMM Desktop · Bus 5600/6000MT/s",
       "cheapest_price": 5444000,
-      "previous_price": 5490000,
-      "price_diff": -46000,
-      "price_diff_percent": -0.8,
+      "previous_price": 5444000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "RAM Kingmax Horizon 16GB DDR5 5600MHz (KM-LD54-5600-16GSHN38)",
       "cheapest_url": "https://kccshop.vn/ram-kingmax-horizon-16gb-ddr5-5600mhz-km-ld54-5600-16gshn38/",
@@ -3334,9 +3340,9 @@
       "category": "RAM",
       "spec_note": "Workstation Kit 64GB · Blender, Docker & AI Offload",
       "cheapest_price": 23900000,
-      "previous_price": 23750000,
-      "price_diff": 150000,
-      "price_diff_percent": 0.6,
+      "previous_price": 23900000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Hoàng Hà PC",
       "cheapest_product_name": "RAM DDR5 LEXAR THOR GEN 2 64GB (2x32GB) 6000MHz AMD EXPO & Intel XMP 3.0 - BLACK",
       "cheapest_url": "https://hoanghapc.vn/ram-ddr5-lexar-thor-gen-2-64gb-2x32gb-6000mhz",
@@ -3390,14 +3396,20 @@
       "name": "SSD NVMe 500GB PCIe Gen3/Gen4",
       "category": "SSD",
       "spec_note": "M.2 2280 · 500GB tiết kiệm cho cấu hình phổ thông",
-      "cheapest_price": 2349000,
+      "cheapest_price": 2275000,
       "previous_price": 2349000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
-      "cheapest_shop": "TNC Store",
-      "cheapest_product_name": "Ổ Cứng SSD Western Digital Black SN770 500GB M2 PCIe NVMe Gen 4×4 WDS500G3X0E",
-      "cheapest_url": "https://www.tncstore.vn/products/o-cung-western-digital-black-sn770-500g",
+      "price_diff": -74000,
+      "price_diff_percent": -3.2,
+      "cheapest_shop": "KCCShop",
+      "cheapest_product_name": "Ổ cứng SSD Kingston NV3 500GB M.2 PCIe Gen4 x4 NVMe SNV3S/500G",
+      "cheapest_url": "https://kccshop.vn/o-cung-ssd-kingston-nv3-500gb-m-2-pcie-gen4-x4-nvme-snv3s-500g/",
       "offers": [
+        {
+          "shop": "KCCShop",
+          "product_name": "Ổ cứng SSD Kingston NV3 500GB M.2 PCIe Gen4 x4 NVMe SNV3S/500G",
+          "price": 2275000,
+          "url": "https://kccshop.vn/o-cung-ssd-kingston-nv3-500gb-m-2-pcie-gen4-x4-nvme-snv3s-500g/"
+        },
         {
           "shop": "TNC Store",
           "product_name": "Ổ Cứng SSD Western Digital Black SN770 500GB M2 PCIe NVMe Gen 4×4 WDS500G3X0E",
@@ -3423,12 +3435,6 @@
           "url": "https://memoryzone.com.vn/ssd-kingston-nv3-500gb-m-2-pcie-gen4-x4-nvme-snv3s-500g"
         },
         {
-          "shop": "KCCShop",
-          "product_name": "Ổ cứng SSD Kingston NV3 500GB M.2 PCIe Gen4 x4 NVMe SNV3S/500G",
-          "price": 2475000,
-          "url": "https://kccshop.vn/o-cung-ssd-kingston-nv3-500gb-m-2-pcie-gen4-x4-nvme-snv3s-500g/"
-        },
-        {
           "shop": "An Phát PC",
           "product_name": "Ổ cứng SSD GIGABYTE 512GB M2 2280 NVMe PCI-Express 3.0 x4 G3NVME512G",
           "price": 2489000,
@@ -3439,12 +3445,6 @@
           "product_name": "Ổ cứng SSD GIGABYTE 4000E 500GB M2 2280 NVMe Gen4x4 G440E500G",
           "price": 2690000,
           "url": "https://minhancomputer.com/o-cung-ssd-gigabyte-4000e-500gb-m2-2280-nvme-gen4x4.html"
-        },
-        {
-          "shop": "TITEK",
-          "product_name": "Ổ cứng SSD Patriot P400 500GB | M.2 NVMe 2280, PCIe Gen 4x4",
-          "price": 2790000,
-          "url": "https://titekvn.com/products/o-cung-ssd-patriot-p400-500gb-m-2-nvme-2280-pcie-gen-4x4-p400lp500gm28h"
         }
       ]
     },
@@ -3454,9 +3454,9 @@
       "category": "SSD",
       "spec_note": "M.2 2280 · PCIe NVMe 1TB",
       "cheapest_price": 3626000,
-      "previous_price": 3590000,
-      "price_diff": 36000,
-      "price_diff_percent": 1.0,
+      "previous_price": 3626000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "Ổ cứng SSD 1TB Patriot P400 LITE GEN4X4 M2 NVME (P400LP1KGM28H)",
       "cheapest_url": "https://kccshop.vn/o-cung-ssd-1tb-patriot-p400-lite-gen4x4-m2-nvme-p400lp1kgm28h/",
@@ -3523,9 +3523,9 @@
       "category": "SSD",
       "spec_note": "M.2 2280 · PCIe 4.0 x4 · Đọc 7.450 MB/s",
       "cheapest_price": 7150000,
-      "previous_price": 7900000,
-      "price_diff": -750000,
-      "price_diff_percent": -9.5,
+      "previous_price": 7150000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "MemoryZone",
       "cheapest_product_name": "SSD Samsung 990 Pro 1TB PCIe Gen 4.0 x4 NVMe V-NAND M.2 2280 MZ-V9P1T0BW (Nhập Khẩu)",
       "cheapest_url": "https://memoryzone.com.vn/ssd-samsung-990-pro-1tb-pcie-gen-4-0-x4-nvme-v-nand-m-2-2280-mz-v9p1t0bw-nhap-khau",
@@ -3643,9 +3643,9 @@
       "category": "PSU",
       "spec_note": "Công suất 550W · Tối ưu cấu hình giá rẻ",
       "cheapest_price": 1000000,
-      "previous_price": 890000,
-      "price_diff": 110000,
-      "price_diff_percent": 12.4,
+      "previous_price": 1000000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "Nguồn FSP HV PRO 550W - 80 Plus Bronze",
       "cheapest_url": "https://kccshop.vn/nguon-fsp-hv-pro-550w-80-plus-bronze/",
@@ -3693,14 +3693,20 @@
       "name": "Nguồn 650W 80 Plus Bronze",
       "category": "PSU",
       "spec_note": "Công suất 650W · Tối ưu cấu hình phổ thông",
-      "cheapest_price": 1090000,
+      "cheapest_price": 1049000,
       "previous_price": 1090000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
-      "cheapest_shop": "MemoryZone",
-      "cheapest_product_name": "Nguồn máy tính Gamdias Helios M1-650B 650W 80 Plus Bronze PSUHELIM1650GA",
-      "cheapest_url": "https://memoryzone.com.vn/nguon-may-tinh-gamdias-helios-m1-650b-650w-80-plus-bronze-psuhelim1650ga",
+      "price_diff": -41000,
+      "price_diff_percent": -3.8,
+      "cheapest_shop": "Tin Học Ngôi Sao",
+      "cheapest_product_name": "Nguồn máy tính Deepcool PF650X 650W 80 Plus Bronze | ATX12V V2.52, Active PFC, 120mm, 230V",
+      "cheapest_url": "https://tinhocngoisao.com/products/nguon-may-tinh-deepcool-pf650x-650w-80-plus-bronze-atx12v-v2-52-active-pfc-120mm-230v",
       "offers": [
+        {
+          "shop": "Tin Học Ngôi Sao",
+          "product_name": "Nguồn máy tính Deepcool PF650X 650W 80 Plus Bronze | ATX12V V2.52, Active PFC, 120mm, 230V",
+          "price": 1049000,
+          "url": "https://tinhocngoisao.com/products/nguon-may-tinh-deepcool-pf650x-650w-80-plus-bronze-atx12v-v2-52-active-pfc-120mm-230v"
+        },
         {
           "shop": "MemoryZone",
           "product_name": "Nguồn máy tính Gamdias Helios M1-650B 650W 80 Plus Bronze PSUHELIM1650GA",
@@ -3712,12 +3718,6 @@
           "product_name": "Nguồn máy tính Aigo GB650 650W 80 Plus Bronze Non Modular (Đen)",
           "price": 1090000,
           "url": "https://phongvu.vn/nguon-may-tinh-psu-aigo-gb650-650w-80-plus-bronze-non-modular--s260801498"
-        },
-        {
-          "shop": "Tin Học Ngôi Sao",
-          "product_name": "Nguồn máy tính GAMDIAS HELIOS M1-650B 650W 80 PLUS Bronze | ATX12V v2.53, APFC, Non Modular, Đen",
-          "price": 1139000,
-          "url": "https://tinhocngoisao.com/products/nguon-may-tinh-gamdias-helios-m1-650b-650w-80-plus-bronze-atx12v-v2-53-apfc-non-modular-den"
         },
         {
           "shop": "KCCShop",
@@ -3763,9 +3763,9 @@
       "category": "PSU",
       "spec_note": "Công suất 750W · Chuẩn ATX 3.0 / 3.1",
       "cheapest_price": 1750000,
-      "previous_price": 1739000,
-      "price_diff": 11000,
-      "price_diff_percent": 0.6,
+      "previous_price": 1750000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "MemoryZone",
       "cheapest_product_name": "Nguồn máy tính Corsair CX750 White ATX 3.1 750W Cybenetics Gold CP-9020329-NA",
       "cheapest_url": "https://memoryzone.com.vn/nguon-may-tinh-corsair-cx750-white-atx-3-1-750w-cybenetics-gold-cp-9020329-na",
@@ -3909,6 +3909,12 @@
           "url": "https://www.tncstore.vn/products/nguon-may-tinh-nzxt-c1000-1000w-80-plus-gold"
         },
         {
+          "shop": "An Phát PC",
+          "product_name": "Nguồn ASUS TUF GAMING 1000G EVO (1000W, ATX 3.1, PCIe 5.0, 80 Plus Gold, Full Modular, 8 năm bảo hành)",
+          "price": 3950000,
+          "url": "https://www.anphatpc.com.vn/nguon-asus-tuf-gaming-1000g-evo-1000w-atx-3.1-pcie-5.0-80-plus-gold-full-modular.html"
+        },
+        {
           "shop": "GearVN",
           "product_name": "Nguồn máy tính MSI MAG A1000GL PCIE5 - 80 Plus Gold - Full Modular (1000W)",
           "price": 3990000,
@@ -3978,6 +3984,12 @@
           "url": "https://tinhocngoisao.com/products/tan-nhiet-khi-id-cooling-se-214-xt-v2-rgb-4-heatpipe-pwm-rgb-den"
         },
         {
+          "shop": "An Phát PC",
+          "product_name": "TẢN NHIỆT KHÍ CPU ID-COOLING SE-214-XT ARGB V2 (4 ống đồng/ hỗ trợ LGA 20XX/ ARGB)",
+          "price": 379000,
+          "url": "https://www.anphatpc.com.vn/tan-nhiet-khi-cpu-id-cooling-se-214-xt-argb-v2.html"
+        },
+        {
           "shop": "Hoàng Hà PC",
           "product_name": "Tản nhiệt CPU ID-COOLING SE-214-XT BLACK",
           "price": 390000,
@@ -3997,9 +4009,9 @@
       "category": "Cooler",
       "spec_note": "Tháp đơn 120mm · 4 ống đồng · TDP 220W",
       "cheapest_price": 349000,
-      "previous_price": 359000,
-      "price_diff": -10000,
-      "price_diff_percent": -2.8,
+      "previous_price": 349000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Tin Học Ngôi Sao",
       "cheapest_product_name": "Tản nhiệt khí Deepcool AG400 G2 ARGB | 120mm, 4 Heatpipe, Đen",
       "cheapest_url": "https://tinhocngoisao.com/products/tan-nhiet-khi-deepcool-ag400-g2-argb-120mm-4-heatpipe-den",
@@ -4075,9 +4087,9 @@
       "category": "Cooler",
       "spec_note": "Tháp đôi 2 Fan 120mm · 6 ống đồng · TDP 265W",
       "cheapest_price": 849000,
-      "previous_price": 850000,
-      "price_diff": -1000,
-      "price_diff_percent": -0.1,
+      "previous_price": 849000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "An Phát PC",
       "cheapest_product_name": "Tản nhiệt CPU Thermalright Peerless Assassin PA120 SE ARGB",
       "cheapest_url": "https://www.anphatpc.com.vn/tan-nhiet-cpu-thermalright-peerless-assassin-pa120-se-argb.html",
@@ -4108,9 +4120,9 @@
       "category": "Cooler",
       "spec_note": "Tháp đôi 2 Fan 120mm · TDP 270W",
       "cheapest_price": 729000,
-      "previous_price": 690000,
-      "price_diff": 39000,
-      "price_diff_percent": 5.7,
+      "previous_price": 729000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "TNC Store",
       "cheapest_product_name": "Tản Nhiệt Khí ID-Cooling Frozn A620 Pro SE",
       "cheapest_url": "https://www.tncstore.vn/products/tan-nhiet-khi-id-cooling-frozn-a620-pro-se",
@@ -4165,9 +4177,9 @@
       "category": "Cooler",
       "spec_note": "AIO 240mm ARGB · Radiator 240mm · TDP 280W",
       "cheapest_price": 1576000,
-      "previous_price": 1560000,
-      "price_diff": 16000,
-      "price_diff_percent": 1.0,
+      "previous_price": 1576000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "Tản Nhiệt Nước CPU Thermalright Frozen Notte 240 BLACK ARGB (Màu Đen)",
       "cheapest_url": "https://kccshop.vn/tan-nhiet-nuoc-cpu-thermalright-frozen-notte-240-black-argb-den/",
@@ -4192,9 +4204,9 @@
       "category": "Cooler",
       "spec_note": "AIO 240mm ARGB · Bơm gen 4 · TDP 280W",
       "cheapest_price": 2445000,
-      "previous_price": 2420000,
-      "price_diff": 25000,
-      "price_diff_percent": 1.0,
+      "previous_price": 2445000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "Tản nhiệt Deepcool LS520 WH Prenium liquid CPU cooler",
       "cheapest_url": "https://kccshop.vn/tan-nhiet-deepcool-ls520-wh-prenium-liquid-cpu-cooler/",
@@ -4405,9 +4417,9 @@
       "category": "Case",
       "spec_note": "Micro-ATX · VGA 320mm · Radiator 360mm mặt trước",
       "cheapest_price": 1132000,
-      "previous_price": 1120000,
-      "price_diff": 12000,
-      "price_diff_percent": 1.1,
+      "previous_price": 1132000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "Case Deepcool CH370",
       "cheapest_url": "https://kccshop.vn/case-deepcool-ch370/",
@@ -4465,9 +4477,9 @@
       "category": "Case",
       "spec_note": "Mid-Tower ATX · VGA 365mm · Radiator 240/280mm",
       "cheapest_price": 1889000,
-      "previous_price": 1870000,
-      "price_diff": 19000,
-      "price_diff_percent": 1.0,
+      "previous_price": 1889000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "Vỏ Case NZXT H5 FLOW Black (CC-H52FB-01)",
       "cheapest_url": "https://kccshop.vn/vo-case-nzxt-h5-flow-black-cc-h52fb-01/",
@@ -4626,6 +4638,12 @@
           "url": "https://memoryzone.com.vn/cpu-intel-core-ultra-5-250k-plus-up-to-5-3ghz-18-core-18-threads-30mb"
         },
         {
+          "shop": "An Phát PC",
+          "product_name": "CPU Intel Core Ultra 5 250K Plus (Intel LGA1851 - 18 Core - 18 Thread - Base 3.3Ghz - Turbo 5.3Ghz - Cache 30MB)",
+          "price": 6590000,
+          "url": "https://www.anphatpc.com.vn/cpu-intel-core-ultra-5-250k-plus-intel-lga1851-18-core-18-thread-base-3.3ghz-turbo-5.3ghz-cache-30mb.html"
+        },
+        {
           "shop": "KCCShop",
           "product_name": "CPU Intel Core Ultra 5 250K Plus Chính hãng (Intel LGA1851, 18 Nhân, 18 Luồng, 3.3Ghz - Turbo 5.3Ghz, Cache 30MB)",
           "price": 6858000,
@@ -4636,12 +4654,6 @@
           "product_name": "CPU Intel Core Ultra 5 250K Plus (Intel LGA1851 - 18 Core - 18 Thread - Base 3.3Ghz - Turbo 5.3Ghz - Cache 30MB)",
           "price": 6990000,
           "url": "https://titekvn.com/products/cpu-intel-core-ultra-5-250k-plus-intel-lga1851-18-core-18-thread-base-3-3ghz-turbo-5-3ghz-cache-30mb"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "CPU Intel Core Ultra 5 250K Plus (Intel LGA1851 - 18 Core - 18 Thread - Base 3.3Ghz - Turbo 5.3Ghz - Cache 30MB)",
-          "price": 6999000,
-          "url": "https://www.anphatpc.com.vn/cpu-intel-core-ultra-5-250k-plus-intel-lga1851-18-core-18-thread-base-3.3ghz-turbo-5.3ghz-cache-30mb.html"
         }
       ]
     },
@@ -4687,12 +4699,6 @@
           "product_name": "CPU AMD Ryzen 9 9950X3D (16 Nhân / 32 Luồng | 4.3 GHz Boost 5.7GHz | 140MB Cache | TDP 170W | Socket AM5)",
           "price": 20290000,
           "url": "https://minhancomputer.com/cpu-amd-ryzen-9-9950x3d.html"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "CPU AMD Ryzen 9 9950X3D (AMD AM5 - 16 Core - 32 Thread - Base 4.3Ghz - Turbo 5.7Ghz - Cache 140MB)",
-          "price": 20499000,
-          "url": "https://www.anphatpc.com.vn/cpu-amd-ryzen-9-9950x3d.html"
         }
       ]
     },
@@ -4735,9 +4741,9 @@
       "category": "VGA",
       "spec_note": "8GB GDDR6 · Blackwell · DLSS 4",
       "cheapest_price": 9239000,
-      "previous_price": 10490000,
-      "price_diff": -1251000,
-      "price_diff_percent": -11.9,
+      "previous_price": 9239000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "TNC Store",
       "cheapest_product_name": "Card Màn Hình MSI GeForce RTX 5050 8G SHADOW 2X OC (G5050-8S2C)",
       "cheapest_url": "https://www.tncstore.vn/products/card-man-hinh-msi-geforce-rtx-5050-8g-shadow-2x-oc-g5050-8s2c",
@@ -4828,9 +4834,9 @@
       "category": "Mainboard",
       "spec_note": "Chipset X870 · Auto-Discovery",
       "cheapest_price": 6090000,
-      "previous_price": 5900000,
-      "price_diff": 190000,
-      "price_diff_percent": 3.2,
+      "previous_price": 6090000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "TNC Store",
       "cheapest_product_name": "Bo Mạch Chủ Asus PRIME X870-P WIFI-CSM",
       "cheapest_url": "https://www.tncstore.vn/products/bo-mach-chu-asus-prime-x870-p-wifi-csm",
@@ -4930,9 +4936,9 @@
       "category": "Mainboard",
       "spec_note": "Chipset B850 · Auto-Discovery",
       "cheapest_price": 6232000,
-      "previous_price": 6170000,
-      "price_diff": 62000,
-      "price_diff_percent": 1.0,
+      "previous_price": 6232000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "Mainboard MSI B850 GAMING PLUS WIFI",
       "cheapest_url": "https://kccshop.vn/mainboard-msi-b850-gaming-plus-wifi/",
@@ -5017,9 +5023,9 @@
       "category": "Monitor",
       "spec_note": "24.5\" · FHD 1080p · Rapid IPS 240Hz · 0.5ms · eSports",
       "cheapest_price": 2748000,
-      "previous_price": 2979000,
-      "price_diff": -231000,
-      "price_diff_percent": -7.8,
+      "previous_price": 2748000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "Màn hình gaming MSI MAG 255F E20 (24.5in / FHD / IPS / 200Hz / 0.5ms)",
       "cheapest_url": "https://kccshop.vn/man-hinh-gaming-msi-mag-255f-e20-24-5in-fhd-ips-200hz-0-5ms/",
@@ -5257,9 +5263,9 @@
       "category": "Monitor",
       "spec_note": "27\" · 4K UHD · IPS 160Hz · 1ms · 95% DCI-P3 · KVM USB-C",
       "cheapest_price": 9616000,
-      "previous_price": 9520000,
-      "price_diff": 96000,
-      "price_diff_percent": 1.0,
+      "previous_price": 9616000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "Màn hình gaming Gigabyte M27UP (27in / UHD / IPS / 160Hz / 1ms)",
       "cheapest_url": "https://kccshop.vn/man-hinh-gaming-gigabyte-m27up-27in-uhd-ips-160hz-1ms/",
@@ -5284,9 +5290,9 @@
       "category": "Monitor",
       "spec_note": "27\" · 2K QHD · QD-OLED 280Hz · 0.03ms · 99% DCI-P3 · HDR400",
       "cheapest_price": 11399000,
-      "previous_price": 12790000,
-      "price_diff": -1391000,
-      "price_diff_percent": -10.9,
+      "previous_price": 11399000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "An Phát PC",
       "cheapest_product_name": "Màn Hình Gaming AOC Q27G4ZD (26.5 inch - QD OLED - 2K - 280Hz - 0.03ms)",
       "cheapest_url": "https://www.anphatpc.com.vn/man-hinh-gaming-aoc-q27g4zd.html",
@@ -5557,138 +5563,138 @@
   ],
   "news": [
     {
-      "id": "2a6450fa13aa",
-      "title": "Ex-Bethesda Developers Release a Free Unreal Tournament 99 Remake",
-      "summary": "The original Unreal Tournament 99 is back, and you can even play it in a browser tab. It is a free fan project from Trygentic, which is a studio founded by former Bethesda developers Troy Edwards and Ryan Zaki…",
+      "id": "ce906ccd2fe8",
+      "title": "ThinkBook 6-in-1 Leak: Lenovo Will Apparently Show Off Even More Weird Folding Laptops At CES 2027",
+      "summary": "Lenovo has made something of a name for itself with its annual foldable laptop showcase at CES , and 2027 appears to be no different, with a recent leak from Windows Latest suggesting that Lenovo will show off a…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356213/ex-bethesda-developers-release-a-free-unreal-tournament-99-remake",
-      "published_at": "2026-12-29T01:32:28+00:00",
+      "url": "https://www.techpowerup.com/356250/thinkbook-6-in-1-leak-lenovo-will-apparently-show-off-even-more-weird-folding-laptops-at-ces-2027",
+      "published_at": "2026-12-30T04:25:34+00:00",
       "within_24h": true
     },
     {
-      "id": "d99591ad7f07",
-      "title": "MAXSUN Shows Z990 AIGA, GKD5, and MCIO Motherboards Ahead of CES 2027",
-      "summary": "MAXSUN has posted a 35-second teaser on Bilibili showing three upcoming Nova Lake-S motherboards: the ATX iCraft Z990 AIGA, the microATX Terminator Z990M GKD5 WIFI, and the Mini-ITX Terminator Z990I MCIO WIFI…",
+      "id": "99b336542624",
+      "title": "Mchose Officially Launches GT75 HE Gaming Keyboard with Full CNC Aluminium Case and 16 kHz Polling",
+      "summary": "Following the launch of the Ace75 HE gaming keyboard , Mchose has officially unveiled the GT75 HE, a new take on the 75% Hall effect gaming keyboard featuring a louder, mecha-inspired chassis design and…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356212/maxsun-shows-z990-aiga-gkd5-and-mcio-motherboards-ahead-of-ces-2027",
-      "published_at": "2026-12-28T23:59:07+00:00",
+      "url": "https://www.techpowerup.com/356237/mchose-officially-launches-gt75-he-gaming-keyboard-with-full-cnc-aluminium-case-and-16-khz-polling",
+      "published_at": "2026-12-30T03:26:36+00:00",
       "within_24h": true
     },
     {
-      "id": "1888e9db80e3",
-      "title": "ASRock Brings a SteamOS Mini PC With Radeon RX 9060 XT to CES 2027",
-      "summary": "The Steam Machine was an excellent idea, but the global memory crisis nudged its price a little too high for most PC gamers. However, the concept is still alive, and ASRock is going to take a crack at it in…",
+      "id": "118b09f35b9c",
+      "title": "Your New Gaming PC Needs an OS, and Windows 11 Pro Is Only $9.97",
+      "summary": "A gaming PC isn't ready to play until it has an operating system, and that license comes after the budget has already gone to the GPU, CPU, and case. To get the build running for less, consider a Microsoft Windows…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356211/asrock-brings-a-steamos-mini-pc-with-radeon-rx-9060-xt-to-ces-2027",
-      "published_at": "2026-12-28T23:45:27+00:00",
+      "url": "https://www.techpowerup.com/355998/your-new-gaming-pc-needs-an-os-and-windows-11-pro-is-only-usd-9-97",
+      "published_at": "2026-12-30T02:34:49+00:00",
       "within_24h": true
     },
     {
-      "id": "5f47bb22128c",
-      "title": "LiquidHaus ISO XL Open-Air Chassis Now Available for Pre-Order",
-      "summary": "LiquidHaus, a custom PC builder and boutique hardware maker specializing in open-air water-cooled systems, has opened pre-orders for its ISO XL chassis. This is the larger successor of the original ISO chassis and…",
+      "id": "0ed53aca96cd",
+      "title": "GIGABYTE Reveals Triple-Mode AORUS OLED Monitors Ahead of CES 2027",
+      "summary": "GIGABYTE has just detailed its monitor lineup for CES 2027, as picked up by the Chinese outlet MyDrivers . It has seven models, including five that let you switch between higher resolution and a higher refresh…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356208/liquidhaus-iso-xl-open-air-chassis-now-available-for-pre-order",
-      "published_at": "2026-12-28T23:37:34+00:00",
+      "url": "https://www.techpowerup.com/356247/gigabyte-reveals-triple-mode-aorus-oled-monitors-ahead-of-ces-2027",
+      "published_at": "2026-12-30T01:43:01+00:00",
       "within_24h": true
     },
     {
-      "id": "1915ad752434",
-      "title": "Atomic Heart: The Cube Takes Direct Inspiration from Warframe and Destiny and Will Focus on PvE Gameplay",
-      "summary": "Following the recent showcase of Atomic Heart: The Cube at The Game Awards 2026 , Rob Bagratuni, CEO of Mundfish, the studio behind the game, spoke to PCGamesN in an interview, giving players a sneak peek at what…",
+      "id": "308c392cbf99",
+      "title": "Moore Threads Shows Off Its Own DLSS Rival Called MTAGR",
+      "summary": "Moore Threads just had its developer conference in Beijing on December 29, and alongside the new MTT S180 gaming card, the company also showed off MTAGR, its answer to NVIDIA's DLSS. It combines AI upscaling with…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356207/atomic-heart-the-cube-takes-direct-inspiration-from-warframe-and-destiny-and-will-focus-on-pve-gameplay",
-      "published_at": "2026-12-28T23:35:11+00:00",
+      "url": "https://www.techpowerup.com/356246/moore-threads-shows-off-its-own-dlss-rival-called-mtagr",
+      "published_at": "2026-12-29T23:58:31+00:00",
       "within_24h": true
     },
     {
-      "id": "076d9dfd2334",
-      "title": "Ghost of Yotei Gets a Playable PC Fan Port Built on the KytyPS5 Emulator",
-      "summary": "We have covered extensively the progress made by PS5 emulators and unofficial PC porting projects such as AnyPS5 over the past few months. One of the targets of those projects was the PlayStation exclusive Ghost…",
+      "id": "43242bae6994",
+      "title": "ASUS, Acer, and MSI Inventories Jump Nearly 140% as Brands Stockpile Components",
+      "summary": "ASUS, Acer, and MSI reportedly have $19.5 billion worth of inventory, and while that might sound like they are sitting on a pile of unsold laptops and PCs, most of it is actually parts. Going by their Q3 2026…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356209/ghost-of-yotei-gets-a-playable-pc-fan-port-built-on-the-kytyps5-emulator",
-      "published_at": "2026-12-28T23:22:23+00:00",
+      "url": "https://www.techpowerup.com/356244/asus-acer-and-msi-inventories-jump-nearly-140-as-brands-stockpile-components",
+      "published_at": "2026-12-29T23:31:06+00:00",
       "within_24h": true
     },
     {
-      "id": "9d3795cc94a5",
-      "title": "Intel Xe4 \"Druid\" Graphics May Not Reach Consumer Chips This Decade, Says Leaker",
-      "summary": "Prominent Intel leaker Jaykihn has some disappointing news for gamers who were waiting for Intel's next-gen Xe4 \"Druid\" graphics cards. When asked on X if Xe4 \"Druid\" consumer cards will ever happen, he said that…",
+      "id": "1bd7322a72f5",
+      "title": "Compare Up to Six AI Answers Side by Side for a One-Time $39.99",
+      "summary": "AI models differ in what they do well, so committing to one monthly plan means giving up what the others are good at. An alternative is AskAnyModel AI Pro, a browser workspace with more than 50 AI models …",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356206/intel-xe4-druid-graphics-may-not-reach-consumer-chips-this-decade-says-leaker",
-      "published_at": "2026-12-28T22:59:52+00:00",
+      "url": "https://www.techpowerup.com/355999/compare-up-to-six-ai-answers-side-by-side-for-a-one-time-usd-39-99",
+      "published_at": "2026-12-29T23:17:39+00:00",
       "within_24h": true
     },
     {
-      "id": "27a3a4eee4ab",
-      "title": "Japanese Retailers Saw AMD Ryzen Market Share Skyrocket in 2026",
-      "summary": "AMD's Ryzen CPUs have been go-to options for gamers and productivity users alike for a number of years, but, as ITMedia reports , Japanese retailers in Tokyo have seen a wave of increased adoption on the Ryzen…",
+      "id": "e525fe53930a",
+      "title": "ASUS Wants 239 Older Laptop Models Retired Over Unpatched Security Vulnerability",
+      "summary": "ASUS apparently wants users to ditch 239 of its older laptop models due to an abandoned touchpad driver that has a security vulnerability. The company posted the notice on December 9, and its support page was also…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356203/japanese-retailers-saw-amd-ryzen-market-share-skyrocket-in-2026",
-      "published_at": "2026-12-28T22:40:59+00:00",
+      "url": "https://www.techpowerup.com/356240/asus-wants-239-older-laptop-models-retired-over-unpatched-security-vulnerability",
+      "published_at": "2026-12-29T23:04:11+00:00",
       "within_24h": true
     },
     {
-      "id": "f28bbc789794",
-      "title": "AOC Launches 710 Hz Tri-Mode IPS Gaming Monitor",
-      "summary": "AOC, the brand known for making affordable, high-refresh rate gaming and content creation monitors, has officially announced the Q27G41SE6, a new fast IPS gaming monitor that clocks in at up to 710 Hz refresh…",
+      "id": "67db08ae2a70",
+      "title": "Intel's Optional Telemetry Software Reportedly Writes Up to 11.5 GB to SSDs Per Day",
+      "summary": "According to a Reddit user, Intel's optional telemetry tool called the Computing Improvement Program (CIP) is reportedly writing over a dozen gigabytes of data per day to SSDs, causing additional wear and tear on…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356201/aoc-launches-710-hz-tri-mode-ips-gaming-monitor",
-      "published_at": "2026-12-28T22:03:27+00:00",
+      "url": "https://www.techpowerup.com/356239/intels-optional-telemetry-software-reportedly-writes-up-to-11-5-gb-to-ssds-per-day",
+      "published_at": "2026-12-29T22:59:35+00:00",
       "within_24h": true
     },
     {
-      "id": "3a5723c8a48b",
-      "title": "Intel to Remain the Biggest Buyer of High-NA EUV Systems Through 2029",
-      "summary": "Intel is projected to remain the largest customer for ASML's High-NA EUV lithography systems through 2029, based on revenue recognition projections from the semiconductor research firm ProcessWindow. The schedule…",
+      "id": "692b2f3f49f3",
+      "title": "Meletrix Announces Zoom80 As New Aluminium Keyboard Case for Wooting 80HE PCB and Flux80",
+      "summary": "Meletrix made waves in years past with its Zoom75 and Zoom TKL mechanical keyboards, and it has returned with an announcement for the latest keyboard in the Zoom series, the Zoom80 . The Zoom80, unlike the Zoom75…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356200/intel-to-remain-the-biggest-buyer-of-high-na-euv-systems-through-2029",
-      "published_at": "2026-12-28T19:25:55+00:00",
+      "url": "https://www.techpowerup.com/356234/meletrix-announces-zoom80-as-new-aluminium-keyboard-case-for-wooting-80he-pcb-and-flux80",
+      "published_at": "2026-12-29T20:34:04+00:00",
       "within_24h": true
     },
     {
-      "id": "2a50acf0d2dd",
-      "title": "ASUS Teases New Wireless ROG HE Gaming Keyboard for CES Launch",
-      "summary": "After proving that it could make a reasonably popular Hall effect gaming keyboard with the launch of the ROG Falchion Ace HFX gaming keyboard in 2025, the brand is apparently planning to release an update to the…",
+      "id": "56b3e7f5973d",
+      "title": "Roblox Games Exposed Players to Alleged RCE Vulnerability",
+      "summary": "Not even two weeks ago, Roblox was accused in a lawsuit by the FTC of failing to protect its underage users from predators and potentially harmful material, and now, it appears as though the gaming platform may…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356191/asus-teases-new-wireless-rog-he-gaming-keyboard-for-ces-launch",
-      "published_at": "2026-12-28T19:25:10+00:00",
+      "url": "https://www.techpowerup.com/356230/roblox-games-exposed-players-to-alleged-rce-vulnerability",
+      "published_at": "2026-12-29T19:12:47+00:00",
       "within_24h": true
     },
     {
-      "id": "6d9607575c5c",
-      "title": "GALAX joins GeForce RTX 3070 Ti comeback with new FIRE graphics card",
-      "summary": "GALAX brings back another Ampere graphics card GALAX is the latest graphics card manufacturer to bring back the GeForce RTX 3070 Ti. The company has introduced a new FIRE model...",
+      "id": "921126714998",
+      "title": "(PR) Xbox Introduces the Lunar New Year Special Edition Controller",
+      "summary": "The Breaker Series started with three. Now it's time to meet the fourth and final member of the lineup: the XBOX Wireless Controller - Lunar New Year Special Edition. To celebrate Lunar New Year in red and gold…",
+      "source": "TechPowerUp",
+      "url": "https://www.techpowerup.com/356233/xbox-introduces-the-lunar-new-year-special-edition-controller",
+      "published_at": "2026-12-29T19:11:35+00:00",
+      "within_24h": true
+    },
+    {
+      "id": "f53e51c032b9",
+      "title": "INNO3D to unveil GeForce RTX 5060 Ti 16GB iCHILL X3 20th Anniversary Edition at CES 2027",
+      "summary": "INNO3D celebrates 20 years of iCHILL graphics cards INNO3D has confirmed that it will showcase a special edition of its GeForce RTX 5060 Ti at CES 2027. The company is...",
       "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/galax-joins-geforce-rtx-3070-ti-comeback-with-new-fire-graphics-card",
-      "published_at": "2026-12-28T18:56:35+00:00",
+      "url": "https://videocardz.com/newz/inno3d-to-unveil-geforce-rtx-5060-ti-16gb-ichill-x3-20th-anniversary-edition-at-ces-2027",
+      "published_at": "2026-12-29T18:17:59+00:00",
       "within_24h": true
     },
     {
-      "id": "f1244f08797a",
-      "title": "(PR) Epomaker Announces the TH108 V2 Pro Max",
-      "summary": "Bringing a fresh perspective to the full-size mechanical keyboard, the TH108 V2 Pro Max combines an expansive smart display, distinctive aesthetics, and carefully tuned acoustics. It balances everyday…",
+      "id": "f1d9c9b236aa",
+      "title": "Intel \"Explorer Island\" Data Center GPU Reportedly Jumps to Xe5, Could Arrive in 2028",
+      "summary": "According to information from leaker Jaykihn, Intel's GPU IP roadmap suggests that the company's data center GPUs might skip from Xe3P directly to Xe5. Reportedly, the company is working on \"Explorer Island,\" an…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356199/epomaker-announces-the-th108-v2-pro-max",
-      "published_at": "2026-12-28T18:40:25+00:00",
+      "url": "https://www.techpowerup.com/356229/intel-explorer-island-data-center-gpu-reportedly-jumps-to-xe5-could-arrive-in-2028",
+      "published_at": "2026-12-29T17:57:10+00:00",
       "within_24h": true
     },
     {
-      "id": "c4b38ffd8485",
-      "title": "(PR) HyperAccel to Showcase Samsung 4 nm LPU 'Bertha 500' at CES 2027",
-      "summary": "HyperAccel, an AI semiconductor startup specializing in Large Language Model (LLM) inference, today announced it will exhibit at CES 2027 in Las Vegas from January 6 to 9, joining KAIST at Eureka Park to showcase…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356198/hyperaccel-to-showcase-samsung-4-nm-lpu-bertha-500-at-ces-2027",
-      "published_at": "2026-12-28T18:21:03+00:00",
-      "within_24h": true
-    },
-    {
-      "id": "667e81f344a7",
-      "title": "(PR) PXN Teases Its Most Comprehensive Racing and Flight Simulation Ecosystem Ahead of CES 2027",
-      "summary": "PXN, a brand specializing in integrated hardware and software for immersive simulation, today announces its participation at CES 2027, taking place January 6-9 at the Las Vegas Convention Center, Central Hall…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356197/pxn-teases-its-most-comprehensive-racing-and-flight-simulation-ecosystem-ahead-of-ces-2027",
-      "published_at": "2026-12-28T18:17:07+00:00",
+      "id": "733121020dbb",
+      "title": "GIGABYTE’s 32-inch 240Hz/480Hz Tandem WOLED monitor gets $999.99 US pricing",
+      "summary": "AORUS ELITE FO32U24G listed for January 7 release Newegg has opened preorders for GIGABYTE's AORUS ELITE FO32U24G gaming monitor at $999.99. The retailer lists January 7, 2027, as its release...",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/gigabytes-32-inch-240hz-480hz-tandem-woled-monitor-gets-999-99-us-pricing",
+      "published_at": "2026-12-29T17:22:36+00:00",
       "within_24h": true
     }
   ]
