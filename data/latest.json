@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-30",
-  "updated_at": "2026-12-30T11:32:21+07:00",
+  "date": "2026-12-31",
+  "updated_at": "2026-12-31T11:40:42+07:00",
   "timezone": "Asia/Ho_Chi_Minh",
   "summary": {
     "total_components": 121,
     "tracked_with_price": 118,
-    "price_drops": 5,
+    "price_drops": 2,
     "price_increases": 2,
     "total_news": 15,
     "shops_checked": 10,
@@ -27,19 +27,19 @@
     {
       "name": "Tin Học Ngôi Sao",
       "ok": true,
-      "matched_items": 66,
+      "matched_items": 67,
       "error": null
     },
     {
       "name": "An Phát PC",
       "ok": true,
-      "matched_items": 53,
+      "matched_items": 51,
       "error": null
     },
     {
       "name": "TITEK",
       "ok": true,
-      "matched_items": 83,
+      "matched_items": 84,
       "error": null
     },
     {
@@ -63,7 +63,7 @@
     {
       "name": "TNC Store",
       "ok": true,
-      "matched_items": 93,
+      "matched_items": 91,
       "error": null
     },
     {
@@ -83,7 +83,7 @@
     {
       "name": "TechPowerUp",
       "ok": true,
-      "count": 86,
+      "count": 94,
       "error": null
     }
   ],
@@ -145,9 +145,9 @@
       "category": "CPU",
       "spec_note": "6 nhân / 12 luồng · LGA 1700 · Boost 4.4GHz",
       "cheapest_price": 3550000,
-      "previous_price": 2490000,
-      "price_diff": 1060000,
-      "price_diff_percent": 42.6,
+      "previous_price": 3550000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Tin Học Ngôi Sao",
       "cheapest_product_name": "CPU Intel Core i5 12400F | LGA 1700, 6 nhân/12 luồng, Max 4.4 GHz",
       "cheapest_url": "https://tinhocngoisao.com/products/cpu-intel-core-i5-12400f-box-chinh-hang-2-50-up-to-4-40ghz",
@@ -235,9 +235,9 @@
       "category": "CPU",
       "spec_note": "10 nhân / 16 luồng · LGA 1700 · Boost 4.7GHz",
       "cheapest_price": 3050000,
-      "previous_price": 3299000,
-      "price_diff": -249000,
-      "price_diff_percent": -7.5,
+      "previous_price": 3050000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Tin Học Ngôi Sao",
       "cheapest_product_name": "CPU Intel Core i5 14400F Tray | LGA 1700, 10 nhân/16 luồng, Max 4.7 GHz",
       "cheapest_url": "https://tinhocngoisao.com/products/cpu-intel-core-i5-14400f-tr",
@@ -300,16 +300,16 @@
           "url": "https://titekvn.com/products/intel-core-i5-14600kf-3-5ghz-up-to-5-3ghz-14-nhan-20-luong-24mb-cache-125w"
         },
         {
+          "shop": "Tin Học Ngôi Sao",
+          "product_name": "CPU Intel Core i5 14600KF Tray | LGA 1700, 14 nhân/20 luồng, Max 5.3 GHz",
+          "price": 5190000,
+          "url": "https://tinhocngoisao.com/products/cpu-intel-core-i5-14600kf-tr"
+        },
+        {
           "shop": "TNC Store",
           "product_name": "CPU Intel Core i5 - 14600KF 14C/20T (Up to 5.3GHz, 24MB) - Hàng Tray",
           "price": 5399000,
           "url": "https://www.tncstore.vn/products/cpu-intel-core-i5-14600kf-14c-20t-up-to-5-3ghz-24mb-hang-tray"
-        },
-        {
-          "shop": "Tin Học Ngôi Sao",
-          "product_name": "CPU Intel Core i5-14600KF Tray Chính Hãng (No Box) | 14 nhân / 20 luồng, Turbo 5.3GHz, Socket LGA1700",
-          "price": 5490000,
-          "url": "https://tinhocngoisao.com/products/cpu-intel-core-i5-14600kf-tray-chinh-hang-no-box-14-nhan-20-luong-turbo-5-3ghz-socket-lga1700"
         },
         {
           "shop": "Hoàng Hà PC",
@@ -604,12 +604,6 @@
           "product_name": "CPU Intel Core Ultra 7 265K (3.3GHz turbo 5.5GHz | 20 nhân 20 luồng | 30MB Cache | 125W | LGA 1851)",
           "price": 8090000,
           "url": "https://minhancomputer.com/cpu-intel-core-ultra-7-265k.html"
-        },
-        {
-          "shop": "TNC Store",
-          "product_name": "CPU Intel Core Ultra 7 265K Up 5.5 GHz/ 20 Nhân 20 Luồng/ Arrow Lake-S - Hàng Tray",
-          "price": 8159000,
-          "url": "https://www.tncstore.vn/products/cpu-intel-core-ultra-7-265k-up-5-5-ghz-20-nhan-20-luong-arrow-lake-s-hang-tray"
         },
         {
           "shop": "Tin Học Ngôi Sao",
@@ -1424,16 +1418,16 @@
           "url": "https://minhancomputer.com/card-man-hinh-colorful-geforce-rtx-3060-duo-nb-12g-l-v.html"
         },
         {
-          "shop": "KCCShop",
-          "product_name": "Card màn hình MSI RTX 3060 VENTUS 2X OC 12 GB (12GB GDDR6, 192-bit, HDMI +DP, 1×8-pin)",
-          "price": 10496000,
-          "url": "https://kccshop.vn/card-man-hinh-msi-rtx-3060-ventus-2x-oc-12-gb/"
-        },
-        {
           "shop": "TITEK",
           "product_name": "Card màn hình Colorful GeForce RTX 3060 Battle AX DUO 12GB V2-V | 12GB GDDR6, 3584 CUDA, 192-bit",
           "price": 10590000,
           "url": "https://titekvn.com/products/card-man-hinh-colorful-geforce-rtx-3060-nb-duo-12gb-v2-l-v"
+        },
+        {
+          "shop": "KCCShop",
+          "product_name": "VGA Colorful GeForce RTX 3060 Battle AX DUO 12GB V2-V",
+          "price": 10595000,
+          "url": "https://kccshop.vn/vga-colorful-geforce-rtx-3060-battle-ax-duo-12gb-v2-v/"
         },
         {
           "shop": "An Phát PC",
@@ -1724,9 +1718,9 @@
       "category": "VGA",
       "spec_note": "8GB GDDR7 · Blackwell · DLSS 4",
       "cheapest_price": 16160000,
-      "previous_price": 15899000,
-      "price_diff": 261000,
-      "price_diff_percent": 1.6,
+      "previous_price": 16160000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "KCCShop",
       "cheapest_product_name": "VGA Gigabyte GeForce RTX 5060 Ti WINDFORCE 8G (GV-N506TWF2-8GD)",
       "cheapest_url": "https://kccshop.vn/vga-gigabyte-geforce-rtx-5060-ti-windforce-8g-gv-n506twf2-8gd/",
@@ -1945,6 +1939,12 @@
           "url": "https://www.tncstore.vn/products/card-man-hinh-gigabyte-geforce-rtx-5070-ti-eagle-oc-ice-sff-16g-gv-n507teagleoc-ice-16gd"
         },
         {
+          "shop": "MemoryZone",
+          "product_name": "VGA MSI GeForce RTX 5070 Ti VENTUS 3X OC 16GB GDDR7",
+          "price": 39990000,
+          "url": "https://memoryzone.com.vn/vga-msi-geforce-rtx-5070-ti-ventus-3x-oc-16gb-gddr7"
+        },
+        {
           "shop": "Tin Học Ngôi Sao",
           "product_name": "Card màn hình ZOTAC GAMING GeForce RTX 5070 Ti SOLID CORE OC | 16GB GDDR7, 8960 CUDA, 750W",
           "price": 40390000,
@@ -1957,22 +1957,16 @@
           "url": "https://kccshop.vn/vga-colorful-geforce-rtx-5070-ti-nb-ex-16gb-v/"
         },
         {
-          "shop": "MemoryZone",
-          "product_name": "VGA MSI GeForce RTX 5070 Ti VENTUS 3X OC 16GB GDDR7",
-          "price": 40500000,
-          "url": "https://memoryzone.com.vn/vga-msi-geforce-rtx-5070-ti-ventus-3x-oc-16gb-gddr7"
-        },
-        {
-          "shop": "Hoàng Hà PC",
-          "product_name": "VGA PALIT GEFORCE RTX 5070 Ti GAMINGPRO-S OC 16GB (GDDR7, 256-bit, HDMI+DP, 1x16-pin)",
-          "price": 40990000,
-          "url": "https://hoanghapc.vn/vga-palit-geforce-rtx-5070-ti-gamingpro-s-oc-16gb"
-        },
-        {
           "shop": "An Phát PC",
           "product_name": "VGA Gigabyte RTX 5070 Ti WINDFORCE SFF 16GB (N507TWF3-16GD)",
           "price": 41689000,
           "url": "https://www.anphatpc.com.vn/vga-gigabyte-rtx-5070-ti-windforce-sff-16gb-n507twf3-16gd.html"
+        },
+        {
+          "shop": "Hoàng Hà PC",
+          "product_name": "VGA GIGABYTE GEFORCE RTX 5070 Ti EAGLE OC SFF 16G (GDDR7, 256-bit, HDMI +DP, 1x16-pin)",
+          "price": 42990000,
+          "url": "https://hoanghapc.vn/vga-gigabyte-geforce-rtx-5070-ti-eagle-oc-sff-16g"
         },
         {
           "shop": "GearVN",
@@ -1994,9 +1988,9 @@
       "category": "VGA",
       "spec_note": "16GB GDDR7 · 960 GB/s · Flagship 4K & AI",
       "cheapest_price": 52489000,
-      "previous_price": 54739000,
-      "price_diff": -2250000,
-      "price_diff_percent": -4.1,
+      "previous_price": 52489000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "TNC Store",
       "cheapest_product_name": "Card Màn Hình Gigabyte GeForce RTX 5080 GAMING OC 16G (GV-N5080GAMING OC-16GD)",
       "cheapest_url": "https://www.tncstore.vn/products/card-man-hinh-gigabyte-geforce-rtx-5080-gaming-oc-16g-gv-n5080gaming-oc-16gd",
@@ -2295,16 +2289,16 @@
           "url": "https://tinhocngoisao.com/products/card-man-hinh-vga-gigabyte-radeon-rx-9070-xt-gaming-oc-16gb-gv-r9070xtgaming-oc-16gd"
         },
         {
-          "shop": "MemoryZone",
-          "product_name": "VGA ASUS PRIME Radeon RX 9070 XT OC Edition 16GB GDDR6",
-          "price": 25900000,
-          "url": "https://memoryzone.com.vn/vga-asus-prime-radeon-rx-9070-xt-oc-edition-16gb-gddr6"
-        },
-        {
           "shop": "Phong Vũ",
           "product_name": "Card màn hình ASUS Prime Radeon™ RX 9070 XT OC Edition 16GB GDDR6 16GB GDDR6 (PRIME-RX9070XT-O16G)",
           "price": 26490000,
           "url": "https://phongvu.vn/vga-asus-prime-radeon-rx-9070-xt-oc-edition-16gb-gddr6--s250300082"
+        },
+        {
+          "shop": "MemoryZone",
+          "product_name": "VGA ASUS PRIME Radeon RX 9070 XT OC Edition 16GB GDDR6",
+          "price": 26900000,
+          "url": "https://memoryzone.com.vn/vga-asus-prime-radeon-rx-9070-xt-oc-edition-16gb-gddr6"
         },
         {
           "shop": "TITEK",
@@ -2395,9 +2389,9 @@
         },
         {
           "shop": "GearVN",
-          "product_name": "Bo mạch chủ ASUS PRIME A520M-K",
+          "product_name": "Bo Mạch Chủ Gigabyte A520M-K V2",
           "price": 1590000,
-          "url": "https://gearvn.com/products/bo-mach-chu-asus-prime-a520m-k"
+          "url": "https://gearvn.com/products/bo-mach-chu-gigabyte-a520m-k-v2"
         }
       ]
     },
@@ -2551,9 +2545,9 @@
       "category": "Mainboard",
       "spec_note": "Micro-ATX · Intel Gen 12/13/14 · Khe RAM DDR4",
       "cheapest_price": 2399000,
-      "previous_price": 2850000,
-      "price_diff": -451000,
-      "price_diff_percent": -15.8,
+      "previous_price": 2399000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "An Phát PC",
       "cheapest_product_name": "Mainboard Gigabyte B760M D DDR4",
       "cheapest_url": "https://www.anphatpc.com.vn/mainboard-gigabyte-b760m-d-ddr4.html",
@@ -3396,20 +3390,14 @@
       "name": "SSD NVMe 500GB PCIe Gen3/Gen4",
       "category": "SSD",
       "spec_note": "M.2 2280 · 500GB tiết kiệm cho cấu hình phổ thông",
-      "cheapest_price": 2275000,
-      "previous_price": 2349000,
-      "price_diff": -74000,
-      "price_diff_percent": -3.2,
-      "cheapest_shop": "KCCShop",
-      "cheapest_product_name": "Ổ cứng SSD Kingston NV3 500GB M.2 PCIe Gen4 x4 NVMe SNV3S/500G",
-      "cheapest_url": "https://kccshop.vn/o-cung-ssd-kingston-nv3-500gb-m-2-pcie-gen4-x4-nvme-snv3s-500g/",
+      "cheapest_price": 2349000,
+      "previous_price": 2275000,
+      "price_diff": 74000,
+      "price_diff_percent": 3.3,
+      "cheapest_shop": "TNC Store",
+      "cheapest_product_name": "Ổ Cứng SSD Western Digital Black SN770 500GB M2 PCIe NVMe Gen 4×4 WDS500G3X0E",
+      "cheapest_url": "https://www.tncstore.vn/products/o-cung-western-digital-black-sn770-500g",
       "offers": [
-        {
-          "shop": "KCCShop",
-          "product_name": "Ổ cứng SSD Kingston NV3 500GB M.2 PCIe Gen4 x4 NVMe SNV3S/500G",
-          "price": 2275000,
-          "url": "https://kccshop.vn/o-cung-ssd-kingston-nv3-500gb-m-2-pcie-gen4-x4-nvme-snv3s-500g/"
-        },
         {
           "shop": "TNC Store",
           "product_name": "Ổ Cứng SSD Western Digital Black SN770 500GB M2 PCIe NVMe Gen 4×4 WDS500G3X0E",
@@ -3435,6 +3423,12 @@
           "url": "https://memoryzone.com.vn/ssd-kingston-nv3-500gb-m-2-pcie-gen4-x4-nvme-snv3s-500g"
         },
         {
+          "shop": "KCCShop",
+          "product_name": "Ổ cứng SSD Kingston NV3 500GB M.2 PCIe Gen4 x4 NVMe SNV3S/500G",
+          "price": 2475000,
+          "url": "https://kccshop.vn/o-cung-ssd-kingston-nv3-500gb-m-2-pcie-gen4-x4-nvme-snv3s-500g/"
+        },
+        {
           "shop": "An Phát PC",
           "product_name": "Ổ cứng SSD GIGABYTE 512GB M2 2280 NVMe PCI-Express 3.0 x4 G3NVME512G",
           "price": 2489000,
@@ -3445,6 +3439,12 @@
           "product_name": "Ổ cứng SSD GIGABYTE 4000E 500GB M2 2280 NVMe Gen4x4 G440E500G",
           "price": 2690000,
           "url": "https://minhancomputer.com/o-cung-ssd-gigabyte-4000e-500gb-m2-2280-nvme-gen4x4.html"
+        },
+        {
+          "shop": "TITEK",
+          "product_name": "Ổ cứng SSD Patriot P400 500GB | M.2 NVMe 2280, PCIe Gen 4x4",
+          "price": 2790000,
+          "url": "https://titekvn.com/products/o-cung-ssd-patriot-p400-500gb-m-2-nvme-2280-pcie-gen-4x4-p400lp500gm28h"
         }
       ]
     },
@@ -3594,6 +3594,12 @@
           "url": "https://www.tncstore.vn/products/o-cung-ssd-kingston-fury-renegade-2tb-nvme-m-2-2280-pcie-gen-4x4-sfyrd-2000g"
         },
         {
+          "shop": "MemoryZone",
+          "product_name": "SSD Kioxia (TOSHIBA) Exceria Plus G3 2TB M.2 PCIe Gen4 x4 BiCS FLASH LSD10Z002TG8",
+          "price": 5990000,
+          "url": "https://memoryzone.com.vn/ssd-kioxia-toshiba-exceria-plus-g3-2tb-m-2-pcie-gen4-x4-bics-flash-lsd10z002tg8"
+        },
+        {
           "shop": "Tin Học Ngôi Sao",
           "product_name": "Ổ cứng SSD Kioxia Exceria Basic 2TB NVMe Gen4 (LSF10Z002TG8) | M.2 2280, PCIe Gen4 x4, 7.300 MB/s",
           "price": 6090000,
@@ -3618,12 +3624,6 @@
           "url": "https://titekvn.com/products/o-cung-ssd-kioxia-exceria-plus-g3-2tb-nvme-gen-4x4-lsd10z002tg8"
         },
         {
-          "shop": "MemoryZone",
-          "product_name": "SSD Biwin Black Opal NV7400 2TB M.2 PCIe Gen4 x4 NVMe BNV740002TB-RGX",
-          "price": 6600000,
-          "url": "https://memoryzone.com.vn/ssd-biwin-black-opal-nv7400-2tb-m-2-pcie-gen4-x4-nvme-bnv740002tb-rgx"
-        },
-        {
           "shop": "KCCShop",
           "product_name": "Ổ cứng SSD NVMe KIOXIA EXCERIA PLUS G3 2TB Gen4 x4",
           "price": 6757000,
@@ -3631,9 +3631,9 @@
         },
         {
           "shop": "An Phát PC",
-          "product_name": "Ổ cứng SSD Kioxia EXCERIA BASIC 2TB NVMe Gen 4x4 LSF10Z002TG8",
-          "price": 6998000,
-          "url": "https://www.anphatpc.com.vn/o-cung-ssd-kioxia-exceria-basic-2tb-nvme-gen-4x4-lsf10z002tg8.html"
+          "product_name": "Ổ cứng SSD Kioxia EXCERIA PLUS G3 2TB NVMe Gen 4x4 LSD10Z002TG8",
+          "price": 7099000,
+          "url": "https://www.anphatpc.com.vn/o-cung-ssd-kioxia-exceria-plus-g3-2tb-nvme-gen-4x4-lsd10z002tg8.html"
         }
       ]
     },
@@ -3694,9 +3694,9 @@
       "category": "PSU",
       "spec_note": "Công suất 650W · Tối ưu cấu hình phổ thông",
       "cheapest_price": 1049000,
-      "previous_price": 1090000,
-      "price_diff": -41000,
-      "price_diff_percent": -3.8,
+      "previous_price": 1049000,
+      "price_diff": 0,
+      "price_diff_percent": 0.0,
       "cheapest_shop": "Tin Học Ngôi Sao",
       "cheapest_product_name": "Nguồn máy tính Deepcool PF650X 650W 80 Plus Bronze | ATX12V V2.52, Active PFC, 120mm, 230V",
       "cheapest_url": "https://tinhocngoisao.com/products/nguon-may-tinh-deepcool-pf650x-650w-80-plus-bronze-atx12v-v2-52-active-pfc-120mm-230v",
@@ -3762,25 +3762,25 @@
       "name": "Nguồn 750W 80 Plus / Cybenetics Gold",
       "category": "PSU",
       "spec_note": "Công suất 750W · Chuẩn ATX 3.0 / 3.1",
-      "cheapest_price": 1750000,
+      "cheapest_price": 1690000,
       "previous_price": 1750000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
-      "cheapest_shop": "MemoryZone",
-      "cheapest_product_name": "Nguồn máy tính Corsair CX750 White ATX 3.1 750W Cybenetics Gold CP-9020329-NA",
-      "cheapest_url": "https://memoryzone.com.vn/nguon-may-tinh-corsair-cx750-white-atx-3-1-750w-cybenetics-gold-cp-9020329-na",
+      "price_diff": -60000,
+      "price_diff_percent": -3.4,
+      "cheapest_shop": "KCCShop",
+      "cheapest_product_name": "Nguồn Máy Tính Darkflash PMT750 - 750w Black (ATX 3.1 - PCIe 5.1 80 Plus Gold - Full Modul)",
+      "cheapest_url": "https://kccshop.vn/nguon-may-tinh-darkflash-pmt750-750w-black-atx-3-1-pcie-5-1-80-plus-gold-full-modul/",
       "offers": [
+        {
+          "shop": "KCCShop",
+          "product_name": "Nguồn Máy Tính Darkflash PMT750 - 750w Black (ATX 3.1 - PCIe 5.1 80 Plus Gold - Full Modul)",
+          "price": 1690000,
+          "url": "https://kccshop.vn/nguon-may-tinh-darkflash-pmt750-750w-black-atx-3-1-pcie-5-1-80-plus-gold-full-modul/"
+        },
         {
           "shop": "MemoryZone",
           "product_name": "Nguồn máy tính Corsair CX750 White ATX 3.1 750W Cybenetics Gold CP-9020329-NA",
           "price": 1750000,
           "url": "https://memoryzone.com.vn/nguon-may-tinh-corsair-cx750-white-atx-3-1-750w-cybenetics-gold-cp-9020329-na"
-        },
-        {
-          "shop": "KCCShop",
-          "product_name": "Nguồn máy tính EINAREX NEXUS Lite 750W 80 Plus GOLD",
-          "price": 1757000,
-          "url": "https://kccshop.vn/nguon-may-tinh-einarex-nexus-lite-750w-80-plus-gold/"
         },
         {
           "shop": "TITEK",
@@ -3907,12 +3907,6 @@
           "product_name": "Nguồn Máy Tính NZXT C1000 1000W - 80 Plus Gold",
           "price": 3890000,
           "url": "https://www.tncstore.vn/products/nguon-may-tinh-nzxt-c1000-1000w-80-plus-gold"
-        },
-        {
-          "shop": "An Phát PC",
-          "product_name": "Nguồn ASUS TUF GAMING 1000G EVO (1000W, ATX 3.1, PCIe 5.0, 80 Plus Gold, Full Modular, 8 năm bảo hành)",
-          "price": 3950000,
-          "url": "https://www.anphatpc.com.vn/nguon-asus-tuf-gaming-1000g-evo-1000w-atx-3.1-pcie-5.0-80-plus-gold-full-modular.html"
         },
         {
           "shop": "GearVN",
@@ -4285,9 +4279,9 @@
         },
         {
           "shop": "Phong Vũ",
-          "product_name": "Tản nhiệt nước Corsair NAUTILUS 360 ARGB (Trắng)",
+          "product_name": "Tản nhiệt nước Corsair NAUTILUS 360 ARGB ARGB (Đen)",
           "price": 2490000,
-          "url": "https://phongvu.vn/tan-nhiet-nuoc-corsair-nautilus-360-argb-white-cw-9060095-ww--s241201698"
+          "url": "https://phongvu.vn/tan-nhiet-nuoc-corsair-nautilus-360-argb-cw-9060093-ww--s241201705"
         }
       ]
     },
@@ -4443,14 +4437,20 @@
       "name": "Vỏ Case Montech Air 903 Max (ATX · 4 Fan)",
       "category": "Case",
       "spec_note": "Mid-Tower ATX · VGA 400mm · Radiator 360mm",
-      "cheapest_price": 1790000,
+      "cheapest_price": 1699000,
       "previous_price": 1790000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
-      "cheapest_shop": "TITEK",
-      "cheapest_product_name": "Case Montech Air 903 Max| Black",
-      "cheapest_url": "https://titekvn.com/products/case-montech-air-903-max-black",
+      "price_diff": -91000,
+      "price_diff_percent": -5.1,
+      "cheapest_shop": "Tin Học Ngôi Sao",
+      "cheapest_product_name": "Thùng máy MONTECH AIR 903 MAX | Hỗ trợ Radiator 360mm, Sẵn 4 Fan ARGB 140mm, Type-C, Đen",
+      "cheapest_url": "https://tinhocngoisao.com/products/thung-may-montech-air-903-max",
       "offers": [
+        {
+          "shop": "Tin Học Ngôi Sao",
+          "product_name": "Thùng máy MONTECH AIR 903 MAX | Hỗ trợ Radiator 360mm, Sẵn 4 Fan ARGB 140mm, Type-C, Đen",
+          "price": 1699000,
+          "url": "https://tinhocngoisao.com/products/thung-may-montech-air-903-max"
+        },
         {
           "shop": "TITEK",
           "product_name": "Case Montech Air 903 Max| Black",
@@ -5109,12 +5109,6 @@
           "url": "https://tinhocngoisao.com/products/man-hinh-gaming-2k-msi-mag-275qf-e21-27-inch-wqhd-rapid-ips-210hz-displayhdr-400"
         },
         {
-          "shop": "An Phát PC",
-          "product_name": "Màn Hình Gaming MSI MAG 275QF E21 (27 inch - IPS - 210Hz - 0.5ms - 2K)",
-          "price": 4289000,
-          "url": "https://www.anphatpc.com.vn/man-hinh-gaming-msi-mag-275qf-e21.html"
-        },
-        {
           "shop": "TNC Store",
           "product_name": "Màn Hình MSI MAG 275QF 27 inch/ IPS/ QHD/ 180Hz/ 0.5ms",
           "price": 4290000,
@@ -5238,6 +5232,12 @@
           "url": "https://phongvu.vn/man-hinh-asus-vg27aqm5a--s260901646"
         },
         {
+          "shop": "KCCShop",
+          "product_name": "Màn hình gaming Asus TUF Gaming VG27AQM5A (27in / QHD / IPS / 300Hz / 0.3ms)",
+          "price": 5990000,
+          "url": "https://kccshop.vn/man-hinh-gaming-asus-tuf-gaming-vg27aqm5a-27in-qhd-ips-300hz-0-3ms/"
+        },
+        {
           "shop": "GearVN",
           "product_name": "Màn hình ASUS TUF GAMING VG27AQM5A 27\" Fast IPS 2K 300Hz chuyên game",
           "price": 6090000,
@@ -5248,12 +5248,6 @@
           "product_name": "Màn Hình Asus TUF Gaming VG27AQM5A 27 Inch/ QHD/ Fast IPS/ 300Hz/ 0.3ms",
           "price": 6790000,
           "url": "https://www.tncstore.vn/products/man-hinh-asus-tuf-gaming-vg27aqm5a-27-inch-qhd-fast-ips-300hz-0-3ms"
-        },
-        {
-          "shop": "KCCShop",
-          "product_name": "Màn hình gaming Asus TUF Gaming VG27AQM5A (27in / QHD / IPS / 300Hz / 0.3ms)",
-          "price": 6858000,
-          "url": "https://kccshop.vn/man-hinh-gaming-asus-tuf-gaming-vg27aqm5a-27in-qhd-ips-300hz-0-3ms/"
         }
       ]
     },
@@ -5436,20 +5430,14 @@
       "name": "Màn hình ASUS ProArt PA278QV (27\" 2K WQHD IPS · 100% sRGB · Xoay dọc)",
       "category": "Monitor",
       "spec_note": "27\" · 2K QHD · IPS 75Hz · 100% sRGB Calman Verified · Xoay dọc",
-      "cheapest_price": 7890000,
+      "cheapest_price": 8101000,
       "previous_price": 7890000,
-      "price_diff": 0,
-      "price_diff_percent": 0.0,
-      "cheapest_shop": "TNC Store",
-      "cheapest_product_name": "Màn Hình Đồ Họa ASUS ProArt PA278QV 27 Inch/ 2K/ IPS/ 75Hz/ 5ms",
-      "cheapest_url": "https://www.tncstore.vn/products/man-hinh-do-hoa-asus-proart-pa278qv",
+      "price_diff": 211000,
+      "price_diff_percent": 2.7,
+      "cheapest_shop": "KCCShop",
+      "cheapest_product_name": "Màn hình máy tính Asus ProArt Display PA278QV Gen2 (PA278QGV) Professional (27in / QHD / IPS / 120Hz / 5ms)",
+      "cheapest_url": "https://kccshop.vn/man-hinh-may-tinh-asus-proart-display-pa278qv-gen2-pa278qgv-professional-27in-qhd-ips-120hz-5ms/-1",
       "offers": [
-        {
-          "shop": "TNC Store",
-          "product_name": "Màn Hình Đồ Họa ASUS ProArt PA278QV 27 Inch/ 2K/ IPS/ 75Hz/ 5ms",
-          "price": 7890000,
-          "url": "https://www.tncstore.vn/products/man-hinh-do-hoa-asus-proart-pa278qv"
-        },
         {
           "shop": "KCCShop",
           "product_name": "Màn hình máy tính Asus ProArt Display PA278QV Gen2 (PA278QGV) Professional (27in / QHD / IPS / 120Hz / 5ms)",
@@ -5563,21 +5551,21 @@
   ],
   "news": [
     {
-      "id": "ce906ccd2fe8",
-      "title": "ThinkBook 6-in-1 Leak: Lenovo Will Apparently Show Off Even More Weird Folding Laptops At CES 2027",
-      "summary": "Lenovo has made something of a name for itself with its annual foldable laptop showcase at CES , and 2027 appears to be no different, with a recent leak from Windows Latest suggesting that Lenovo will show off a…",
+      "id": "9c0be82603c9",
+      "title": "New Mod Turns the PlayStation Portal Into an Android Handheld",
+      "summary": "Andy Nguyen may have walked away from the PS5 scene in September this year, but he clearly isn't done with Sony's hardware. The developer, who goes by TheFloW, has now released Q-HEN , which is an open-source tool…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356250/thinkbook-6-in-1-leak-lenovo-will-apparently-show-off-even-more-weird-folding-laptops-at-ces-2027",
-      "published_at": "2026-12-30T04:25:34+00:00",
+      "url": "https://www.techpowerup.com/356280/new-mod-turns-the-playstation-portal-into-an-android-handheld",
+      "published_at": "2026-12-31T01:06:44+00:00",
       "within_24h": true
     },
     {
-      "id": "99b336542624",
-      "title": "Mchose Officially Launches GT75 HE Gaming Keyboard with Full CNC Aluminium Case and 16 kHz Polling",
-      "summary": "Following the launch of the Ace75 HE gaming keyboard , Mchose has officially unveiled the GT75 HE, a new take on the 75% Hall effect gaming keyboard featuring a louder, mecha-inspired chassis design and…",
+      "id": "4a7d157f5d96",
+      "title": "AMD's 22-Core \"Medusa Point\" APU Could Show Up in a Mechrevo Laptop at CES",
+      "summary": "Mechrevo's latest CES 2027 teaser features Medusa, the mythical Greek monster, so it isn't too hard to guess which chip it's about. The Chinese laptop brand put out a poster on December 30 with the snake-haired…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356237/mchose-officially-launches-gt75-he-gaming-keyboard-with-full-cnc-aluminium-case-and-16-khz-polling",
-      "published_at": "2026-12-30T03:26:36+00:00",
+      "url": "https://www.techpowerup.com/356278/amds-22-core-medusa-point-apu-could-show-up-in-a-mechrevo-laptop-at-ces",
+      "published_at": "2026-12-30T23:58:32+00:00",
       "within_24h": true
     },
     {
@@ -5586,34 +5574,34 @@
       "summary": "A gaming PC isn't ready to play until it has an operating system, and that license comes after the budget has already gone to the GPU, CPU, and case. To get the build running for less, consider a Microsoft Windows…",
       "source": "TechPowerUp",
       "url": "https://www.techpowerup.com/355998/your-new-gaming-pc-needs-an-os-and-windows-11-pro-is-only-usd-9-97",
-      "published_at": "2026-12-30T02:34:49+00:00",
+      "published_at": "2026-12-30T23:49:07+00:00",
       "within_24h": true
     },
     {
-      "id": "0ed53aca96cd",
-      "title": "GIGABYTE Reveals Triple-Mode AORUS OLED Monitors Ahead of CES 2027",
-      "summary": "GIGABYTE has just detailed its monitor lineup for CES 2027, as picked up by the Chinese outlet MyDrivers . It has seven models, including five that let you switch between higher resolution and a higher refresh…",
+      "id": "dd8b59c5e509",
+      "title": "Modder Rebuilds the First GTA in 3D With Cars From GTA 3 and Bikes From Vice City",
+      "summary": "The modding scene has been hyper-focused on GTA 6 lately, as we have extensively covered ; however, one modder went all the way back to where it all started. Indah Solagracia Arie Tiranda has turned the original…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356247/gigabyte-reveals-triple-mode-aorus-oled-monitors-ahead-of-ces-2027",
-      "published_at": "2026-12-30T01:43:01+00:00",
+      "url": "https://www.techpowerup.com/356277/modder-rebuilds-the-first-gta-in-3d-with-cars-from-gta-3-and-bikes-from-vice-city",
+      "published_at": "2026-12-30T23:39:41+00:00",
       "within_24h": true
     },
     {
-      "id": "308c392cbf99",
-      "title": "Moore Threads Shows Off Its Own DLSS Rival Called MTAGR",
-      "summary": "Moore Threads just had its developer conference in Beijing on December 29, and alongside the new MTT S180 gaming card, the company also showed off MTAGR, its answer to NVIDIA's DLSS. It combines AI upscaling with…",
+      "id": "2ebb908714c7",
+      "title": "Warhammer 40,000: Dark Heresy Delayed for Further Polish and Potential Multi-Platform Launch",
+      "summary": "Warhammer 40,000: Dark Heresy is an upcoming CRPG from Owlcat Games , the same studio behind the upcoming The Expanse: Osiris Reborn. Dark Heresy was originally meant to launch on January 28, 2027, but that launch…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356246/moore-threads-shows-off-its-own-dlss-rival-called-mtagr",
-      "published_at": "2026-12-29T23:58:31+00:00",
+      "url": "https://www.techpowerup.com/356274/warhammer-40-000-dark-heresy-delayed-for-further-polish-and-potential-multi-platform-launch",
+      "published_at": "2026-12-30T23:21:55+00:00",
       "within_24h": true
     },
     {
-      "id": "43242bae6994",
-      "title": "ASUS, Acer, and MSI Inventories Jump Nearly 140% as Brands Stockpile Components",
-      "summary": "ASUS, Acer, and MSI reportedly have $19.5 billion worth of inventory, and while that might sound like they are sitting on a pile of unsold laptops and PCs, most of it is actually parts. Going by their Q3 2026…",
+      "id": "4077d4d5e678",
+      "title": "NVIDIA GTX 1650 Gets Its Disabled RT and Tensor Cores Back Through a Free Tool",
+      "summary": "The humble GTX 1650 was never meant for ray tracing or DLSS, at least not officially. It could still run them, but not at any useable frame rate because it lacks dedicated RT and Tensor cores. However, one owner's…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356244/asus-acer-and-msi-inventories-jump-nearly-140-as-brands-stockpile-components",
-      "published_at": "2026-12-29T23:31:06+00:00",
+      "url": "https://www.techpowerup.com/356276/nvidia-gtx-1650-gets-its-disabled-rt-and-tensor-cores-back-through-a-free-tool",
+      "published_at": "2026-12-30T23:09:46+00:00",
       "within_24h": true
     },
     {
@@ -5622,79 +5610,79 @@
       "summary": "AI models differ in what they do well, so committing to one monthly plan means giving up what the others are good at. An alternative is AskAnyModel AI Pro, a browser workspace with more than 50 AI models …",
       "source": "TechPowerUp",
       "url": "https://www.techpowerup.com/355999/compare-up-to-six-ai-answers-side-by-side-for-a-one-time-usd-39-99",
-      "published_at": "2026-12-29T23:17:39+00:00",
+      "published_at": "2026-12-30T21:47:32+00:00",
       "within_24h": true
     },
     {
-      "id": "e525fe53930a",
-      "title": "ASUS Wants 239 Older Laptop Models Retired Over Unpatched Security Vulnerability",
-      "summary": "ASUS apparently wants users to ditch 239 of its older laptop models due to an abandoned touchpad driver that has a security vulnerability. The company posted the notice on December 9, and its support page was also…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356240/asus-wants-239-older-laptop-models-retired-over-unpatched-security-vulnerability",
-      "published_at": "2026-12-29T23:04:11+00:00",
-      "within_24h": true
-    },
-    {
-      "id": "67db08ae2a70",
-      "title": "Intel's Optional Telemetry Software Reportedly Writes Up to 11.5 GB to SSDs Per Day",
-      "summary": "According to a Reddit user, Intel's optional telemetry tool called the Computing Improvement Program (CIP) is reportedly writing over a dozen gigabytes of data per day to SSDs, causing additional wear and tear on…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356239/intels-optional-telemetry-software-reportedly-writes-up-to-11-5-gb-to-ssds-per-day",
-      "published_at": "2026-12-29T22:59:35+00:00",
-      "within_24h": true
-    },
-    {
-      "id": "692b2f3f49f3",
-      "title": "Meletrix Announces Zoom80 As New Aluminium Keyboard Case for Wooting 80HE PCB and Flux80",
-      "summary": "Meletrix made waves in years past with its Zoom75 and Zoom TKL mechanical keyboards, and it has returned with an announcement for the latest keyboard in the Zoom series, the Zoom80 . The Zoom80, unlike the Zoom75…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356234/meletrix-announces-zoom80-as-new-aluminium-keyboard-case-for-wooting-80he-pcb-and-flux80",
-      "published_at": "2026-12-29T20:34:04+00:00",
-      "within_24h": true
-    },
-    {
-      "id": "56b3e7f5973d",
-      "title": "Roblox Games Exposed Players to Alleged RCE Vulnerability",
-      "summary": "Not even two weeks ago, Roblox was accused in a lawsuit by the FTC of failing to protect its underage users from predators and potentially harmful material, and now, it appears as though the gaming platform may…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356230/roblox-games-exposed-players-to-alleged-rce-vulnerability",
-      "published_at": "2026-12-29T19:12:47+00:00",
-      "within_24h": true
-    },
-    {
-      "id": "921126714998",
-      "title": "(PR) Xbox Introduces the Lunar New Year Special Edition Controller",
-      "summary": "The Breaker Series started with three. Now it's time to meet the fourth and final member of the lineup: the XBOX Wireless Controller - Lunar New Year Special Edition. To celebrate Lunar New Year in red and gold…",
-      "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356233/xbox-introduces-the-lunar-new-year-special-edition-controller",
-      "published_at": "2026-12-29T19:11:35+00:00",
-      "within_24h": true
-    },
-    {
-      "id": "f53e51c032b9",
-      "title": "INNO3D to unveil GeForce RTX 5060 Ti 16GB iCHILL X3 20th Anniversary Edition at CES 2027",
-      "summary": "INNO3D celebrates 20 years of iCHILL graphics cards INNO3D has confirmed that it will showcase a special edition of its GeForce RTX 5060 Ti at CES 2027. The company is...",
+      "id": "fd4e024fc4b2",
+      "title": "Intel Core Ultra 9 4950H “Nova Lake-H” with 16 cores and 5.2 GHz boost surfaces",
+      "summary": "Intel Core Ultra 9 4950H tested in Dell's next-gen Pro Precision laptop Intel's upcoming Core Ultra 4000 mobile series has reportedly appeared in Geekbench. The processor is listed as the...",
       "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/inno3d-to-unveil-geforce-rtx-5060-ti-16gb-ichill-x3-20th-anniversary-edition-at-ces-2027",
-      "published_at": "2026-12-29T18:17:59+00:00",
+      "url": "https://videocardz.com/newz/intel-core-ultra-9-4950h-nova-lake-h-with-16-cores-and-5-2-ghz-boost-surfaces",
+      "published_at": "2026-12-30T20:40:58+00:00",
       "within_24h": true
     },
     {
-      "id": "f1d9c9b236aa",
-      "title": "Intel \"Explorer Island\" Data Center GPU Reportedly Jumps to Xe5, Could Arrive in 2028",
-      "summary": "According to information from leaker Jaykihn, Intel's GPU IP roadmap suggests that the company's data center GPUs might skip from Xe3P directly to Xe5. Reportedly, the company is working on \"Explorer Island,\" an…",
+      "id": "edc9d5d60656",
+      "title": "Open-Source NVIDIA Nouveu Drivers on Linux Reach 60% Performance Parity with Proprietary Counterparts",
+      "summary": "One of the pain-points for NVIDIA users on Linux is the lack of open-source drivers, which prevents drivers from being packaged directly in the Linux kernel like AMD and Intel's Mesa drivers are. This situation…",
       "source": "TechPowerUp",
-      "url": "https://www.techpowerup.com/356229/intel-explorer-island-data-center-gpu-reportedly-jumps-to-xe5-could-arrive-in-2028",
-      "published_at": "2026-12-29T17:57:10+00:00",
+      "url": "https://www.techpowerup.com/356272/open-source-nvidia-nouveu-drivers-on-linux-reach-60-performance-parity-with-proprietary-counterparts",
+      "published_at": "2026-12-30T20:25:17+00:00",
       "within_24h": true
     },
     {
-      "id": "733121020dbb",
-      "title": "GIGABYTE’s 32-inch 240Hz/480Hz Tandem WOLED monitor gets $999.99 US pricing",
-      "summary": "AORUS ELITE FO32U24G listed for January 7 release Newegg has opened preorders for GIGABYTE's AORUS ELITE FO32U24G gaming monitor at $999.99. The retailer lists January 7, 2027, as its release...",
+      "id": "cb8319ec9639",
+      "title": "Apex Neural Rendering adds Super Resolution and Ray Reconstruction, claims up to 30% lead over DLSS",
+      "summary": "Apex Compute launches DLSS alternative with neural upscaling and ray reconstruction for AMD, Intel and NVIDIA GPUs Apex Compute has released version 0.2.0 of Apex Neural Rendering (ANR), adding Super...",
       "source": "VideoCardz",
-      "url": "https://videocardz.com/newz/gigabytes-32-inch-240hz-480hz-tandem-woled-monitor-gets-999-99-us-pricing",
-      "published_at": "2026-12-29T17:22:36+00:00",
+      "url": "https://videocardz.com/newz/apex-neural-rendering-adds-super-resolution-and-ray-reconstruction-claims-up-to-30-lead-over-dlss",
+      "published_at": "2026-12-30T19:30:59+00:00",
+      "within_24h": true
+    },
+    {
+      "id": "e673447552d8",
+      "title": "GIGABYTE reveals seven gaming monitors for CES 2027, including 750Hz QD-OLED models",
+      "summary": "GIGABYTE prepares five triple-mode gaming monitors GIGABYTE is preparing seven gaming monitors for CES 2027, including four QD-OLED models, two RGB Tandem WOLED 2.0 models and one IPS display. Five...",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/gigabyte-reveals-seven-gaming-monitors-for-ces-2027-including-750hz-qd-oled-models",
+      "published_at": "2026-12-30T19:07:21+00:00",
+      "within_24h": true
+    },
+    {
+      "id": "6f9e57026e2f",
+      "title": "Sony PS6 APUs Spotted in Recent RDNA 5 Drivers Suggest Hardware Testing Well Underway",
+      "summary": "While recent reports out of Sony suggest that the console maker is in no rush to release the PS6 , it appears as though hardware testing for the upcoming gaming console generation is proceeding at an expected rate…",
+      "source": "TechPowerUp",
+      "url": "https://www.techpowerup.com/356270/sony-ps6-apus-spotted-in-recent-rdna-5-drivers-suggest-hardware-testing-well-underway",
+      "published_at": "2026-12-30T18:59:17+00:00",
+      "within_24h": true
+    },
+    {
+      "id": "1d2336d1a56b",
+      "title": "Chosfox Teases Geonix Plus: 50% Wireless Mechanical Keyboard With Unorthodox Ortholinear and Row-Staggered Layouts",
+      "summary": "Chosfox, the maker of the Geonix keyboard, which was arguably one of the keyboards that helped kickstart interest in modern 40% and ortholinear keyboards, has just confirmed that it will launch the Geonix Plus, a…",
+      "source": "TechPowerUp",
+      "url": "https://www.techpowerup.com/354975/chosfox-teases-geonix-plus-50-wireless-mechanical-keyboard-with-unorthodox-ortholinear-and-row-staggered-layouts",
+      "published_at": "2026-12-30T18:24:30+00:00",
+      "within_24h": true
+    },
+    {
+      "id": "3d333c0f68b3",
+      "title": "Indies and Old Games Continued To Be the Steam Deck's Most Popular Games in 2026",
+      "summary": "The Steam Deck has always had a bit of a reputation for being a backlog killer and an indie and retro game console, and this year's official Steam Deck Top Played games list reinforces that notion, with eight of…",
+      "source": "TechPowerUp",
+      "url": "https://www.techpowerup.com/356268/indies-and-old-games-continued-to-be-the-steam-decks-most-popular-games-in-2026",
+      "published_at": "2026-12-30T18:13:34+00:00",
+      "within_24h": true
+    },
+    {
+      "id": "e6f65de11cab",
+      "title": "Original Grand Theft Auto from 1997 gets a fan-made 3D remake",
+      "summary": "Modder turns the original 1997 Grand Theft Auto into a 3D game GTA 1 gets third-person gameplay nearly 30 years after its release Modder Indah Solagracia Arie Tiranda has demonstrated...",
+      "source": "VideoCardz",
+      "url": "https://videocardz.com/newz/original-grand-theft-auto-from-1997-gets-a-fan-made-3d-remake",
+      "published_at": "2026-12-30T18:10:39+00:00",
       "within_24h": true
     }
   ]
